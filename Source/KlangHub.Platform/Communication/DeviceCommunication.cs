@@ -34,6 +34,9 @@ namespace KlangHub.Communication
         private UserMode userMode = UserMode.Stopped;
 
         private readonly ReconnectGate reconnectGate = new();
+        private int loadCount;
+        private string? loadedSession;
+        private volatile bool ourSessionIsInFront;
         private volatile bool pendingStatusMessage = false;
         private DateTime lastReceivedMessage = DateTime.MinValue;
         private string? statusText;
@@ -139,6 +142,8 @@ namespace KlangHub.Communication
             if (applicationLogic == null || chromeCastMessages == null || device == null || IsDisposed)
                 return;
 
+            Interlocked.Increment(ref loadCount);
+            loadedSession = chromeCastApplicationSessionNr;
             device.SetDeviceState(DeviceState.LoadingMedia, null);
 
             stageToken = StageToken.Create();
@@ -263,9 +268,10 @@ namespace KlangHub.Communication
                         break;
                     case ResumeAction.RelaunchAfterBackoff:
                         var deviceStateBefore = deviceState;
+                        var loadCountBefore = Volatile.Read(ref loadCount);
                         Task.Delay(reconnectBackoff.NextDelay()).Wait();
-                        if (device.GetDeviceState() == deviceStateBefore)
-                            ResumePlaying();
+                        if (device.GetDeviceState() == deviceStateBefore && Volatile.Read(ref loadCount) == loadCountBefore)
+                            ResumeAfterConnectionLoss();
                         break;
                     case ResumeAction.None:
                     default:
@@ -515,9 +521,6 @@ namespace KlangHub.Communication
             if (device == null || IsDisposed || userMode != UserMode.Playing)
                 return;
 
-            if (!reconnectGate.TryEnter())
-                return;
-
             ResumePlaying();
         }
 
@@ -526,8 +529,11 @@ namespace KlangHub.Communication
             if (device == null || IsDisposed)
                 return;
 
-            logger.Log($"[{device.GetHost()}:{device.GetPort()}] ResumePlaying");
             userMode = UserMode.Playing;
+            if (!reconnectGate.TryEnter())
+                return;
+
+            logger.Log($"[{device.GetHost()}:{device.GetPort()}] ResumePlaying");
             pendingStatusMessage = false;
 
             var cancellationTokenSource = new CancellationTokenSource();
@@ -563,7 +569,7 @@ namespace KlangHub.Communication
                         || device.GetDeviceState() == DeviceState.Idle)
                 {
                     device.OnGetStatus();
-                    if (device.IsStatusTextBlank())
+                    if (ourSessionIsInFront || device.IsStatusTextBlank())
                         WaitDeviceConnected(PlayStop, 50);
                 }
                 }
@@ -654,7 +660,11 @@ namespace KlangHub.Communication
             if (receiverStatusMessage?.status?.volume != null)
                 device.OnVolumeUpdate(receiverStatusMessage.status.volume);
 
-            statusText = receiverStatusMessage?.status?.applications?.FirstOrDefault()?.statusText;
+            var inFront = receiverStatusMessage?.status?.applications?.FirstOrDefault();
+            ourSessionIsInFront = inFront != null
+                && !string.IsNullOrEmpty(loadedSession)
+                && inFront.sessionId == loadedSession;
+            statusText = inFront?.statusText;
             statusText = statusText?.Replace("Default Media Receiver", string.Empty);
             var state = device.GetDeviceState();
             if (state == DeviceState.ConnectError || state == DeviceState.NotConnected || state == DeviceState.Closed)

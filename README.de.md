@@ -115,7 +115,7 @@ dotnet test Source/KlangHub.Tests/KlangHub.Tests.csproj
 Das Setup-Programm entsteht aus einem self-contained Publish plus Inno Setup:
 
 ```
-dotnet publish Source/KlangHub/KlangHub.csproj -c Release -r win-x64 --self-contained true -o publish/KlangHub-0.0.3-win-x64
+dotnet publish Source/KlangHub/KlangHub.csproj -c Release -r win-x64 --self-contained true -o publish/KlangHub-0.0.4-win-x64
 ISCC.exe installer/KlangHub.iss
 ```
 

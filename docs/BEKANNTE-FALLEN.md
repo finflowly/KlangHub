@@ -96,6 +96,25 @@ ohnehin auf 48 kHz, höher aufgenommenes wird nur wieder heruntergerechnet — h
 hörbaren Verlust) und ein großzügiges Empfänger-Polster. Wer HiFi ohne Risiko will, nimmt ein
 komprimiert-verlustfreies Format statt mehr Bits.
 
+**Der kleine Lautsprecher wirft `102` auch bei FLAC, etwa einmal pro Stunde.** Ausgewertet über
+siebeneinhalb Wochen Protokoll: 281 Fehler, davon 279 beim Enchant (rund 0,9 je Spielstunde) und je einer
+bei zwei Verbindungen der Soundbar. In 280 Fällen lief der Versand in den dreißig Sekunden davor ohne
+Stocken, das Netz scheidet also aus. Widerlegt sind außerdem zwei naheliegende Erklärungen: Der Encoder
+schreibt keine kaputten Rahmen (dreißig Minuten 24-Bit-FLAC, von ffmpeg mit strenger Prüfung bitgenau
+zurückgelesen), und der fehlende `fLaC`-Kopf bei später zugeschalteten Geräten ist es auch nicht (mit Kopf
+0,85, ohne 1,01 Fehler je Stunde). Offen ist, ob eine geringere Datenrate hilft; gemessen wurde bisher nur
+FLAC mit 24 Bit. KlangHub kann den Fehler nicht verhindern, nur schnell darüber hinwegkommen.
+
+**Zwei Wiederverbindungen dürfen nie übereinander laufen.** Aus vier Sekunden Pause wurden in 13 von 281
+Fällen eine bis drei Minuten. Zwei Ursachen griffen ineinander. Die Statusabfrage merkte sich vor ihrer
+Wartezeit nur den *Zustand* `Idle` und verglich ihn danach wieder; hatte das Gerät inzwischen neu geladen,
+stand es ebenfalls kurz auf `Idle`, und die Abfrage riss die frische Wiedergabe ab. Deshalb zählt
+`loadCount` die Ladevorgänge mit, und jeder Weg zu `ResumePlaying` geht durch dasselbe `ReconnectGate`.
+Danach sperrte sich KlangHub selbst aus: Es startet nur, wenn der Statustext leer ist oder „KlangHub"
+enthält, damit es keine fremde Wiedergabe verdrängt. Seit der Songtitel übertragen wird, steht dort aber
+„Casting: <Titel>" aus der **eigenen** Sitzung. Erkannt wird die eigene Sitzung jetzt an ihrer `sessionId`,
+nicht am Text. (`ResumeOverlapTests`)
+
 **`mediaSessionId` muss aus jedem `MEDIA_STATUS` neu gelesen werden.** Eine einmal gemerkte Kennung ist
 nach jedem Neuladen falsch, und Steuerbefehle laufen dann ins Leere.
 
