@@ -9,11 +9,11 @@ namespace KlangHub.Application
 {
     public interface IDevices
     {
-        void AddStreamingConnection(Socket socket, string httpRequest, SupportedStreamFormat streamFormat);
+        IDevice? AddStreamingConnection(Socket socket, string httpRequest, Func<IDevice, SupportedStreamFormat> formatFor);
+        int ExtraBufferInSeconds { get; }
         void OnGetStatus();
 
         void SendStageUpdate(KlangHub.Core.NowPlaying.StageUpdate update);
-        void OnRecordingDataAvailable(byte[] dataToSend, AudioFormat format, int reduceLagThreshold, SupportedStreamFormat streamFormat);
         void OnDeviceAvailable(DiscoveredDevice discoveredDevice);
         void VolumeUp();
         void VolumeDown();

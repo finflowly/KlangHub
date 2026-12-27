@@ -4,6 +4,7 @@ using System.Drawing.Drawing2D;
 using System.Drawing.Text;
 using System.Windows.Forms;
 using KlangHub.Classes;
+using KlangHub.Core.Models;
 using KlangHub.Look;
 
 namespace KlangHub.UserControls
@@ -14,8 +15,11 @@ namespace KlangHub.UserControls
 
         private readonly string speakerName;
         private int maxVolume;
-        private Rectangle sliderRect, doneRect, roomWell, detailsRect;
-        private bool dragging;
+        private Rectangle sliderRect, delayRect, doneRect, roomWell, detailsRect;
+        private bool dragging, draggingDelay;
+        private int delayMs;
+        private readonly DarkComboBox formatBox;
+        private readonly FieldFrame formatFrame;
         private readonly DarkComboBox roomBox;
         private readonly FieldFrame roomFrame;
 
@@ -23,17 +27,32 @@ namespace KlangHub.UserControls
 
         public string Room => roomBox.Text.Trim();
 
-        public SpeakerOptionsPopup(string name, int currentMax, string? currentRoom)
+        internal const int DelayRangeMs = 1000;
+        internal const int DelayStepMs = 5;
+
+        private static readonly SupportedStreamFormat[] Formats =
+        {
+            SupportedStreamFormat.Flac_16bit, SupportedStreamFormat.Flac,
+            SupportedStreamFormat.Mp3_320, SupportedStreamFormat.Mp3_128,
+        };
+
+        public int DelayMs => delayMs;
+
+        public SupportedStreamFormat? StreamFormat => (formatBox.SelectedItem as ComboboxItem)?.Value as SupportedStreamFormat?;
+
+        public SpeakerOptionsPopup(string name, int currentMax, string? currentRoom,
+                                   SupportedStreamFormat? currentFormat = null, int currentDelayMs = 0)
         {
             speakerName = name;
             maxVolume = Math.Clamp(currentMax, 1, 100);
+            delayMs = Math.Clamp(currentDelayMs, 0, SpeakerPrefs.MaxDelayMs);
 
             SetStyle(ControlStyles.UserPaint | ControlStyles.AllPaintingInWmPaint | ControlStyles.OptimizedDoubleBuffer, true);
             FormBorderStyle = FormBorderStyle.None;
             StartPosition = FormStartPosition.Manual;
             ShowInTaskbar = false;
             BackColor = Theme.Raised;
-            ClientSize = new Size(Ui.Px(this, CardWidth), Ui.Px(this, 356));
+            ClientSize = new Size(Ui.Px(this, CardWidth), Ui.Px(this, 518));
             KeyPreview = true;
 
             roomBox = new DarkComboBox
@@ -56,16 +75,38 @@ namespace KlangHub.UserControls
             };
             roomFrame.Controls.Add(roomBox);
             Controls.Add(roomFrame);
-            FitRoomBox();
-            roomFrame.Resize += (s, a) => FitRoomBox();
+            FitInto(roomFrame, roomBox);
+            roomFrame.Resize += (s, a) => FitInto(roomFrame, roomBox);
+
+            formatBox = new DarkComboBox
+            {
+                DropDownStyle = ComboBoxStyle.DropDownList,
+                FlatStyle = FlatStyle.Flat,
+                BackColor = Theme.Ink2,
+                ForeColor = Theme.Ivory,
+                Font = Theme.Body,
+            };
+            formatBox.Items.Add(KlangHub.Properties.Strings.Popup_FormatShared_Text);
+            foreach (var format in Formats)
+                formatBox.Items.Add(new ComboboxItem(format));
+            formatBox.SelectedIndex = currentFormat == null ? 0 : Math.Max(0, Array.IndexOf(Formats, currentFormat.Value) + 1);
+            formatFrame = new FieldFrame
+            {
+                Bounds = roomFrame.Bounds with { Y = Ui.Px(this, 214) },
+                Padding = new Padding(0),
+            };
+            formatFrame.Controls.Add(formatBox);
+            Controls.Add(formatFrame);
+            FitInto(formatFrame, formatBox);
+            formatFrame.Resize += (s, a) => FitInto(formatFrame, formatBox);
         }
 
-        private void FitRoomBox()
+        private static void FitInto(FieldFrame frame, DarkComboBox box)
         {
-            roomBox.Width = Math.Max(40, roomFrame.ClientSize.Width - 4);
-            roomBox.Left = 2;
-            roomBox.Top = Math.Max(0, (roomFrame.ClientSize.Height - roomBox.Height) / 2);
-            roomBox.ClipToWell();
+            box.Width = Math.Max(40, frame.ClientSize.Width - 4);
+            box.Left = 2;
+            box.Top = Math.Max(0, (frame.ClientSize.Height - box.Height) / 2);
+            box.ClipToWell();
         }
 
         public DialogResult ShowAt(Point screenLocation)
@@ -102,10 +143,17 @@ namespace KlangHub.UserControls
             RoomPresets.DrawIcon(g, new RectangleF(Width - left - 24 * s, 94 * s, 24 * s, 24 * s), roomBox.Text,
                                  string.IsNullOrWhiteSpace(roomBox.Text) ? Theme.Slate2 : Theme.Amber);
 
-            Ui.Text(g, KlangHub.Properties.Strings.Popup_MaxVolume_Text, small, Theme.Slate, new Rectangle(left, Px(192), width - Px(64), Px(26)));
-            Ui.Text(g, maxVolume + " %", Ui.Font(this, Face.Display, 18f), Theme.Ivory, new Rectangle(left, Px(192), width, Px(26)), Ui.Right);
-            sliderRect = new Rectangle(left + Px(8), Px(234), width - Px(16), Px(12));
+            Ui.Text(g, KlangHub.Properties.Strings.Label_StreamFormat_Text, small, Theme.Slate, new Rectangle(left, Px(184), width, Px(22)));
+
+            Ui.Text(g, KlangHub.Properties.Strings.Popup_MaxVolume_Text, small, Theme.Slate, new Rectangle(left, Px(280), width - Px(64), Px(26)));
+            Ui.Text(g, maxVolume + " %", Ui.Font(this, Face.Display, 18f), Theme.Ivory, new Rectangle(left, Px(280), width, Px(26)), Ui.Right);
+            sliderRect = new Rectangle(left + Px(8), Px(320), width - Px(16), Px(12));
             Ui.Slider(g, sliderRect, maxVolume / 100f, Theme.Amber, s);
+
+            Ui.Text(g, KlangHub.Properties.Strings.Popup_Delay_Text, small, Theme.Slate, new Rectangle(left, Px(356), width - Px(96), Px(26)));
+            Ui.Text(g, delayMs + " ms", Ui.Font(this, Face.Display, 18f), Theme.Ivory, new Rectangle(left, Px(356), width, Px(26)), Ui.Right);
+            delayRect = sliderRect with { Y = Px(396) };
+            Ui.Slider(g, delayRect, Math.Min(1f, delayMs / (float)DelayRangeMs), Theme.Amber, s);
 
             var pointer = PointToClient(MousePosition);
             var details = KlangHub.Properties.Strings.Popup_Details_Text;
@@ -125,18 +173,40 @@ namespace KlangHub.UserControls
             if (doneRect.Contains(e.Location)) { DialogResult = DialogResult.OK; Close(); return; }
             if (detailsRect.Contains(e.Location)) { DialogResult = DialogResult.Retry; Close(); return; }
             if (roomWell.Contains(e.Location)) { roomBox.Focus(); Invalidate(); return; }
-            if (e.Y >= sliderRect.Y - 8 && e.Y <= sliderRect.Bottom + 8) { dragging = true; ApplyFromX(e.X); }
+            if (e.Y >= sliderRect.Y - 8 && e.Y <= sliderRect.Bottom + 8) { dragging = true; ApplyFromX(e.X); return; }
+            if (e.Y >= delayRect.Y - 8 && e.Y <= delayRect.Bottom + 8) { draggingDelay = true; ApplyDelayFromX(e.X); }
         }
 
         protected override void OnMouseMove(MouseEventArgs e)
         {
             if (dragging) { ApplyFromX(e.X); return; }
+            if (draggingDelay) { ApplyDelayFromX(e.X); return; }
             bool overControl = doneRect.Contains(e.Location) || detailsRect.Contains(e.Location);
             Cursor = overControl ? Cursors.Hand : Cursors.Default;
             Invalidate(detailsRect with { Width = detailsRect.Width + 2, Height = detailsRect.Height + 2 });
         }
 
-        protected override void OnMouseUp(MouseEventArgs e) => dragging = false;
+        protected override void OnMouseUp(MouseEventArgs e) => dragging = draggingDelay = false;
+
+        protected override void OnMouseWheel(MouseEventArgs e)
+        {
+            if (e.Y >= delayRect.Y - Ui.Px(this, 32) && e.Y <= delayRect.Bottom + 8)
+                SetDelay(delayMs + Math.Sign(e.Delta) * DelayStepMs);
+            base.OnMouseWheel(e);
+        }
+
+        private void ApplyDelayFromX(int x)
+            => SetDelay((int)Math.Round((x - delayRect.X) / (float)delayRect.Width * DelayRangeMs / DelayStepMs) * DelayStepMs);
+
+        internal void SetDelay(int milliseconds)
+        {
+            var wanted = Math.Clamp(milliseconds, 0, DelayRangeMs);
+            if (wanted == delayMs)
+                return;
+
+            delayMs = wanted;
+            Invalidate();
+        }
 
         private void ApplyFromX(int x)
         {
@@ -160,11 +230,11 @@ namespace KlangHub.UserControls
         protected override void OnKeyDown(KeyEventArgs e)
         {
             if (e.KeyCode == Keys.Escape) { DialogResult = DialogResult.Cancel; Close(); }
-            else if (e.KeyCode == Keys.Enter && !roomBox.DroppedDown) { DialogResult = DialogResult.OK; Close(); }
+            else if (e.KeyCode == Keys.Enter && !roomBox.DroppedDown && !formatBox.DroppedDown) { DialogResult = DialogResult.OK; Close(); }
             base.OnKeyDown(e);
         }
 
-        internal bool ShouldCommitOnDeactivate => !roomBox.DroppedDown;
+        internal bool ShouldCommitOnDeactivate => !roomBox.DroppedDown && !formatBox.DroppedDown;
 
         protected override void OnDeactivate(EventArgs e)
         {

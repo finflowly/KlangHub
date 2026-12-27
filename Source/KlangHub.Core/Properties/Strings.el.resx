@@ -591,4 +591,103 @@
     <value>(Συνιστάται)</value>
     <comment>Appended to the entry a fresh installation starts with.</comment>
   </data>
+  <data name="Flac_16bit" xml:space="preserve">
+    <value>FLAC · 16 bit, χωρίς απώλειες και σταθερό</value>
+  </data>
+  <data name="Popup_FormatShared_Text" xml:space="preserve">
+    <value>Όπως όλα τα δωμάτια</value>
+  </data>
+  <data name="Popup_Delay_Text" xml:space="preserve">
+    <value>Καθυστέρηση</value>
+  </data>
+  <data name="Detail_Dropouts_Text" xml:space="preserve">
+    <value>Διακοπές</value>
+  </data>
+  <data name="Detail_DropoutsFormat_Text" xml:space="preserve">
+    <value>{0} σε {1} ώ. ({2} ανά ώρα)</value>
+  </data>
+  <data name="Comfort_Title_Text" xml:space="preserve">
+    <value>Σκηνές και άνεση</value>
+  </data>
+  <data name="Comfort_Scenes_Text" xml:space="preserve">
+    <value>Σκηνές</value>
+  </data>
+  <data name="Comfort_SceneHint_Text" xml:space="preserve">
+    <value>Μια σκηνή θυμάται ποια δωμάτια παίζουν και πόσο δυνατά. Ξεκινά με Ctrl+Alt+1 έως 9.</value>
+  </data>
+  <data name="Comfort_SceneSave_Text" xml:space="preserve">
+    <value>Αποθήκευση όσων παίζουν τώρα ως σκηνή</value>
+  </data>
+  <data name="Comfort_SceneNone_Text" xml:space="preserve">
+    <value>Δεν παίζει ακόμη κανένα δωμάτιο. Ξεκινήστε πρώτα τα δωμάτια.</value>
+  </data>
+  <data name="Comfort_Start_Text" xml:space="preserve">
+    <value>Έναρξη</value>
+  </data>
+  <data name="Comfort_Stop_Text" xml:space="preserve">
+    <value>Διακοπή</value>
+  </data>
+  <data name="Comfort_Delete_Text" xml:space="preserve">
+    <value>Διαγραφή</value>
+  </data>
+  <data name="Comfort_SceneAt_Text" xml:space="preserve">
+    <value>Αυτόματη έναρξη στις</value>
+  </data>
+  <data name="Comfort_Sleep_Text" xml:space="preserve">
+    <value>Χρονοδιακόπτης ύπνου</value>
+  </data>
+  <data name="Comfort_SleepMinutes_Text" xml:space="preserve">
+    <value>{0} λεπ.</value>
+  </data>
+  <data name="Comfort_SleepRunning_Text" xml:space="preserve">
+    <value>Η μουσική σβήνει σε {0} λεπ.</value>
+  </data>
+  <data name="Comfort_Cancel_Text" xml:space="preserve">
+    <value>Ακύρωση</value>
+  </data>
+  <data name="Comfort_Source_Text" xml:space="preserve">
+    <value>Τι μεταδίδεται</value>
+  </data>
+  <data name="Comfort_SourceAll_Text" xml:space="preserve">
+    <value>Ό,τι παίζει ο υπολογιστής</value>
+  </data>
+  <data name="Comfort_SourceHint_Text" xml:space="preserve">
+    <value>Επιλέξτε την εφαρμογή μουσικής και οι ειδοποιήσεις μένουν στον υπολογιστή.</value>
+  </data>
+  <data name="Comfort_PcRoom_Text" xml:space="preserve">
+    <value>Αυτός ο υπολογιστής παίζει μαζί</value>
+  </data>
+  <data name="Comfort_PcRoomOff_Text" xml:space="preserve">
+    <value>Ανενεργό</value>
+  </data>
+  <data name="Comfort_PcRoomHint_Text" xml:space="preserve">
+    <value>Χρειάζεται δεύτερη έξοδο, όχι αυτήν που μεταδίδεται.</value>
+  </data>
+  <data name="Comfort_Clicks_Text" xml:space="preserve">
+    <value>Απαλά κλικ για σύγκριση δωματίων</value>
+  </data>
+  <data name="Comfort_Phone_Text" xml:space="preserve">
+    <value>Έλεγχος από κινητό</value>
+  </data>
+  <data name="Comfort_PhoneOn_Text" xml:space="preserve">
+    <value>Να επιτρέπεται στο οικιακό δίκτυο</value>
+  </data>
+  <data name="Comfort_PhoneHint_Text" xml:space="preserve">
+    <value>Ανοίξτε το {0} στο κινητό και δώστε τον κωδικό {1}.</value>
+  </data>
+  <data name="Comfort_PhoneForget_Text" xml:space="preserve">
+    <value>Αποσύνδεση όλων των κινητών</value>
+  </data>
+  <data name="Phone_Code_Text" xml:space="preserve">
+    <value>Κωδικός από τον υπολογιστή</value>
+  </data>
+  <data name="Phone_Connect_Text" xml:space="preserve">
+    <value>Σύνδεση</value>
+  </data>
+  <data name="Phone_WrongCode_Text" xml:space="preserve">
+    <value>Αυτός ο κωδικός δεν ισχύει.</value>
+  </data>
+  <data name="Phone_Offline_Text" xml:space="preserve">
+    <value>Το KlangHub δεν είναι προσβάσιμο.</value>
+  </data>
 </root>

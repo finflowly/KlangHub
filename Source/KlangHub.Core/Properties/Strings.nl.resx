@@ -591,4 +591,103 @@
     <value>(Aanbevolen)</value>
     <comment>Appended to the entry a fresh installation starts with.</comment>
   </data>
+  <data name="Flac_16bit" xml:space="preserve">
+    <value>FLAC · 16-bits, verliesvrij en stabiel</value>
+  </data>
+  <data name="Popup_FormatShared_Text" xml:space="preserve">
+    <value>Zoals alle kamers</value>
+  </data>
+  <data name="Popup_Delay_Text" xml:space="preserve">
+    <value>Vertraging</value>
+  </data>
+  <data name="Detail_Dropouts_Text" xml:space="preserve">
+    <value>Haperingen</value>
+  </data>
+  <data name="Detail_DropoutsFormat_Text" xml:space="preserve">
+    <value>{0} in {1} u ({2} per uur)</value>
+  </data>
+  <data name="Comfort_Title_Text" xml:space="preserve">
+    <value>Scènes en comfort</value>
+  </data>
+  <data name="Comfort_Scenes_Text" xml:space="preserve">
+    <value>Scènes</value>
+  </data>
+  <data name="Comfort_SceneHint_Text" xml:space="preserve">
+    <value>Een scène onthoudt welke kamers spelen en hoe hard. Ctrl+Alt+1 t/m 9 start ze.</value>
+  </data>
+  <data name="Comfort_SceneSave_Text" xml:space="preserve">
+    <value>Wat nu speelt als scène opslaan</value>
+  </data>
+  <data name="Comfort_SceneNone_Text" xml:space="preserve">
+    <value>Er speelt nog geen kamer. Start eerst de kamers.</value>
+  </data>
+  <data name="Comfort_Start_Text" xml:space="preserve">
+    <value>Starten</value>
+  </data>
+  <data name="Comfort_Stop_Text" xml:space="preserve">
+    <value>Stoppen</value>
+  </data>
+  <data name="Comfort_Delete_Text" xml:space="preserve">
+    <value>Verwijderen</value>
+  </data>
+  <data name="Comfort_SceneAt_Text" xml:space="preserve">
+    <value>Vanzelf starten om</value>
+  </data>
+  <data name="Comfort_Sleep_Text" xml:space="preserve">
+    <value>Slaaptimer</value>
+  </data>
+  <data name="Comfort_SleepMinutes_Text" xml:space="preserve">
+    <value>{0} min</value>
+  </data>
+  <data name="Comfort_SleepRunning_Text" xml:space="preserve">
+    <value>De muziek dooft uit over {0} min.</value>
+  </data>
+  <data name="Comfort_Cancel_Text" xml:space="preserve">
+    <value>Annuleren</value>
+  </data>
+  <data name="Comfort_Source_Text" xml:space="preserve">
+    <value>Wat wordt verzonden</value>
+  </data>
+  <data name="Comfort_SourceAll_Text" xml:space="preserve">
+    <value>Alles wat de pc afspeelt</value>
+  </data>
+  <data name="Comfort_SourceHint_Text" xml:space="preserve">
+    <value>Kies je muziekapp, dan blijven meldingen op de pc.</value>
+  </data>
+  <data name="Comfort_PcRoom_Text" xml:space="preserve">
+    <value>Deze pc speelt mee</value>
+  </data>
+  <data name="Comfort_PcRoomOff_Text" xml:space="preserve">
+    <value>Uit</value>
+  </data>
+  <data name="Comfort_PcRoomHint_Text" xml:space="preserve">
+    <value>Heeft een tweede uitgang nodig, niet de verzonden uitgang.</value>
+  </data>
+  <data name="Comfort_Clicks_Text" xml:space="preserve">
+    <value>Zachte klikken om kamers te vergelijken</value>
+  </data>
+  <data name="Comfort_Phone_Text" xml:space="preserve">
+    <value>Bediening per telefoon</value>
+  </data>
+  <data name="Comfort_PhoneOn_Text" xml:space="preserve">
+    <value>Toestaan in het thuisnetwerk</value>
+  </data>
+  <data name="Comfort_PhoneHint_Text" xml:space="preserve">
+    <value>Open {0} op de telefoon en voer code {1} in.</value>
+  </data>
+  <data name="Comfort_PhoneForget_Text" xml:space="preserve">
+    <value>Alle telefoons afmelden</value>
+  </data>
+  <data name="Phone_Code_Text" xml:space="preserve">
+    <value>Code van de pc</value>
+  </data>
+  <data name="Phone_Connect_Text" xml:space="preserve">
+    <value>Verbinden</value>
+  </data>
+  <data name="Phone_WrongCode_Text" xml:space="preserve">
+    <value>Deze code is niet geldig.</value>
+  </data>
+  <data name="Phone_Offline_Text" xml:space="preserve">
+    <value>KlangHub is niet bereikbaar.</value>
+  </data>
 </root>

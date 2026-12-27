@@ -38,7 +38,7 @@ namespace KlangHub.Tests.Communication
                     .Do(c => { var work = c.Arg<Action>(); _ = Task.Run(work); });
                 host.GetStreamingUrl().Returns("http://192.0.2.1:1/");
 
-                host.GetStreamMediaInfo().Returns(new CastMediaMetadata { Title = "KlangHub" });
+                host.GetStreamMediaInfo(Arg.Any<string>()).Returns(new CastMediaMetadata { Title = "KlangHub" });
 
                 var device = Substitute.For<IDevice>();
                 device.IsConnected().Returns(true);

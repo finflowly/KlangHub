@@ -9,6 +9,7 @@ using KlangHub.Core.Casting;
 using KlangHub.Core.NowPlaying;
 using System.Threading;
 using System.Text.Json;
+using KlangHub.Core.Streaming;
 
 namespace KlangHub.Communication
 {
@@ -150,7 +151,7 @@ namespace KlangHub.Communication
             stageWasPlaying = null;
             stageStillNeedsTheTrack = true;
 
-            SendMessage(chromeCastMessages.GetLoadMessage(applicationLogic.GetStreamingUrl(), chromeCastSource, chromeCastDestination, GetNextRequestId(), applicationLogic.GetStreamMediaInfo(), stageToken));
+            SendMessage(chromeCastMessages.GetLoadMessage(applicationLogic.GetStreamingUrl(), chromeCastSource, chromeCastDestination, GetNextRequestId(), applicationLogic.GetStreamMediaInfo(device.GetDeviceId()), stageToken));
         }
 
         public void PauseMedia()
@@ -349,7 +350,35 @@ namespace KlangHub.Communication
             return Interlocked.Increment(ref requestId);
         }
 
-        public void SendMessage(CastMessage castMessage)
+        private readonly System.Collections.Concurrent.ConcurrentDictionary<int, double> positionQuestions = new();
+
+        public void RequestPosition()
+        {
+            if (chromeCastMessages == null || device == null || IsDisposed || !Connected
+                || string.IsNullOrEmpty(chromeCastDestination))
+                return;
+
+            if (positionQuestions.Count > 20)
+                positionQuestions.Clear();
+
+            var id = GetNextRequestId();
+            positionQuestions[id] = MonotonicClock.Now;
+            SendMessage(chromeCastMessages.GetMediaStatusMessage(id, chromeCastSource, chromeCastDestination), quietly: true);
+        }
+
+        public bool ReloadMedia()
+        {
+            if (device == null || IsDisposed || userMode != UserMode.Playing || !Connected || !ourSessionIsInFront
+                || string.IsNullOrEmpty(chromeCastDestination))
+                return false;
+
+            LoadMedia();
+            return true;
+        }
+
+        public void SendMessage(CastMessage castMessage) => SendMessage(castMessage, quietly: false);
+
+        private void SendMessage(CastMessage castMessage, bool quietly)
         {
             if (chromeCastMessages == null || IsDisposed)
                 return;
@@ -363,6 +392,9 @@ namespace KlangHub.Communication
             var byteMessage = chromeCastMessages.MessageToByteArray(castMessage);
             sendMessage?.Invoke(byteMessage);
 
+            if (quietly)
+                return;
+
             logger.Log($"out [{device.GetHost()}:{device.GetPort()}] [{device.GetDeviceState()}]: {KlangHub.Core.Diagnostics.LogLine.WithoutSecrets(castMessage.PayloadUtf8)}");
         }
 
@@ -371,10 +403,17 @@ namespace KlangHub.Communication
             if (castMessage == null || device == null || IsDisposed)
                 return;
 
-            logger.Log($"in [{device.GetHost()}:{device.GetPort()}] [{device.GetDeviceState()}]: {KlangHub.Core.Diagnostics.LogLine.WithoutSecrets(castMessage.PayloadUtf8)}");
-
             var options = new JsonSerializerOptions { PropertyNameCaseInsensitive = true };
+            var received = MonotonicClock.Now;
             var message = JsonSerializer.Deserialize<PayloadMessageBase>(castMessage.PayloadUtf8, options)!;
+            var mediaStatus = message.type == "MEDIA_STATUS"
+                ? JsonSerializer.Deserialize<MessageMediaStatus>(castMessage.PayloadUtf8, options)
+                : null;
+            var asked = received;
+            var isAnswer = mediaStatus != null && positionQuestions.TryRemove(mediaStatus.requestId, out asked);
+            if (!isAnswer || mediaStatus!.status?.FirstOrDefault()?.playerState != "PLAYING")
+                logger.Log($"in [{device.GetHost()}:{device.GetPort()}] [{device.GetDeviceState()}]: {KlangHub.Core.Diagnostics.LogLine.WithoutSecrets(castMessage.PayloadUtf8)}");
+
             if (message.type != "PING" && message.type != "PONG")
             {
                 lastReceivedMessage = DateTime.Now;
@@ -387,7 +426,9 @@ namespace KlangHub.Communication
                     OnReceiveReceiverStatus(JsonSerializer.Deserialize<MessageReceiverStatus>(castMessage.PayloadUtf8, options));
                     break;
                 case "MEDIA_STATUS":
-                    OnReceiveMediaStatus(JsonSerializer.Deserialize<MessageMediaStatus>(castMessage.PayloadUtf8, options));
+                    var stateBefore = device.GetDeviceState();
+                    OnReceiveMediaStatus(mediaStatus);
+                    ReportPlayback(mediaStatus, stateBefore, isAnswer ? (asked + received) / 2 : received);
                     break;
                 case "PING":
                     Pong();
@@ -612,6 +653,32 @@ namespace KlangHub.Communication
                     default:
                         break;
                 }
+            }
+        }
+
+        private void ReportPlayback(MessageMediaStatus? message, DeviceState stateBefore, double at)
+        {
+            var status = message?.status?.FirstOrDefault();
+            if (status == null || device == null || IsDisposed)
+                return;
+
+            var wasPlaying = stateBefore is DeviceState.Playing or DeviceState.Buffering;
+            switch (status.playerState)
+            {
+                case "PLAYING":
+                    device.OnPlaybackReport(PlaybackPhase.Playing, status.currentTime, at);
+                    break;
+                case "BUFFERING":
+                    device.OnPlaybackReport(PlaybackPhase.Buffering, status.currentTime, at);
+                    break;
+                case "PAUSED":
+                    device.OnPlaybackReport(PlaybackPhase.Paused, status.currentTime, at);
+                    break;
+                case "IDLE":
+                    device.OnPlaybackReport(PlaybackPhase.Stopped, status.currentTime, at);
+                    if (status.idleReason == "ERROR" && userMode == UserMode.Playing && wasPlaying)
+                        device.OnPlaybackError();
+                    break;
             }
         }
 

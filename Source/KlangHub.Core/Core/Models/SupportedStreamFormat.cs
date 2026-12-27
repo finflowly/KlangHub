@@ -8,6 +8,7 @@
         Wav_32bit,
         Mp3_320,
         Mp3_128,
-        Flac
+        Flac,
+        Flac_16bit
     }
 }

@@ -130,7 +130,7 @@ namespace KlangHub.Tests.Ui
 
         private static void Draw()
         {
-            SpeakerPrefs.KeepInMemoryOnly();
+            SpeakerPrefs.UseFile(Path.Combine(Folder, "speakers-" + Guid.NewGuid().ToString("N") + ".json"));
             var provider = Substitute.For<ICastProvider>();
             provider.CreateSession(Arg.Any<CastDeviceDescriptor>()).Returns(call => sessions[call.Arg<CastDeviceDescriptor>().Id]);
             using var form = new QuietForm(provider);
@@ -195,7 +195,7 @@ namespace KlangHub.Tests.Ui
             }) form.Log(line);
             Save(form, "9-log");
 
-            var options = new SpeakerOptionsPopup("Enchant 1300", 70, "Wohnzimmer") { Location = new Point(-20000, -20000) };
+            var options = new SpeakerOptionsPopup("Enchant 1300", 70, "Wohnzimmer", null, 45) { Location = new Point(-20000, -20000) };
             options.Show();
             Save(options, "10-options");
             options.Dispose();

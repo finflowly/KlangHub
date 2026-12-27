@@ -213,6 +213,7 @@ namespace KlangHub
 
             if (cmbStreamFormat.Items.Count == 0)
             {
+                cmbStreamFormat.Items.Add(new ComboboxItem(SupportedStreamFormat.Flac_16bit));
                 cmbStreamFormat.Items.Add(new ComboboxItem(SupportedStreamFormat.Flac));
                 cmbStreamFormat.Items.Add(new ComboboxItem(SupportedStreamFormat.Wav_24bit));
                 cmbStreamFormat.Items.Add(new ComboboxItem(SupportedStreamFormat.Wav_16bit));

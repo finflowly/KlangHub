@@ -649,4 +649,103 @@
     <value>(Recommended)</value>
     <comment>Appended to the entry a fresh installation starts with.</comment>
   </data>
+  <data name="Flac_16bit" xml:space="preserve">
+    <value>FLAC · 16-bit, lossless and steady</value>
+  </data>
+  <data name="Popup_FormatShared_Text" xml:space="preserve">
+    <value>Same as all rooms</value>
+  </data>
+  <data name="Popup_Delay_Text" xml:space="preserve">
+    <value>Delay</value>
+  </data>
+  <data name="Detail_Dropouts_Text" xml:space="preserve">
+    <value>Dropouts</value>
+  </data>
+  <data name="Detail_DropoutsFormat_Text" xml:space="preserve">
+    <value>{0} in {1} h ({2} per hour)</value>
+  </data>
+  <data name="Comfort_Title_Text" xml:space="preserve">
+    <value>Scenes and comfort</value>
+  </data>
+  <data name="Comfort_Scenes_Text" xml:space="preserve">
+    <value>Scenes</value>
+  </data>
+  <data name="Comfort_SceneHint_Text" xml:space="preserve">
+    <value>A scene remembers which rooms play and how loud. Ctrl+Alt+1 to 9 starts it.</value>
+  </data>
+  <data name="Comfort_SceneSave_Text" xml:space="preserve">
+    <value>Save what is playing now as a scene</value>
+  </data>
+  <data name="Comfort_SceneNone_Text" xml:space="preserve">
+    <value>No room is playing yet. Start the rooms first.</value>
+  </data>
+  <data name="Comfort_Start_Text" xml:space="preserve">
+    <value>Start</value>
+  </data>
+  <data name="Comfort_Stop_Text" xml:space="preserve">
+    <value>Stop</value>
+  </data>
+  <data name="Comfort_Delete_Text" xml:space="preserve">
+    <value>Delete</value>
+  </data>
+  <data name="Comfort_SceneAt_Text" xml:space="preserve">
+    <value>Start by itself at</value>
+  </data>
+  <data name="Comfort_Sleep_Text" xml:space="preserve">
+    <value>Sleep timer</value>
+  </data>
+  <data name="Comfort_SleepMinutes_Text" xml:space="preserve">
+    <value>{0} min</value>
+  </data>
+  <data name="Comfort_SleepRunning_Text" xml:space="preserve">
+    <value>The music fades out in {0} min.</value>
+  </data>
+  <data name="Comfort_Cancel_Text" xml:space="preserve">
+    <value>Cancel</value>
+  </data>
+  <data name="Comfort_Source_Text" xml:space="preserve">
+    <value>What is transmitted</value>
+  </data>
+  <data name="Comfort_SourceAll_Text" xml:space="preserve">
+    <value>Everything this PC plays</value>
+  </data>
+  <data name="Comfort_SourceHint_Text" xml:space="preserve">
+    <value>Pick your music app and notifications stay on the PC.</value>
+  </data>
+  <data name="Comfort_PcRoom_Text" xml:space="preserve">
+    <value>This PC plays along</value>
+  </data>
+  <data name="Comfort_PcRoomOff_Text" xml:space="preserve">
+    <value>Off</value>
+  </data>
+  <data name="Comfort_PcRoomHint_Text" xml:space="preserve">
+    <value>Needs a second output, not the one being transmitted.</value>
+  </data>
+  <data name="Comfort_Clicks_Text" xml:space="preserve">
+    <value>Soft clicks for comparing rooms</value>
+  </data>
+  <data name="Comfort_Phone_Text" xml:space="preserve">
+    <value>Control by phone</value>
+  </data>
+  <data name="Comfort_PhoneOn_Text" xml:space="preserve">
+    <value>Allow in the home network</value>
+  </data>
+  <data name="Comfort_PhoneHint_Text" xml:space="preserve">
+    <value>Open {0} on the phone and enter the code {1}.</value>
+  </data>
+  <data name="Comfort_PhoneForget_Text" xml:space="preserve">
+    <value>Disconnect all phones</value>
+  </data>
+  <data name="Phone_Code_Text" xml:space="preserve">
+    <value>Code from the PC</value>
+  </data>
+  <data name="Phone_Connect_Text" xml:space="preserve">
+    <value>Connect</value>
+  </data>
+  <data name="Phone_WrongCode_Text" xml:space="preserve">
+    <value>This code is not valid.</value>
+  </data>
+  <data name="Phone_Offline_Text" xml:space="preserve">
+    <value>KlangHub cannot be reached.</value>
+  </data>
 </root>

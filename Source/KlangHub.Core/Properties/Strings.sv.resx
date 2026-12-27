@@ -591,4 +591,103 @@
     <value>(Rekommenderas)</value>
     <comment>Appended to the entry a fresh installation starts with.</comment>
   </data>
+  <data name="Flac_16bit" xml:space="preserve">
+    <value>FLAC · 16-bitars, förlustfri och stabil</value>
+  </data>
+  <data name="Popup_FormatShared_Text" xml:space="preserve">
+    <value>Som alla rum</value>
+  </data>
+  <data name="Popup_Delay_Text" xml:space="preserve">
+    <value>Fördröjning</value>
+  </data>
+  <data name="Detail_Dropouts_Text" xml:space="preserve">
+    <value>Avbrott</value>
+  </data>
+  <data name="Detail_DropoutsFormat_Text" xml:space="preserve">
+    <value>{0} på {1} h ({2} per timme)</value>
+  </data>
+  <data name="Comfort_Title_Text" xml:space="preserve">
+    <value>Scener och komfort</value>
+  </data>
+  <data name="Comfort_Scenes_Text" xml:space="preserve">
+    <value>Scener</value>
+  </data>
+  <data name="Comfort_SceneHint_Text" xml:space="preserve">
+    <value>En scen minns vilka rum som spelar och hur högt. Ctrl+Alt+1 till 9 startar den.</value>
+  </data>
+  <data name="Comfort_SceneSave_Text" xml:space="preserve">
+    <value>Spara det som spelas nu som scen</value>
+  </data>
+  <data name="Comfort_SceneNone_Text" xml:space="preserve">
+    <value>Inget rum spelar än. Starta rummen först.</value>
+  </data>
+  <data name="Comfort_Start_Text" xml:space="preserve">
+    <value>Starta</value>
+  </data>
+  <data name="Comfort_Stop_Text" xml:space="preserve">
+    <value>Stoppa</value>
+  </data>
+  <data name="Comfort_Delete_Text" xml:space="preserve">
+    <value>Ta bort</value>
+  </data>
+  <data name="Comfort_SceneAt_Text" xml:space="preserve">
+    <value>Starta av sig själv kl.</value>
+  </data>
+  <data name="Comfort_Sleep_Text" xml:space="preserve">
+    <value>Insomningstimer</value>
+  </data>
+  <data name="Comfort_SleepMinutes_Text" xml:space="preserve">
+    <value>{0} min</value>
+  </data>
+  <data name="Comfort_SleepRunning_Text" xml:space="preserve">
+    <value>Musiken tonas ut om {0} min.</value>
+  </data>
+  <data name="Comfort_Cancel_Text" xml:space="preserve">
+    <value>Avbryt</value>
+  </data>
+  <data name="Comfort_Source_Text" xml:space="preserve">
+    <value>Vad som sänds</value>
+  </data>
+  <data name="Comfort_SourceAll_Text" xml:space="preserve">
+    <value>Allt som datorn spelar</value>
+  </data>
+  <data name="Comfort_SourceHint_Text" xml:space="preserve">
+    <value>Välj din musikapp så stannar aviseringar på datorn.</value>
+  </data>
+  <data name="Comfort_PcRoom_Text" xml:space="preserve">
+    <value>Den här datorn spelar med</value>
+  </data>
+  <data name="Comfort_PcRoomOff_Text" xml:space="preserve">
+    <value>Av</value>
+  </data>
+  <data name="Comfort_PcRoomHint_Text" xml:space="preserve">
+    <value>Kräver en andra utgång, inte den som sänds.</value>
+  </data>
+  <data name="Comfort_Clicks_Text" xml:space="preserve">
+    <value>Svaga klick för att jämföra rum</value>
+  </data>
+  <data name="Comfort_Phone_Text" xml:space="preserve">
+    <value>Styr med telefonen</value>
+  </data>
+  <data name="Comfort_PhoneOn_Text" xml:space="preserve">
+    <value>Tillåt i hemnätverket</value>
+  </data>
+  <data name="Comfort_PhoneHint_Text" xml:space="preserve">
+    <value>Öppna {0} i telefonen och ange koden {1}.</value>
+  </data>
+  <data name="Comfort_PhoneForget_Text" xml:space="preserve">
+    <value>Koppla från alla telefoner</value>
+  </data>
+  <data name="Phone_Code_Text" xml:space="preserve">
+    <value>Kod från datorn</value>
+  </data>
+  <data name="Phone_Connect_Text" xml:space="preserve">
+    <value>Anslut</value>
+  </data>
+  <data name="Phone_WrongCode_Text" xml:space="preserve">
+    <value>Koden är inte giltig.</value>
+  </data>
+  <data name="Phone_Offline_Text" xml:space="preserve">
+    <value>KlangHub kan inte nås.</value>
+  </data>
 </root>

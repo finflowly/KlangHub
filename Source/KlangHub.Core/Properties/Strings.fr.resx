@@ -649,4 +649,103 @@
     <value>(Recommandé)</value>
     <comment>Appended to the entry a fresh installation starts with.</comment>
   </data>
+  <data name="Flac_16bit" xml:space="preserve">
+    <value>FLAC · 16 bits, sans perte et stable</value>
+  </data>
+  <data name="Popup_FormatShared_Text" xml:space="preserve">
+    <value>Comme toutes les pièces</value>
+  </data>
+  <data name="Popup_Delay_Text" xml:space="preserve">
+    <value>Retard</value>
+  </data>
+  <data name="Detail_Dropouts_Text" xml:space="preserve">
+    <value>Coupures</value>
+  </data>
+  <data name="Detail_DropoutsFormat_Text" xml:space="preserve">
+    <value>{0} en {1} h ({2} par heure)</value>
+  </data>
+  <data name="Comfort_Title_Text" xml:space="preserve">
+    <value>Scènes et confort</value>
+  </data>
+  <data name="Comfort_Scenes_Text" xml:space="preserve">
+    <value>Scènes</value>
+  </data>
+  <data name="Comfort_SceneHint_Text" xml:space="preserve">
+    <value>Une scène retient les pièces actives et leur volume. Ctrl+Alt+1 à 9 la lance.</value>
+  </data>
+  <data name="Comfort_SceneSave_Text" xml:space="preserve">
+    <value>Enregistrer la lecture actuelle comme scène</value>
+  </data>
+  <data name="Comfort_SceneNone_Text" xml:space="preserve">
+    <value>Aucune pièce ne joue. Lancez d'abord les pièces.</value>
+  </data>
+  <data name="Comfort_Start_Text" xml:space="preserve">
+    <value>Lancer</value>
+  </data>
+  <data name="Comfort_Stop_Text" xml:space="preserve">
+    <value>Arrêter</value>
+  </data>
+  <data name="Comfort_Delete_Text" xml:space="preserve">
+    <value>Supprimer</value>
+  </data>
+  <data name="Comfort_SceneAt_Text" xml:space="preserve">
+    <value>Lancer automatiquement à</value>
+  </data>
+  <data name="Comfort_Sleep_Text" xml:space="preserve">
+    <value>Minuterie de sommeil</value>
+  </data>
+  <data name="Comfort_SleepMinutes_Text" xml:space="preserve">
+    <value>{0} min</value>
+  </data>
+  <data name="Comfort_SleepRunning_Text" xml:space="preserve">
+    <value>La musique s'éteint dans {0} min.</value>
+  </data>
+  <data name="Comfort_Cancel_Text" xml:space="preserve">
+    <value>Annuler</value>
+  </data>
+  <data name="Comfort_Source_Text" xml:space="preserve">
+    <value>Ce qui est transmis</value>
+  </data>
+  <data name="Comfort_SourceAll_Text" xml:space="preserve">
+    <value>Tout ce que lit le PC</value>
+  </data>
+  <data name="Comfort_SourceHint_Text" xml:space="preserve">
+    <value>Choisissez votre appli musicale : les notifications restent sur le PC.</value>
+  </data>
+  <data name="Comfort_PcRoom_Text" xml:space="preserve">
+    <value>Ce PC joue aussi</value>
+  </data>
+  <data name="Comfort_PcRoomOff_Text" xml:space="preserve">
+    <value>Désactivé</value>
+  </data>
+  <data name="Comfort_PcRoomHint_Text" xml:space="preserve">
+    <value>Nécessite une deuxième sortie, pas celle qui est transmise.</value>
+  </data>
+  <data name="Comfort_Clicks_Text" xml:space="preserve">
+    <value>Clics discrets pour comparer les pièces</value>
+  </data>
+  <data name="Comfort_Phone_Text" xml:space="preserve">
+    <value>Commande par téléphone</value>
+  </data>
+  <data name="Comfort_PhoneOn_Text" xml:space="preserve">
+    <value>Autoriser sur le réseau local</value>
+  </data>
+  <data name="Comfort_PhoneHint_Text" xml:space="preserve">
+    <value>Ouvrez {0} sur le téléphone et saisissez le code {1}.</value>
+  </data>
+  <data name="Comfort_PhoneForget_Text" xml:space="preserve">
+    <value>Déconnecter tous les téléphones</value>
+  </data>
+  <data name="Phone_Code_Text" xml:space="preserve">
+    <value>Code affiché sur le PC</value>
+  </data>
+  <data name="Phone_Connect_Text" xml:space="preserve">
+    <value>Connecter</value>
+  </data>
+  <data name="Phone_WrongCode_Text" xml:space="preserve">
+    <value>Ce code n'est pas valable.</value>
+  </data>
+  <data name="Phone_Offline_Text" xml:space="preserve">
+    <value>KlangHub est injoignable.</value>
+  </data>
 </root>

@@ -1,4 +1,4 @@
-﻿using System;
+using System;
 using System.Linq;
 using System.Net.Sockets;
 using KlangHub.Application.Interfaces;
@@ -16,17 +16,25 @@ namespace KlangHub.Application.Orchestration
 
         private const int trbLagMaximumValue = 1000;
         private int reduceLagThreshold = trbLagMaximumValue;
-        private IAudioEncoder? encoder = null;
+        private readonly RoomPlayout playout;
 
-        private readonly object encoderSync = new();
+        internal Func<SupportedStreamFormat, AudioFormat, IAudioEncoder>? EncoderFactory
+        {
+            get => playout.EncoderFactory;
+            set => playout.EncoderFactory = value;
+        }
 
-        internal Func<SupportedStreamFormat, AudioFormat, IAudioEncoder>? EncoderFactory { get; set; }
+        internal Func<IDevice, SupportedStreamFormat?> FormatOverride { get; set; } = _ => null;
+
+        internal RoomPlayout Playout => playout;
+
         private volatile SupportedStreamFormat streamFormatSelected = RecommendedDefaults.StreamFormat;
 
         public ChromecastAudioSink(IDevices devicesIn, ILogger loggerIn)
         {
             devices = devicesIn;
             logger = loggerIn;
+            playout = new RoomPlayout(loggerIn);
         }
 
         public SupportedStreamFormat StreamFormat => streamFormatSelected;
@@ -36,38 +44,10 @@ namespace KlangHub.Application.Orchestration
             if (devices == null || frame == null)
                 return;
 
-            var formatIn = new AudioFormat(frame.SampleRate, frame.BitsPerSample, frame.Channels);
-            var dataToSendIn = frame.Data;
-
-            var format = streamFormatSelected;
-
-            if (!StreamCodec.IsWav(format))
-            {
-                lock (encoderSync)
-                {
-                    if (encoder == null)
-                    {
-                        encoder = CreateEncoder(format, formatIn);
-                    }
-                    encoder.Encode(dataToSendIn);
-                    dataToSendIn = encoder.Read();
-                }
-            }
-            if (dataToSendIn.Length > 0)
-            {
-                devices.OnRecordingDataAvailable(dataToSendIn, formatIn, reduceLagThreshold, format);
-            }
+            playout.Write(frame, reduceLagThreshold);
         }
 
-        private IAudioEncoder CreateEncoder(SupportedStreamFormat format, AudioFormat formatIn)
-        {
-            if (EncoderFactory != null)
-                return EncoderFactory(format, formatIn);
-
-            return StreamCodec.IsFlac(format)
-                ? new FlacEncoder(formatIn, logger)
-                : new Mp3Encoder(formatIn, format, logger);
-        }
+        public SupportedStreamFormat FormatFor(IDevice device) => FormatOverride(device) ?? streamFormatSelected;
 
         public void AcceptStreamingConnection(Socket socketIn, string httpRequestIn)
         {
@@ -81,7 +61,12 @@ namespace KlangHub.Application.Orchestration
             }
 
             logger.Log(string.Format("Connection added from {0}", socketIn.RemoteEndPoint));
-            devices.AddStreamingConnection(socketIn, httpRequestIn, streamFormatSelected);
+            var device = devices.AddStreamingConnection(socketIn, httpRequestIn, FormatFor);
+            if (device == null)
+                return;
+
+            playout.StartupSeconds = devices.ExtraBufferInSeconds + 2;
+            playout.Join(device, FormatFor(device));
         }
 
         private void ServeArtwork(Socket socketIn)
@@ -112,32 +97,13 @@ namespace KlangHub.Application.Orchestration
             {
                 logger.Log($"Set stream format to {formatIn}");
                 streamFormatSelected = formatIn;
-                lock (encoderSync)
-                {
-                    encoder?.Dispose();
-                    encoder = null;
-                }
-
                 devices.Stop();
                 devices.Start();
             }
         }
 
-        public void ClearEncoder()
-        {
-            lock (encoderSync)
-                encoder = null;
-        }
-
         public void SetLagThreshold(int lagThresholdIn) => reduceLagThreshold = lagThresholdIn;
 
-        public void DisposeEncoder()
-        {
-            lock (encoderSync)
-            {
-                encoder?.Dispose();
-                encoder = null;
-            }
-        }
+        public void DisposeEncoder() => playout.Dispose();
     }
 }

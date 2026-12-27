@@ -151,6 +151,19 @@ namespace KlangHub.Tests.Ui
             Assert.Same(rooms, rail.SelectedPage);
         }
 
+        [Theory]
+        [InlineData(4096, 4096, true)]
+        [InlineData(4097, 4096, false)]
+        public void A_small_file_that_unpacks_to_a_huge_picture_is_refused(int width, int height, bool shown)
+        {
+            using var picture = new Bitmap(width, height, System.Drawing.Imaging.PixelFormat.Format1bppIndexed);
+            using var stream = new System.IO.MemoryStream();
+            picture.Save(stream, System.Drawing.Imaging.ImageFormat.Png);
+
+            using var cover = NowPlayingStage.Shrink(stream.ToArray());
+            Assert.Equal(shown, cover != null);
+        }
+
         [Fact]
         public void A_picture_that_is_not_a_picture_leaves_the_rings()
         {

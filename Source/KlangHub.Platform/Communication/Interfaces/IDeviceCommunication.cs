@@ -14,6 +14,8 @@ namespace KlangHub.Communication.Interfaces
         void PauseMedia();
         void Pong();
         void GetStatus();
+        void RequestPosition();
+        bool ReloadMedia();
         string GetStatusText();
         void OnReceiveMessage(CastMessage castMessage);
         void VolumeSet(Volume volumeSetting);

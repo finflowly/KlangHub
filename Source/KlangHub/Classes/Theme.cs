@@ -72,6 +72,7 @@ namespace KlangHub.Classes
         public static string FormatPillText(KlangHub.Core.Models.SupportedStreamFormat format) => format switch
         {
             KlangHub.Core.Models.SupportedStreamFormat.Flac => "FLAC 24-bit",
+            KlangHub.Core.Models.SupportedStreamFormat.Flac_16bit => "FLAC 16-bit",
             KlangHub.Core.Models.SupportedStreamFormat.Wav_16bit => "WAV 16-bit",
             KlangHub.Core.Models.SupportedStreamFormat.Wav_24bit => "WAV 24-bit",
             KlangHub.Core.Models.SupportedStreamFormat.Wav_32bit => "WAV 32-bit",

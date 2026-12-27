@@ -7,7 +7,7 @@ namespace KlangHub.Core.Casting
     {
         string GetStreamingUrl();
         string GetStreamTitle();
-        CastMediaMetadata GetStreamMediaInfo();
+        CastMediaMetadata GetStreamMediaInfo(string deviceId);
 
         KlangHub.Core.NowPlaying.StageUpdate? GetStageUpdate();
         bool GetAutoRestart();

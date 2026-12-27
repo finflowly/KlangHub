@@ -14,6 +14,7 @@ using System.Threading.Tasks;
 using System.Threading;
 using System.Text.Json;
 using KlangHub.Platform.Casting.Chromecast;
+using KlangHub.Core.Streaming;
 using PlaybackState = KlangHub.Core.Casting.PlaybackState;
 
 namespace KlangHub.Application
@@ -159,6 +160,8 @@ namespace KlangHub.Application
             }
             else
             {
+                if (deviceCommunication.GetUserMode() == UserMode.Playing)
+                    dropouts.Dropped(DateTime.UtcNow);
                 logger.Log($"Connection closed from {streamingConnection.GetRemoteEndPoint()} after {streamingConnection.Carried()}");
                 NoteRepeatedDrop();
                 streamingConnection.Dispose();
@@ -335,10 +338,13 @@ namespace KlangHub.Application
                 GetDeviceState() == DeviceState.Idle) &&
                 MatchesAddress(remoteAddress))
             {
+                var previous = streamingConnection;
                 var connection = new StreamingConnection();
                 connection.SetDependencies(socket, this, logger);
                 connection.SendStartStreamingResponse(streamFormat);
                 streamingConnection = connection;
+                previous?.Dispose();
+                watch.Restarted();
                 return true;
             }
 
@@ -497,6 +503,74 @@ namespace KlangHub.Application
                 return;
 
             startTask(DeviceInformation.GetDeviceInformation(discoveredDevice, SetDeviceInformation, null, logger), null);
+        }
+
+        private readonly PlaybackWatch watch = new();
+        private readonly DropoutLedger dropouts = new();
+        private double lastQuickReload = double.NegativeInfinity;
+
+        internal const double SecondsBetweenQuickReloads = 30;
+
+        public Action<IDevice, PlaybackPhase, double, double>? PlaybackReported { get; set; }
+
+        public DropoutSummary Dropouts() => dropouts.Summary(DateTime.UtcNow);
+
+        public string GetDeviceId() => ChromecastDeviceId.From(discoveredDevice);
+
+        public bool HasStream => streamingConnection != null && !isDisposed;
+
+        public void RequestPosition()
+        {
+            if (!isDisposed && GetDeviceState() == DeviceState.Playing)
+                deviceCommunication.RequestPosition();
+        }
+
+        public void OnPlaybackReport(PlaybackPhase phase, double position, double at)
+        {
+            if (isDisposed)
+                return;
+
+            dropouts.Playing(phase == PlaybackPhase.Playing, DateTime.UtcNow);
+            PlaybackReported?.Invoke(this, phase, position, at);
+
+            if (!watch.Report(phase, position, at))
+                return;
+
+            dropouts.Dropped(DateTime.UtcNow);
+            ReloadMedia(FormattableString.Invariant(
+                $"playback fell {watch.LastSetback:F1} s behind, which usually comes seconds before the speaker gives up"));
+        }
+
+        public void OnPlaybackError()
+        {
+            if (isDisposed)
+                return;
+
+            dropouts.Dropped(DateTime.UtcNow);
+            var now = MonotonicClock.Now;
+            if (now - lastQuickReload < SecondsBetweenQuickReloads)
+                return;
+
+            lastQuickReload = now;
+            ReloadMedia("the speaker reported a playback error");
+        }
+
+        public void ReloadMedia(string reason)
+        {
+            if (isDisposed)
+                return;
+
+            logger.Log($"[{GetHost()}:{GetPort()}] loading the stream again: {reason}");
+            var previous = streamingConnection;
+            if (!deviceCommunication.ReloadMedia())
+            {
+                ResumeAfterConnectionLoss();
+                return;
+            }
+
+            if (ReferenceEquals(streamingConnection, previous))
+                streamingConnection = null;
+            previous?.Dispose();
         }
 
         public void ResumeAfterConnectionLoss()

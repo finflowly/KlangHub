@@ -1,3 +1,5 @@
+using System;
+
 namespace KlangHub.Core.Models
 {
     public static class StreamCodec
@@ -23,7 +25,7 @@ namespace KlangHub.Core.Models
 
         public static bool IsFlac(SupportedStreamFormat format)
         {
-            return format == SupportedStreamFormat.Flac;
+            return format == SupportedStreamFormat.Flac || format == SupportedStreamFormat.Flac_16bit;
         }
 
         public static bool IsLossless(SupportedStreamFormat format)
@@ -44,6 +46,20 @@ namespace KlangHub.Core.Models
                 return 0;
 
             return sampleRate * channels * (bitsPerSample / 8);
+        }
+
+        private const int Mp3DelayFrames = 1105;
+
+        public static double DelaySeconds(SupportedStreamFormat format, int sampleRate)
+            => IsMp3(format) && sampleRate > 0 ? Mp3DelayFrames / (double)sampleRate : 0;
+
+        public static Audio.AudioFormat WireFormat(SupportedStreamFormat format, Audio.AudioFormat captured)
+        {
+            if (IsMp3(format))
+                return captured with { BitsPerSample = 16, Channels = Math.Min(2, captured.Channels) };
+            if (format == SupportedStreamFormat.Flac_16bit)
+                return captured with { BitsPerSample = 16 };
+            return captured;
         }
 
         public static string ContentType(SupportedStreamFormat format)

@@ -9,9 +9,9 @@ namespace KlangHub.Tests.Ui
     public class RecommendedDefaultsTests
     {
         [Fact]
-        public void A_new_installation_streams_flac()
+        public void A_new_installation_streams_the_flac_that_small_speakers_keep_up_with()
         {
-            Assert.Equal(SupportedStreamFormat.Flac, RecommendedDefaults.StreamFormat);
+            Assert.Equal(SupportedStreamFormat.Flac_16bit, RecommendedDefaults.StreamFormat);
         }
 
         [Fact]
@@ -21,7 +21,8 @@ namespace KlangHub.Tests.Ui
         [Fact]
         public void Only_the_recommended_choices_are_marked()
         {
-            Assert.True(RecommendedDefaults.IsRecommended(SupportedStreamFormat.Flac));
+            Assert.True(RecommendedDefaults.IsRecommended(SupportedStreamFormat.Flac_16bit));
+            Assert.False(RecommendedDefaults.IsRecommended(SupportedStreamFormat.Flac));
             Assert.False(RecommendedDefaults.IsRecommended(SupportedStreamFormat.Wav_24bit));
             Assert.False(RecommendedDefaults.IsRecommended(SupportedStreamFormat.Mp3_128));
 
@@ -33,7 +34,7 @@ namespace KlangHub.Tests.Ui
         [Fact]
         public void The_recommended_format_says_so_in_the_list()
         {
-            var flac = new ComboboxItem(SupportedStreamFormat.Flac).ToString();
+            var flac = new ComboboxItem(SupportedStreamFormat.Flac_16bit).ToString();
             var wav = new ComboboxItem(SupportedStreamFormat.Wav_24bit).ToString();
 
             Assert.Contains(Resource.Get("Option_Recommended_Text"), flac);
@@ -80,7 +81,7 @@ namespace KlangHub.Tests.Ui
                                    "noklusējums", "numatyta", "προεπιλογή", "výchozí", "predvolené",
                                    "privzeto", "zadano", "implicit", "стандарт", "réamhshocrú" };
 
-            foreach (var name in new[] { "Wav", "Wav_16bit", "Wav_24bit", "Wav_32bit", "Mp3_320", "Mp3_128", "Flac" })
+            foreach (var name in new[] { "Wav", "Wav_16bit", "Wav_24bit", "Wav_32bit", "Mp3_320", "Mp3_128", "Flac", "Flac_16bit" })
             {
                 var label = Resource.Get(name, new CultureInfo(culture)) ?? string.Empty;
                 foreach (var suspect in suspects)

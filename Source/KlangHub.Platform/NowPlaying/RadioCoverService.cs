@@ -251,7 +251,7 @@ namespace KlangHub.Platform.NowPlaying
 
         private static HttpClient Talking()
         {
-            var client = new HttpClient { Timeout = TimeSpan.FromSeconds(12) };
+            var client = new HttpClient { Timeout = TimeSpan.FromSeconds(12), MaxResponseContentBufferSize = 8 * 1024 * 1024 };
             client.DefaultRequestHeaders.UserAgent.ParseAdd(UserAgent);
             return client;
         }

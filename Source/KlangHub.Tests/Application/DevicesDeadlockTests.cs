@@ -101,7 +101,7 @@ namespace KlangHub.Tests.Application
             stranger.Connect(listener.LocalEndPoint!);
             using var accepted = listener.Accept();
 
-            ReadyDevices().AddStreamingConnection(accepted, "GET / HTTP/1.1\r\n\r\n", default);
+            ReadyDevices().AddStreamingConnection(accepted, "GET / HTTP/1.1\r\n\r\n", _ => default);
 
             stranger.ReceiveTimeout = 2000;
             Assert.Equal(0, stranger.Receive(new byte[1]));

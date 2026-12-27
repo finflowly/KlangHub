@@ -1066,6 +1066,204 @@ namespace KlangHub.Properties {
             }
         }
 
+        public static string Flac_16bit {
+            get {
+                return ResourceManager.GetString("Flac_16bit", resourceCulture);
+            }
+        }
+
+        public static string Popup_FormatShared_Text {
+            get {
+                return ResourceManager.GetString("Popup_FormatShared_Text", resourceCulture);
+            }
+        }
+
+        public static string Popup_Delay_Text {
+            get {
+                return ResourceManager.GetString("Popup_Delay_Text", resourceCulture);
+            }
+        }
+
+        public static string Detail_Dropouts_Text {
+            get {
+                return ResourceManager.GetString("Detail_Dropouts_Text", resourceCulture);
+            }
+        }
+
+        public static string Detail_DropoutsFormat_Text {
+            get {
+                return ResourceManager.GetString("Detail_DropoutsFormat_Text", resourceCulture);
+            }
+        }
+
+        public static string Comfort_Title_Text {
+            get {
+                return ResourceManager.GetString("Comfort_Title_Text", resourceCulture);
+            }
+        }
+
+        public static string Comfort_Scenes_Text {
+            get {
+                return ResourceManager.GetString("Comfort_Scenes_Text", resourceCulture);
+            }
+        }
+
+        public static string Comfort_SceneHint_Text {
+            get {
+                return ResourceManager.GetString("Comfort_SceneHint_Text", resourceCulture);
+            }
+        }
+
+        public static string Comfort_SceneSave_Text {
+            get {
+                return ResourceManager.GetString("Comfort_SceneSave_Text", resourceCulture);
+            }
+        }
+
+        public static string Comfort_SceneNone_Text {
+            get {
+                return ResourceManager.GetString("Comfort_SceneNone_Text", resourceCulture);
+            }
+        }
+
+        public static string Comfort_Start_Text {
+            get {
+                return ResourceManager.GetString("Comfort_Start_Text", resourceCulture);
+            }
+        }
+
+        public static string Comfort_Stop_Text {
+            get {
+                return ResourceManager.GetString("Comfort_Stop_Text", resourceCulture);
+            }
+        }
+
+        public static string Comfort_Delete_Text {
+            get {
+                return ResourceManager.GetString("Comfort_Delete_Text", resourceCulture);
+            }
+        }
+
+        public static string Comfort_SceneAt_Text {
+            get {
+                return ResourceManager.GetString("Comfort_SceneAt_Text", resourceCulture);
+            }
+        }
+
+        public static string Comfort_Sleep_Text {
+            get {
+                return ResourceManager.GetString("Comfort_Sleep_Text", resourceCulture);
+            }
+        }
+
+        public static string Comfort_SleepMinutes_Text {
+            get {
+                return ResourceManager.GetString("Comfort_SleepMinutes_Text", resourceCulture);
+            }
+        }
+
+        public static string Comfort_SleepRunning_Text {
+            get {
+                return ResourceManager.GetString("Comfort_SleepRunning_Text", resourceCulture);
+            }
+        }
+
+        public static string Comfort_Cancel_Text {
+            get {
+                return ResourceManager.GetString("Comfort_Cancel_Text", resourceCulture);
+            }
+        }
+
+        public static string Comfort_Source_Text {
+            get {
+                return ResourceManager.GetString("Comfort_Source_Text", resourceCulture);
+            }
+        }
+
+        public static string Comfort_SourceAll_Text {
+            get {
+                return ResourceManager.GetString("Comfort_SourceAll_Text", resourceCulture);
+            }
+        }
+
+        public static string Comfort_SourceHint_Text {
+            get {
+                return ResourceManager.GetString("Comfort_SourceHint_Text", resourceCulture);
+            }
+        }
+
+        public static string Comfort_PcRoom_Text {
+            get {
+                return ResourceManager.GetString("Comfort_PcRoom_Text", resourceCulture);
+            }
+        }
+
+        public static string Comfort_PcRoomOff_Text {
+            get {
+                return ResourceManager.GetString("Comfort_PcRoomOff_Text", resourceCulture);
+            }
+        }
+
+        public static string Comfort_PcRoomHint_Text {
+            get {
+                return ResourceManager.GetString("Comfort_PcRoomHint_Text", resourceCulture);
+            }
+        }
+
+        public static string Comfort_Clicks_Text {
+            get {
+                return ResourceManager.GetString("Comfort_Clicks_Text", resourceCulture);
+            }
+        }
+
+        public static string Comfort_Phone_Text {
+            get {
+                return ResourceManager.GetString("Comfort_Phone_Text", resourceCulture);
+            }
+        }
+
+        public static string Comfort_PhoneOn_Text {
+            get {
+                return ResourceManager.GetString("Comfort_PhoneOn_Text", resourceCulture);
+            }
+        }
+
+        public static string Comfort_PhoneHint_Text {
+            get {
+                return ResourceManager.GetString("Comfort_PhoneHint_Text", resourceCulture);
+            }
+        }
+
+        public static string Comfort_PhoneForget_Text {
+            get {
+                return ResourceManager.GetString("Comfort_PhoneForget_Text", resourceCulture);
+            }
+        }
+
+        public static string Phone_Code_Text {
+            get {
+                return ResourceManager.GetString("Phone_Code_Text", resourceCulture);
+            }
+        }
+
+        public static string Phone_Connect_Text {
+            get {
+                return ResourceManager.GetString("Phone_Connect_Text", resourceCulture);
+            }
+        }
+
+        public static string Phone_WrongCode_Text {
+            get {
+                return ResourceManager.GetString("Phone_WrongCode_Text", resourceCulture);
+            }
+        }
+
+        public static string Phone_Offline_Text {
+            get {
+                return ResourceManager.GetString("Phone_Offline_Text", resourceCulture);
+            }
+        }
+
         public static string Detail_Uptime_Text {
             get {
                 return ResourceManager.GetString("Detail_Uptime_Text", resourceCulture);

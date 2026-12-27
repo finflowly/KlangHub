@@ -131,6 +131,7 @@ namespace KlangHub.UserControls
             DeviceFactKind.Serial => KlangHub.Properties.Strings.Detail_Serial_Text,
             DeviceFactKind.Language => KlangHub.Properties.Strings.Detail_Language_Text,
             DeviceFactKind.Uptime => KlangHub.Properties.Strings.Detail_Uptime_Text,
+            DeviceFactKind.Dropouts => KlangHub.Properties.Strings.Detail_Dropouts_Text,
             DeviceFactKind.UpdatePending => KlangHub.Properties.Strings.Detail_UpdatePending_Text,
             DeviceFactKind.ReleaseTrack => KlangHub.Properties.Strings.Detail_ReleaseTrack_Text,
             _ => KlangHub.Properties.Strings.Detail_Activity_Text,

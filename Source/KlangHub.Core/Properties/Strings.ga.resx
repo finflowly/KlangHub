@@ -591,4 +591,103 @@
     <value>(Molta)</value>
     <comment>Appended to the entry a fresh installation starts with.</comment>
   </data>
+  <data name="Flac_16bit" xml:space="preserve">
+    <value>FLAC · 16 giotán, gan chailliúint agus cobhsaí</value>
+  </data>
+  <data name="Popup_FormatShared_Text" xml:space="preserve">
+    <value>Mar gach seomra</value>
+  </data>
+  <data name="Popup_Delay_Text" xml:space="preserve">
+    <value>Moill</value>
+  </data>
+  <data name="Detail_Dropouts_Text" xml:space="preserve">
+    <value>Briseadh fuaime</value>
+  </data>
+  <data name="Detail_DropoutsFormat_Text" xml:space="preserve">
+    <value>{0} in {1} u ({2} san uair)</value>
+  </data>
+  <data name="Comfort_Title_Text" xml:space="preserve">
+    <value>Radhairc agus compord</value>
+  </data>
+  <data name="Comfort_Scenes_Text" xml:space="preserve">
+    <value>Radhairc</value>
+  </data>
+  <data name="Comfort_SceneHint_Text" xml:space="preserve">
+    <value>Cuimhníonn radharc cé na seomraí atá ag seinm agus cé chomh hard. Tosaíonn Ctrl+Alt+1 go 9 é.</value>
+  </data>
+  <data name="Comfort_SceneSave_Text" xml:space="preserve">
+    <value>Sábháil a bhfuil ag seinm anois mar radharc</value>
+  </data>
+  <data name="Comfort_SceneNone_Text" xml:space="preserve">
+    <value>Níl aon seomra ag seinm fós. Tosaigh na seomraí ar dtús.</value>
+  </data>
+  <data name="Comfort_Start_Text" xml:space="preserve">
+    <value>Tosaigh</value>
+  </data>
+  <data name="Comfort_Stop_Text" xml:space="preserve">
+    <value>Stop</value>
+  </data>
+  <data name="Comfort_Delete_Text" xml:space="preserve">
+    <value>Scrios</value>
+  </data>
+  <data name="Comfort_SceneAt_Text" xml:space="preserve">
+    <value>Tosaigh leis féin ag</value>
+  </data>
+  <data name="Comfort_Sleep_Text" xml:space="preserve">
+    <value>Amadóir codlata</value>
+  </data>
+  <data name="Comfort_SleepMinutes_Text" xml:space="preserve">
+    <value>{0} nóim</value>
+  </data>
+  <data name="Comfort_SleepRunning_Text" xml:space="preserve">
+    <value>Imeoidh an ceol i gceann {0} nóim.</value>
+  </data>
+  <data name="Comfort_Cancel_Text" xml:space="preserve">
+    <value>Cealaigh</value>
+  </data>
+  <data name="Comfort_Source_Text" xml:space="preserve">
+    <value>Cad a tharchuirtear</value>
+  </data>
+  <data name="Comfort_SourceAll_Text" xml:space="preserve">
+    <value>Gach a sheinneann an ríomhaire</value>
+  </data>
+  <data name="Comfort_SourceHint_Text" xml:space="preserve">
+    <value>Roghnaigh d'aip ceoil agus fanfaidh fógraí ar an ríomhaire.</value>
+  </data>
+  <data name="Comfort_PcRoom_Text" xml:space="preserve">
+    <value>Seinneann an ríomhaire seo freisin</value>
+  </data>
+  <data name="Comfort_PcRoomOff_Text" xml:space="preserve">
+    <value>As</value>
+  </data>
+  <data name="Comfort_PcRoomHint_Text" xml:space="preserve">
+    <value>Teastaíonn dara haschur, ní an ceann a tharchuirtear.</value>
+  </data>
+  <data name="Comfort_Clicks_Text" xml:space="preserve">
+    <value>Cliceanna boga chun seomraí a chur i gcomparáid</value>
+  </data>
+  <data name="Comfort_Phone_Text" xml:space="preserve">
+    <value>Rialú ón bhfón</value>
+  </data>
+  <data name="Comfort_PhoneOn_Text" xml:space="preserve">
+    <value>Ceadaigh sa líonra baile</value>
+  </data>
+  <data name="Comfort_PhoneHint_Text" xml:space="preserve">
+    <value>Oscail {0} ar an bhfón agus cuir isteach an cód {1}.</value>
+  </data>
+  <data name="Comfort_PhoneForget_Text" xml:space="preserve">
+    <value>Dícheangail gach fón</value>
+  </data>
+  <data name="Phone_Code_Text" xml:space="preserve">
+    <value>Cód ón ríomhaire</value>
+  </data>
+  <data name="Phone_Connect_Text" xml:space="preserve">
+    <value>Ceangail</value>
+  </data>
+  <data name="Phone_WrongCode_Text" xml:space="preserve">
+    <value>Níl an cód seo bailí.</value>
+  </data>
+  <data name="Phone_Offline_Text" xml:space="preserve">
+    <value>Ní féidir KlangHub a bhaint amach.</value>
+  </data>
 </root>

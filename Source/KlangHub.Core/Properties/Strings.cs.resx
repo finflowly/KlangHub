@@ -591,4 +591,103 @@
     <value>(Doporučeno)</value>
     <comment>Appended to the entry a fresh installation starts with.</comment>
   </data>
+  <data name="Flac_16bit" xml:space="preserve">
+    <value>FLAC · 16 bitů, bezztrátový a stabilní</value>
+  </data>
+  <data name="Popup_FormatShared_Text" xml:space="preserve">
+    <value>Jako všechny místnosti</value>
+  </data>
+  <data name="Popup_Delay_Text" xml:space="preserve">
+    <value>Zpoždění</value>
+  </data>
+  <data name="Detail_Dropouts_Text" xml:space="preserve">
+    <value>Výpadky</value>
+  </data>
+  <data name="Detail_DropoutsFormat_Text" xml:space="preserve">
+    <value>{0} za {1} h ({2} za hodinu)</value>
+  </data>
+  <data name="Comfort_Title_Text" xml:space="preserve">
+    <value>Scény a pohodlí</value>
+  </data>
+  <data name="Comfort_Scenes_Text" xml:space="preserve">
+    <value>Scény</value>
+  </data>
+  <data name="Comfort_SceneHint_Text" xml:space="preserve">
+    <value>Scéna si pamatuje, které místnosti hrají a jak nahlas. Spustí ji Ctrl+Alt+1 až 9.</value>
+  </data>
+  <data name="Comfort_SceneSave_Text" xml:space="preserve">
+    <value>Uložit to, co právě hraje, jako scénu</value>
+  </data>
+  <data name="Comfort_SceneNone_Text" xml:space="preserve">
+    <value>Zatím nehraje žádná místnost. Nejprve místnosti spusťte.</value>
+  </data>
+  <data name="Comfort_Start_Text" xml:space="preserve">
+    <value>Spustit</value>
+  </data>
+  <data name="Comfort_Stop_Text" xml:space="preserve">
+    <value>Zastavit</value>
+  </data>
+  <data name="Comfort_Delete_Text" xml:space="preserve">
+    <value>Smazat</value>
+  </data>
+  <data name="Comfort_SceneAt_Text" xml:space="preserve">
+    <value>Spustit samo v</value>
+  </data>
+  <data name="Comfort_Sleep_Text" xml:space="preserve">
+    <value>Časovač spánku</value>
+  </data>
+  <data name="Comfort_SleepMinutes_Text" xml:space="preserve">
+    <value>{0} min</value>
+  </data>
+  <data name="Comfort_SleepRunning_Text" xml:space="preserve">
+    <value>Hudba dozní za {0} min.</value>
+  </data>
+  <data name="Comfort_Cancel_Text" xml:space="preserve">
+    <value>Zrušit</value>
+  </data>
+  <data name="Comfort_Source_Text" xml:space="preserve">
+    <value>Co se přenáší</value>
+  </data>
+  <data name="Comfort_SourceAll_Text" xml:space="preserve">
+    <value>Vše, co počítač přehrává</value>
+  </data>
+  <data name="Comfort_SourceHint_Text" xml:space="preserve">
+    <value>Vyberte hudební aplikaci a upozornění zůstanou v počítači.</value>
+  </data>
+  <data name="Comfort_PcRoom_Text" xml:space="preserve">
+    <value>Tento počítač hraje také</value>
+  </data>
+  <data name="Comfort_PcRoomOff_Text" xml:space="preserve">
+    <value>Vypnuto</value>
+  </data>
+  <data name="Comfort_PcRoomHint_Text" xml:space="preserve">
+    <value>Potřebuje druhý výstup, ne ten přenášený.</value>
+  </data>
+  <data name="Comfort_Clicks_Text" xml:space="preserve">
+    <value>Tichá cvaknutí pro porovnání místností</value>
+  </data>
+  <data name="Comfort_Phone_Text" xml:space="preserve">
+    <value>Ovládání telefonem</value>
+  </data>
+  <data name="Comfort_PhoneOn_Text" xml:space="preserve">
+    <value>Povolit v domácí síti</value>
+  </data>
+  <data name="Comfort_PhoneHint_Text" xml:space="preserve">
+    <value>Otevřete v telefonu {0} a zadejte kód {1}.</value>
+  </data>
+  <data name="Comfort_PhoneForget_Text" xml:space="preserve">
+    <value>Odpojit všechny telefony</value>
+  </data>
+  <data name="Phone_Code_Text" xml:space="preserve">
+    <value>Kód z počítače</value>
+  </data>
+  <data name="Phone_Connect_Text" xml:space="preserve">
+    <value>Připojit</value>
+  </data>
+  <data name="Phone_WrongCode_Text" xml:space="preserve">
+    <value>Tento kód neplatí.</value>
+  </data>
+  <data name="Phone_Offline_Text" xml:space="preserve">
+    <value>KlangHub není dostupný.</value>
+  </data>
 </root>

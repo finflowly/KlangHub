@@ -74,13 +74,17 @@ namespace KlangHub.UserControls
             if (playing && !waveRect.IsEmpty) Invalidate(waveRect);
         }
 
-        private static Bitmap? Shrink(byte[]? bytes)
+        internal const int MaxCoverBytes = 8 * 1024 * 1024;
+        internal const long MaxCoverPixels = 4096L * 4096L;
+
+        internal static Bitmap? Shrink(byte[]? bytes)
         {
-            if (bytes is not { Length: > 0 }) return null;
+            if (bytes is not { Length: > 0 and <= MaxCoverBytes }) return null;
             try
             {
                 using var stream = new MemoryStream(bytes);
-                using var image = Image.FromStream(stream);
+                using var image = Image.FromStream(stream, false, false);
+                if ((long)image.Width * image.Height > MaxCoverPixels) return null;
                 const int size = 320;
                 int side = Math.Min(image.Width, image.Height);
                 var small = new Bitmap(size, size);

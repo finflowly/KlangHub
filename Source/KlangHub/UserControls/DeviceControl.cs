@@ -449,13 +449,17 @@ namespace KlangHub.UserControls
             if (rows.Count > 0)
                 rows.Add(new Core.Casting.DeviceFact(Core.Casting.DeviceFactKind.VolumeStep, stepPercent + " %"));
 
+            if (rows.Count > 0 && (sessionAccessor?.Invoke() ?? session) is Application.IDevice device)
+                rows.Add(DropoutFact.For(device.Dropouts()));
+
             using var card = new SpeakerDetailsPopup(deviceName, rows);
             card.ShowAt(PointToScreen(new Point(0, Ui.Px(this, 24))));
         }
 
         private void ShowSpeakerOptions()
         {
-            using var popup = new SpeakerOptionsPopup(deviceName, maxVolume, SpeakerPrefs.GetRoom(descriptor?.Id));
+            using var popup = new SpeakerOptionsPopup(deviceName, maxVolume, SpeakerPrefs.GetRoom(descriptor?.Id),
+                SpeakerPrefs.GetFormat(descriptor?.Id), SpeakerPrefs.GetDelayMs(descriptor?.Id));
             var loc = PointToScreen(new Point(overflowRect.Right - Ui.Px(this, SpeakerOptionsPopup.CardWidth), overflowRect.Bottom + Ui.Px(this, 4)));
             var answer = popup.ShowAt(loc);
             if (answer == DialogResult.OK || answer == DialogResult.Retry)
@@ -464,6 +468,8 @@ namespace KlangHub.UserControls
                 maxVolume = popup.MaxVolume;
                 SpeakerPrefs.SetMaxVolume(descriptor?.Id, maxVolume);
                 SpeakerPrefs.SetRoom(descriptor?.Id, popup.Room);
+                SpeakerPrefs.SetFormat(descriptor?.Id, popup.StreamFormat);
+                SpeakerPrefs.SetDelayMs(descriptor?.Id, popup.DelayMs);
                 if (volume > maxVolume)
                 {
                     capPushAttempts = 0;

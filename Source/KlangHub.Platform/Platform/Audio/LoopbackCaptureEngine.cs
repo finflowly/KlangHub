@@ -164,7 +164,7 @@ namespace KlangHub.Platform.Audio
                         break;
                     case SupportedStreamFormat.Mp3_320:
                     case SupportedStreamFormat.Mp3_128:
-                        captureFormat = new WaveFormat(rate, 16, 2);
+                        captureFormat = new WaveFormat(rate, 24, 2);
                         break;
                     case SupportedStreamFormat.Wav_16bit:
                         captureFormat = new WaveFormat(rate, 16, nrChannels);
@@ -176,6 +176,7 @@ namespace KlangHub.Platform.Audio
                         captureFormat = new WaveFormat(rate, 32, nrChannels);
                         break;
                     case SupportedStreamFormat.Flac:
+                    case SupportedStreamFormat.Flac_16bit:
                         captureFormat = new WaveFormat(rate, 24, nrChannels);
                         break;
                     default:

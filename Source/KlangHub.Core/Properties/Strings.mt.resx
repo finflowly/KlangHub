@@ -591,4 +591,103 @@
     <value>(Rakkomandat)</value>
     <comment>Appended to the entry a fresh installation starts with.</comment>
   </data>
+  <data name="Flac_16bit" xml:space="preserve">
+    <value>FLAC · 16-il bit, bla telf u stabbli</value>
+  </data>
+  <data name="Popup_FormatShared_Text" xml:space="preserve">
+    <value>Bħall-kmamar kollha</value>
+  </data>
+  <data name="Popup_Delay_Text" xml:space="preserve">
+    <value>Dewmien</value>
+  </data>
+  <data name="Detail_Dropouts_Text" xml:space="preserve">
+    <value>Qtugħ</value>
+  </data>
+  <data name="Detail_DropoutsFormat_Text" xml:space="preserve">
+    <value>{0} f'{1} s ({2} fis-siegħa)</value>
+  </data>
+  <data name="Comfort_Title_Text" xml:space="preserve">
+    <value>Xeni u kumdità</value>
+  </data>
+  <data name="Comfort_Scenes_Text" xml:space="preserve">
+    <value>Xeni</value>
+  </data>
+  <data name="Comfort_SceneHint_Text" xml:space="preserve">
+    <value>Xena tiftakar liema kmamar qed idoqqu u kemm hu għoli l-volum. Ctrl+Alt+1 sa 9 tibdiha.</value>
+  </data>
+  <data name="Comfort_SceneSave_Text" xml:space="preserve">
+    <value>Issejvja dak li qed idoqq issa bħala xena</value>
+  </data>
+  <data name="Comfort_SceneNone_Text" xml:space="preserve">
+    <value>L-ebda kamra għadha ma qed iddoqq. L-ewwel ibda l-kmamar.</value>
+  </data>
+  <data name="Comfort_Start_Text" xml:space="preserve">
+    <value>Ibda</value>
+  </data>
+  <data name="Comfort_Stop_Text" xml:space="preserve">
+    <value>Waqqaf</value>
+  </data>
+  <data name="Comfort_Delete_Text" xml:space="preserve">
+    <value>Ħassar</value>
+  </data>
+  <data name="Comfort_SceneAt_Text" xml:space="preserve">
+    <value>Ibda waħedha fi</value>
+  </data>
+  <data name="Comfort_Sleep_Text" xml:space="preserve">
+    <value>Tajmer tal-irqad</value>
+  </data>
+  <data name="Comfort_SleepMinutes_Text" xml:space="preserve">
+    <value>{0} min</value>
+  </data>
+  <data name="Comfort_SleepRunning_Text" xml:space="preserve">
+    <value>Il-mużika tisparixxi fi {0} min.</value>
+  </data>
+  <data name="Comfort_Cancel_Text" xml:space="preserve">
+    <value>Ikkanċella</value>
+  </data>
+  <data name="Comfort_Source_Text" xml:space="preserve">
+    <value>X'jintbagħat</value>
+  </data>
+  <data name="Comfort_SourceAll_Text" xml:space="preserve">
+    <value>Dak kollu li jdoqq il-PC</value>
+  </data>
+  <data name="Comfort_SourceHint_Text" xml:space="preserve">
+    <value>Agħżel l-app tal-mużika u n-notifiki jibqgħu fuq il-PC.</value>
+  </data>
+  <data name="Comfort_PcRoom_Text" xml:space="preserve">
+    <value>Dan il-PC idoqq ukoll</value>
+  </data>
+  <data name="Comfort_PcRoomOff_Text" xml:space="preserve">
+    <value>Mitfi</value>
+  </data>
+  <data name="Comfort_PcRoomHint_Text" xml:space="preserve">
+    <value>Jeħtieġ output ieħor, mhux dak li jintbagħat.</value>
+  </data>
+  <data name="Comfort_Clicks_Text" xml:space="preserve">
+    <value>Klikks ħfief biex tqabbel il-kmamar</value>
+  </data>
+  <data name="Comfort_Phone_Text" xml:space="preserve">
+    <value>Kontroll bit-telefon</value>
+  </data>
+  <data name="Comfort_PhoneOn_Text" xml:space="preserve">
+    <value>Ippermetti fin-netwerk tad-dar</value>
+  </data>
+  <data name="Comfort_PhoneHint_Text" xml:space="preserve">
+    <value>Iftaħ {0} fuq it-telefon u daħħal il-kodiċi {1}.</value>
+  </data>
+  <data name="Comfort_PhoneForget_Text" xml:space="preserve">
+    <value>Skonnettja t-telefons kollha</value>
+  </data>
+  <data name="Phone_Code_Text" xml:space="preserve">
+    <value>Kodiċi mill-PC</value>
+  </data>
+  <data name="Phone_Connect_Text" xml:space="preserve">
+    <value>Qabbad</value>
+  </data>
+  <data name="Phone_WrongCode_Text" xml:space="preserve">
+    <value>Dan il-kodiċi mhux validu.</value>
+  </data>
+  <data name="Phone_Offline_Text" xml:space="preserve">
+    <value>KlangHub ma jistax jintlaħaq.</value>
+  </data>
 </root>

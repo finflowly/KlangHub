@@ -591,4 +591,103 @@
     <value>(Priporočeno)</value>
     <comment>Appended to the entry a fresh installation starts with.</comment>
   </data>
+  <data name="Flac_16bit" xml:space="preserve">
+    <value>FLAC · 16-bitni, brez izgub in stabilen</value>
+  </data>
+  <data name="Popup_FormatShared_Text" xml:space="preserve">
+    <value>Kot vse sobe</value>
+  </data>
+  <data name="Popup_Delay_Text" xml:space="preserve">
+    <value>Zakasnitev</value>
+  </data>
+  <data name="Detail_Dropouts_Text" xml:space="preserve">
+    <value>Izpadi</value>
+  </data>
+  <data name="Detail_DropoutsFormat_Text" xml:space="preserve">
+    <value>{0} v {1} h ({2} na uro)</value>
+  </data>
+  <data name="Comfort_Title_Text" xml:space="preserve">
+    <value>Prizori in udobje</value>
+  </data>
+  <data name="Comfort_Scenes_Text" xml:space="preserve">
+    <value>Prizori</value>
+  </data>
+  <data name="Comfort_SceneHint_Text" xml:space="preserve">
+    <value>Prizor si zapomni, katere sobe igrajo in kako glasno. Zažene ga Ctrl+Alt+1 do 9.</value>
+  </data>
+  <data name="Comfort_SceneSave_Text" xml:space="preserve">
+    <value>Shrani, kar zdaj igra, kot prizor</value>
+  </data>
+  <data name="Comfort_SceneNone_Text" xml:space="preserve">
+    <value>Nobena soba še ne igra. Najprej zaženite sobe.</value>
+  </data>
+  <data name="Comfort_Start_Text" xml:space="preserve">
+    <value>Zaženi</value>
+  </data>
+  <data name="Comfort_Stop_Text" xml:space="preserve">
+    <value>Ustavi</value>
+  </data>
+  <data name="Comfort_Delete_Text" xml:space="preserve">
+    <value>Izbriši</value>
+  </data>
+  <data name="Comfort_SceneAt_Text" xml:space="preserve">
+    <value>Zaženi samodejno ob</value>
+  </data>
+  <data name="Comfort_Sleep_Text" xml:space="preserve">
+    <value>Časovnik za spanje</value>
+  </data>
+  <data name="Comfort_SleepMinutes_Text" xml:space="preserve">
+    <value>{0} min</value>
+  </data>
+  <data name="Comfort_SleepRunning_Text" xml:space="preserve">
+    <value>Glasba izzveni čez {0} min.</value>
+  </data>
+  <data name="Comfort_Cancel_Text" xml:space="preserve">
+    <value>Prekliči</value>
+  </data>
+  <data name="Comfort_Source_Text" xml:space="preserve">
+    <value>Kaj se prenaša</value>
+  </data>
+  <data name="Comfort_SourceAll_Text" xml:space="preserve">
+    <value>Vse, kar predvaja računalnik</value>
+  </data>
+  <data name="Comfort_SourceHint_Text" xml:space="preserve">
+    <value>Izberite glasbeno aplikacijo in obvestila ostanejo na računalniku.</value>
+  </data>
+  <data name="Comfort_PcRoom_Text" xml:space="preserve">
+    <value>Tudi ta računalnik igra</value>
+  </data>
+  <data name="Comfort_PcRoomOff_Text" xml:space="preserve">
+    <value>Izklopljeno</value>
+  </data>
+  <data name="Comfort_PcRoomHint_Text" xml:space="preserve">
+    <value>Potrebuje drugi izhod, ne tistega, ki se prenaša.</value>
+  </data>
+  <data name="Comfort_Clicks_Text" xml:space="preserve">
+    <value>Tihi kliki za primerjavo sob</value>
+  </data>
+  <data name="Comfort_Phone_Text" xml:space="preserve">
+    <value>Upravljanje s telefonom</value>
+  </data>
+  <data name="Comfort_PhoneOn_Text" xml:space="preserve">
+    <value>Dovoli v domačem omrežju</value>
+  </data>
+  <data name="Comfort_PhoneHint_Text" xml:space="preserve">
+    <value>Na telefonu odprite {0} in vnesite kodo {1}.</value>
+  </data>
+  <data name="Comfort_PhoneForget_Text" xml:space="preserve">
+    <value>Odjavi vse telefone</value>
+  </data>
+  <data name="Phone_Code_Text" xml:space="preserve">
+    <value>Koda z računalnika</value>
+  </data>
+  <data name="Phone_Connect_Text" xml:space="preserve">
+    <value>Poveži</value>
+  </data>
+  <data name="Phone_WrongCode_Text" xml:space="preserve">
+    <value>Ta koda ni veljavna.</value>
+  </data>
+  <data name="Phone_Offline_Text" xml:space="preserve">
+    <value>KlangHub ni dosegljiv.</value>
+  </data>
 </root>
