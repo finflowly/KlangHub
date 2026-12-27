@@ -128,6 +128,7 @@ const EXPECTED = [
   { step: 3, title: 'Get Lucky', artist: 'Daft Punk', cover: false, cut: false },
   { step: 4, title: 'Get Lucky', artist: 'Daft Punk', cover: true, cut: false },
   { step: 5, title: 'Blinding Lights', artist: 'The Weeknd', cover: false, cut: true },
+  { step: 6, title: 'Blinding Lights', artist: 'The Weeknd', cover: true, cut: true, body: ['has-progress', 'cinema'] },
 ]
 
 function judge(seen) {
@@ -152,6 +153,10 @@ function judge(seen) {
         : `step ${want.step}: the cover of the track before it is still on the stage (${last.cover})`)
     }
 
+    for (const word of want.body ?? []) {
+      if (!last.body.split(' ').includes(word)) faults.push(`step ${want.step}: the stage is not "${word}"`)
+    }
+
     if (!want.cut && step.cut) faults.push(`step ${want.step}: the words paid for a cut they should not have`)
   }
 
@@ -168,6 +173,7 @@ const chrome = spawn(browser(), [
   `--remote-debugging-port=${debugPort}`,
   `--user-data-dir=${profile}`,
   '--window-size=1280,720',
+  '--screen-info={1280x720}',
   '--force-device-scale-factor=1',
   '--no-first-run',
   '--no-default-browser-check',
@@ -252,7 +258,7 @@ try {
     while (handled < steps.length) {
       const said = steps[handled++]
       pending.push({ name: said.replace(/[^a-z0-9]+/gi, '-').replace(/^-|-$/g, '').toLowerCase().slice(0, 40),
-                     due: Date.now() + 1500 })
+                     due: Date.now() + (said.startsWith('lab: 6') ? 3000 : 1500) })
     }
 
     while (pending.length && pending[0].due <= Date.now()) await shoot(pending.shift().name)

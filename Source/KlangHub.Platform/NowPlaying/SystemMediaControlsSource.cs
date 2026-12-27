@@ -10,6 +10,7 @@ namespace KlangHub.Platform.NowPlaying
         private readonly Action<string> log;
         private GlobalSystemMediaTransportControlsSessionManager? manager;
         private GlobalSystemMediaTransportControlsSession? session;
+        private string? lastTitle;
         private bool disposed;
 
         public SystemMediaControlsSource(Action<string> logIn)
@@ -99,12 +100,60 @@ namespace KlangHub.Platform.NowPlaying
                 };
 
                 var track = reading.ToTrack();
+                lastTitle = track.Title;
                 if (!track.IsEmpty)
                     Reported?.Invoke(this, track);
             }
             catch (Exception ex)
             {
                 log($"now-playing: could not read the Windows session ({ex.Message})");
+            }
+        }
+
+        public StagePosition? PositionOf(NowPlayingTrack shown, double secondsBehindLive)
+        {
+            var current = session;
+            if (current == null || disposed || !string.Equals(lastTitle, shown.Title, StringComparison.OrdinalIgnoreCase))
+                return null;
+
+            try
+            {
+                var timeline = current.GetTimelineProperties();
+                var running = current.GetPlaybackInfo().PlaybackStatus == GlobalSystemMediaTransportControlsSessionPlaybackStatus.Playing;
+                return StagePosition.Heard(timeline.Position - timeline.StartTime, timeline.EndTime - timeline.StartTime,
+                                           DateTimeOffset.Now - timeline.LastUpdatedTime, running, secondsBehindLive);
+            }
+            catch (Exception ex)
+            {
+                log($"now-playing: could not read the position ({ex.Message})");
+                return null;
+            }
+        }
+
+        public void Send(PlayerCommand command)
+        {
+            var current = session;
+            if (current == null || disposed)
+                return;
+
+            _ = SendAsync(current, command);
+        }
+
+        private async Task SendAsync(GlobalSystemMediaTransportControlsSession current, PlayerCommand command)
+        {
+            try
+            {
+                var done = command switch
+                {
+                    PlayerCommand.Next => await current.TrySkipNextAsync(),
+                    PlayerCommand.Previous => await current.TrySkipPreviousAsync(),
+                    _ => await current.TryTogglePlayPauseAsync(),
+                };
+                log($"now-playing: {command} from the television {(done ? "done" : "refused by the player")}");
+            }
+            catch (Exception ex)
+            {
+                log($"now-playing: {command} from the television failed ({ex.Message})");
             }
         }
 

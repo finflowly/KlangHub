@@ -51,6 +51,15 @@ namespace KlangHub.Communication.Classes
         public int mediaSessionId { get; set; }
         public string sessionId { get; set; } = null!;
         public int requestId { get; set; }
+
+        [System.Text.Json.Serialization.JsonIgnore(Condition = System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull)]
+        public StageHandshake? customData { get; set; }
+    }
+
+    public class MessageStageCommand : PayloadMessageBase
+    {
+        public string? token { get; set; }
+        public string? command { get; set; }
     }
 
     public class MessageQuitApplication : PayloadMessageBase
@@ -151,6 +160,7 @@ namespace KlangHub.Communication.Classes
         public string? token { get; set; }
         public double position { get; set; }
         public double? duration { get; set; }
+        public bool? running { get; set; }
     }
 
     public class MessageStageState : PayloadMessageBase

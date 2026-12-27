@@ -192,6 +192,14 @@ namespace KlangHub.Application
             deviceCommunication.SendStageUpdate(update with { Zone = GetFriendlyName() });
         }
 
+        public void SendStagePosition(KlangHub.Core.NowPlaying.StagePosition position)
+        {
+            if (deviceCommunication == null || isDisposed)
+                return;
+
+            deviceCommunication.SendStagePosition(position);
+        }
+
         public void SendStageState(bool playing)
         {
             if (deviceCommunication == null || isDisposed)

@@ -10,14 +10,16 @@ namespace KlangHub.Comfort
     public sealed class PhonePairing
     {
         private const int TriesPerCode = 5;
-        private static readonly TimeSpan Pause = TimeSpan.FromMinutes(1);
+        private static readonly TimeSpan StaysOpen = TimeSpan.FromMinutes(1);
 
         private readonly string file;
         private readonly Func<DateTime> now;
         private readonly object gate = new();
         private readonly HashSet<string> known;
         private int wrong;
+        private int lockouts;
         private DateTime closedUntil = DateTime.MinValue;
+        private DateTime openUntil = DateTime.MinValue;
 
         public PhonePairing(string fileIn, Func<DateTime>? nowIn = null)
         {
@@ -34,25 +36,32 @@ namespace KlangHub.Comfort
 
         public event Action? CodeChanged;
 
+        public void KeepOpen()
+        {
+            lock (gate)
+                openUntil = now() + StaysOpen;
+        }
+
         public string? Pair(string code)
         {
             string? token = null;
             var changed = false;
             lock (gate)
             {
-                if (now() < closedUntil)
+                if (now() < closedUntil || now() >= openUntil)
                     return null;
 
                 if (CryptographicOperations.FixedTimeEquals(Encoding.UTF8.GetBytes(code), Encoding.UTF8.GetBytes(Code)))
                 {
                     token = Convert.ToHexString(RandomNumberGenerator.GetBytes(32));
                     known.Add(Fingerprint(token));
+                    lockouts = 0;
                     Save();
                     changed = true;
                 }
                 else if (++wrong >= TriesPerCode)
                 {
-                    closedUntil = now() + Pause;
+                    closedUntil = now() + TimeSpan.FromMinutes(Math.Min(60, 1 << Math.Min(lockouts++, 6)));
                     changed = true;
                 }
 

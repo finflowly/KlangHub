@@ -71,6 +71,22 @@ namespace KlangHub.Platform.NowPlaying
             }
         }
 
+        public StagePosition? Position(double secondsBehindLive)
+            => Player?.PositionOf(Cascade.Current, secondsBehindLive);
+
+        public void Send(PlayerCommand command) => Player?.Send(command);
+
+        private SystemMediaControlsSource? Player
+        {
+            get
+            {
+                foreach (var source in sources.ToArray())
+                    if (source is SystemMediaControlsSource player)
+                        return player;
+                return null;
+            }
+        }
+
         private void Add(INowPlayingSource source)
         {
             source.Reported += OnReported;

@@ -19,6 +19,8 @@ namespace KlangHub.Application
         void SendStageUpdate(KlangHub.Core.NowPlaying.StageUpdate update);
 
         void SendStageState(bool playing);
+
+        void SendStagePosition(KlangHub.Core.NowPlaying.StagePosition position);
         void OnRecordingDataAvailable(byte[] dataToSend, AudioFormat format, int reduceLagThreshold, SupportedStreamFormat streamFormat);
         void OnClickPlayPause(object sender, EventArgs e);
         string GetUsn();

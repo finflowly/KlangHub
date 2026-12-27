@@ -160,7 +160,7 @@ namespace KlangHub.Communication
                 return;
 
             device.SetDeviceState(DeviceState.Paused, null);
-            SendMessage(chromeCastMessages.GetPauseMessage(chromeCastApplicationSessionNr, chromeCastMediaSessionId, GetNextRequestId(), chromeCastSource, chromeCastDestination));
+            SendMessage(chromeCastMessages.GetPauseMessage(chromeCastApplicationSessionNr, chromeCastMediaSessionId, GetNextRequestId(), chromeCastSource, chromeCastDestination, stageToken));
         }
 
         public void PlayMedia()
@@ -168,7 +168,7 @@ namespace KlangHub.Communication
             if (chromeCastMessages == null || IsDisposed)
                 return;
 
-            SendMessage(chromeCastMessages.GetPlayMessage(chromeCastApplicationSessionNr, chromeCastMediaSessionId, GetNextRequestId(), chromeCastSource, chromeCastDestination));
+            SendMessage(chromeCastMessages.GetPlayMessage(chromeCastApplicationSessionNr, chromeCastMediaSessionId, GetNextRequestId(), chromeCastSource, chromeCastDestination, stageToken));
         }
 
         public void VolumeSet(Volume volumeSetting)
@@ -447,6 +447,9 @@ namespace KlangHub.Communication
                 case "INVALID_REQUEST":
                     device.SetDeviceState(DeviceState.InvalidRequest, null);
                     break;
+                case "STAGE_COMMAND":
+                    OnStageCommand(castMessage, JsonSerializer.Deserialize<MessageStageCommand>(castMessage.PayloadUtf8, options));
+                    break;
                 case "LAUNCH_ERROR":
                     OnReceiveLaunchError(JsonSerializer.Deserialize<MessageLaunchError>(castMessage.PayloadUtf8, options));
                     break;
@@ -486,6 +489,30 @@ namespace KlangHub.Communication
             {
                 logger.Log(ex, "DeviceCommunication.SendStageState");
             }
+        }
+
+        public void SendStagePosition(StagePosition position)
+        {
+            if (position == null || !CanReachOurStage() || device.GetDeviceState() != DeviceState.Playing)
+                return;
+
+            try
+            {
+                SendMessage(chromeCastMessages.GetStagePositionMessage(position.Seconds, position.Duration, chromeCastSource,
+                                                                       chromeCastDestination, stageToken, position.Running), quietly: true);
+            }
+            catch (Exception ex)
+            {
+                logger.Log(ex, "DeviceCommunication.SendStagePosition");
+            }
+        }
+
+        private void OnStageCommand(CastMessage castMessage, MessageStageCommand? message)
+        {
+            if (castMessage.Namespace == ChromeCastMessages.namespaceStage && StageToken.IsUsable(stageToken)
+                && string.Equals(message?.token, stageToken, StringComparison.Ordinal)
+                && PlayerCommands.Parse(message?.command) is { } command)
+                applicationLogic?.OnStageCommand(command);
         }
 
         private bool CanReachOurStage() =>
