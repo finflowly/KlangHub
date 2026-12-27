@@ -51,20 +51,22 @@ namespace KlangHub
                 return;
 
             var wanted = followSound == true ? heard ?? currentSource?.Id : pinnedSource;
-            var next = sources.Find(d => d.Id == wanted) ?? sources.Find(d => d.Id == standardSource) ?? sources[0];
-            if (!sourceStarted || next.Id != currentSource?.Id)
+            var outputs = sources.FindAll(d => d.Flow == AudioFlow.Render);
+            var next = (followSound == true ? outputs : sources).Find(d => d.Id == wanted)
+                ?? outputs.Find(d => d.Id == standardSource) ?? (outputs.Count > 0 ? outputs[0] : null);
+            if (!sourceStarted || next?.Id != currentSource?.Id)
             {
                 currentSource = next;
                 sourceStarted = true;
                 captureEngine.Apply(BuildCaptureSettings());
                 PlaySilence();
-                logger.Log($"Sound source: {next.Name}{(followSound == true ? " (automatic)" : string.Empty)}");
+                logger.Log($"Sound source: {next?.Name ?? "none"}{(followSound == true ? " (automatic)" : string.Empty)}");
             }
 
-            var usual = next.Id == standardSource;
-            Text = usual ? Properties.Strings.MainForm_Text : $"{Properties.Strings.MainForm_Text} - {next.Name}";
+            var usual = next == null || next.Id == standardSource;
+            Text = usual ? Properties.Strings.MainForm_Text : $"{Properties.Strings.MainForm_Text} - {next!.Name}";
             applicationLogic.SetRecordingDevice(usual ? null : next);
-            sourceList?.Mark(followSound == true ? null : pinnedSource, next.Id);
+            sourceList?.Mark(followSound == true ? null : pinnedSource, next?.Id);
         }
 
         private void PickSource(string? deviceId)
@@ -101,10 +103,10 @@ namespace KlangHub
 
         private void PlaySilence()
         {
+            wavGenerator.Stop();
             if (currentSource is not { } device)
                 return;
 
-            wavGenerator.Stop();
             wavGenerator.PlaySilenceLoop(device.Name, device.SampleRate, device.Channels);
         }
     }
