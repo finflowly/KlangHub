@@ -163,6 +163,7 @@ logs/
 !Source/KlangHub/Resources/artwork.png
 !Source/KlangHub/UserControls/*.png
 !installer/wizard-*.bmp
+!docs/assets/app-shell.png
 !receiver/assets/*.png
 
 # Credentials and machine-local configuration.

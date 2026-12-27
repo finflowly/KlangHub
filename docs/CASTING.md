@@ -1,7 +1,7 @@
 # Casting
 
 What happens between pressing play and hearing sound in another room. This describes the Chromecast
-path as it exists in this repository; AirPlay and Snapcast are discovery only in 0.0.1 (see
+path as it exists in this repository; AirPlay and Snapcast are discovery only in 0.0.2 (see
 [ARCHITECTURE.md](ARCHITECTURE.md)).
 
 ## 1. Finding the devices

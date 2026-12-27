@@ -120,6 +120,7 @@ namespace KlangHub.Tests.Ui
                 {
                     Draw();
                     DrawEnlarged();
+                    DrawFrontPage();
                 }
                 catch (Exception ex) { failure = ex; }
             });
@@ -127,6 +128,47 @@ namespace KlangHub.Tests.Ui
             thread.Start();
             Assert.True(thread.Join(TimeSpan.FromSeconds(50)), "drawing did not finish");
             Assert.Null(failure);
+        }
+
+        private static void SaveWithoutFrame(Form form, string name)
+        {
+            Save(form, name);
+            var path = Path.Combine(Folder, name + ".png");
+            var side = (form.Width - form.ClientSize.Width) / 2;
+            using var whole = new Bitmap(new MemoryStream(File.ReadAllBytes(path)));
+            using var window = whole.Clone(new Rectangle(side, 1, whole.Width - 2 * side, whole.Height - side - 1), PixelFormat.Format24bppRgb);
+            window.Save(path, ImageFormat.Png);
+        }
+
+        private static void DrawFrontPage()
+        {
+            loud.Clear();
+            var provider = Substitute.For<ICastProvider>();
+            provider.CreateSession(Arg.Any<CastDeviceDescriptor>()).Returns(call => sessions[call.Arg<CastDeviceDescriptor>().Id]);
+            using var form = new QuietForm(provider);
+            form.ApplyTheme(null, true);
+            form.SetCulture("en");
+            form.Show();
+            form.Location = new Point(-20000, -20000);
+            form.ClientSize = new Size(1200, 700);
+
+            form.AddDevice(Speaker("Shelf speaker", "Example Speaker", PlaybackState.Playing, 0.34f, room: "Living room"));
+            form.AddDevice(Speaker("Television", "Example TV", PlaybackState.Playing, 0.28f, room: "Living room"));
+            form.AddDevice(Speaker("Kitchen radio", "Example Mini", PlaybackState.Playing, 0.22f, room: "Kitchen"));
+            form.AddDevice(Speaker("Desk speaker", "Example Mini", PlaybackState.Connected, 0.3f, room: "Study"));
+            form.AddDevice(Speaker("Bedside", "Example Mini", PlaybackState.Connected, 0.15f, muted: true, room: "Bedroom"));
+            form.AddDevice(Speaker("Whole house", "Google Cast Group", PlaybackState.Connected, 0.3f, group: true));
+            foreach (var raise in loud) raise();
+            form.SetStreamFormat(SupportedStreamFormat.Flac_16bit);
+            Pump(1100);
+            form.ShowNowPlaying("Evening Light", "Example Quartet", Cover());
+            var random = new Random(7);
+            for (int i = 0; i < 200; i++)
+            {
+                AudioWave.Shared.Feed((float)(0.05 + 0.75 * Math.Abs(Math.Sin(i / 5.0)) * random.NextDouble()));
+                AudioWave.Shared.Advance();
+            }
+            SaveWithoutFrame(form, "app-shell");
         }
 
         private static void Draw()

@@ -85,6 +85,7 @@ $shippedAssets = @(
     '^Source/KlangHub/Resources/artwork\.png$',
     '^Source/KlangHub/UserControls/[A-Za-z]+\.png$',
     '^installer/wizard-(small|large)(-\d+)?\.bmp$',
+    '^docs/assets/app-shell\.png$',
     '^receiver/assets/[a-z]+\.png$'
 )
 

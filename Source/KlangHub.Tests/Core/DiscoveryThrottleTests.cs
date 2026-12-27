@@ -8,7 +8,7 @@ namespace KlangHub.Tests.Core
     {
         private const long T0 = 4_000_000;
         private const string Soundbar = "b66d62a40abc22dafc6b319c8347d54e";
-        private const string Fingerprint = "192.168.8.198:8009|md=Q995GD";
+        private const string Fingerprint = "192.0.2.198:8009|md=Q995GD";
 
         [Fact]
         public void The_six_announcements_of_one_scan_become_one_fetch()
@@ -27,7 +27,7 @@ namespace KlangHub.Tests.Core
         {
             var throttle = new DiscoveryThrottle();
             Assert.True(throttle.ShouldAct(Soundbar, Fingerprint, T0));
-            Assert.True(throttle.ShouldAct(Soundbar, "192.168.8.204:8009|md=Q995GD", T0 + 1_000));
+            Assert.True(throttle.ShouldAct(Soundbar, "192.0.2.204:8009|md=Q995GD", T0 + 1_000));
         }
 
         [Fact]
@@ -58,7 +58,7 @@ namespace KlangHub.Tests.Core
         {
             var throttle = new DiscoveryThrottle();
             Assert.True(throttle.ShouldAct(Soundbar, Fingerprint, T0));
-            Assert.True(throttle.ShouldAct("enchant", "192.168.8.121:8009", T0));
+            Assert.True(throttle.ShouldAct("enchant", "192.0.2.121:8009", T0));
         }
 
         [Fact]

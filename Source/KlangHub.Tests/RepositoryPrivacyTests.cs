@@ -150,6 +150,7 @@ namespace KlangHub.Tests
             new Regex(@"^Source/KlangHub/UserControls/[A-Za-z]+\.png$", RegexOptions.IgnoreCase),
             new Regex(@"^installer/wizard-(small|large)(-\d+)?\.bmp$", RegexOptions.IgnoreCase),
             new Regex(@"^receiver/assets/[a-z]+\.png$", RegexOptions.IgnoreCase),
+            new Regex(@"^docs/assets/app-shell\.png$", RegexOptions.IgnoreCase),
             new Regex(@"^receiver/assets/icon-\d+\.png$", RegexOptions.IgnoreCase),
         };
 

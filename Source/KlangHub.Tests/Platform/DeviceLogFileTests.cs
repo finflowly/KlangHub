@@ -27,7 +27,7 @@ namespace KlangHub.Tests.Platform
         public void Writes_a_line_with_the_time_in_front_of_it()
         {
             using var log = new DeviceLogFile(folder);
-            log.Write("out [192.168.8.30:8009] [Playing]: hello");
+            log.Write("out [192.0.2.30:8009] [Playing]: hello");
             log.Flush();
 
             var line = ReadWhileOpen(log.Path).Single();

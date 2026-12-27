@@ -20,7 +20,7 @@ namespace KlangHub.Tests.Platform
         private const string GoogleHome =
             "id=f3e4e25123730434fa22f651407929ad;ve=05;md=Google Home Speaker;fn=Google Home;ca=198660;st=0;rs=";
 
-        private static DiscoveredDevice Device(string txt, string ip = "192.168.8.1") => new()
+        private static DiscoveredDevice Device(string txt, string ip = "192.0.2.1") => new()
         {
             Headers = JsonSerializer.Serialize(txt.Split(';')),
             IPAddress = ip,

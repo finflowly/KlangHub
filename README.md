@@ -9,12 +9,12 @@ architecture is built so that further protocols arrive as providers rather than 
 
 `Version 0.0.2` · Windows 10/11 · .NET 11 · Chromecast
 
-An early release, not a 1.0. What it does is listed below; what it does not do, and what has not been
-measured on real speakers yet, is named as well.
+![The rooms view of KlangHub: three of six devices play the same track, each with its own volume](docs/assets/app-shell.png)
 
-<!-- Hero image goes here once a screenshot exists that is safe to publish.
-     Required file, size and the capture checklist: docs/assets/README.md
-     Nothing in this repository may show an address, a device list or a window title. -->
+*Drawn by the test suite with invented rooms, devices and music.*
+
+An early release, not a 1.0. What it does is listed below; what it does not do, and what has not been
+measured yet, is named as well.
 
 ## Why it exists
 
@@ -30,6 +30,8 @@ measured on real speakers yet, is named as well.
 
 - **Cast the sound of the PC** to one or several rooms, including Google Cast groups — or only the
   sound of **one app**, so that notification sounds stay on the PC (Windows 11).
+- **The audio source finds itself**: KlangHub follows the output that carries sound and shows the level of
+  each one. A microphone is only transmitted when you pick it.
 - **Every room gets its own stream**: its own format, its own delay, its own position in the music.
   KlangHub asks each speaker where it is, works out the difference and steers the rooms back towards
   each other in small steps.
@@ -147,7 +149,7 @@ First cast, network requirements and the errors that show up first:
 | `Source/KlangHub.Core` | Contracts and rules. No Windows, no UI, no protocol. |
 | `Source/KlangHub.Platform` | Chromecast, audio capture and encoding, Windows services. |
 | `Source/KlangHub` | The WinForms shell, orchestration and the composition root. |
-| `Source/KlangHub.Tests` | More than 1,100 tests across all three, including a privacy check over everything git tracks. |
+| `Source/KlangHub.Tests` | More than 1,200 tests across all three, including a privacy check over everything git tracks. |
 | `receiver/` | The custom CAF v3 web receiver for the television. |
 | `installer/` | The Inno Setup script and its wizard images. |
 | `docs/` | Architecture, getting started, casting, and the hard-won notes. |
@@ -155,7 +157,7 @@ First cast, network requirements and the errors that show up first:
 
 ## Roadmap
 
-- **Now** — measure how closely the rooms keep together on real speakers, and tune from there.
+- **Now** — measure with a microphone how closely the rooms keep together, and tune from there.
 - **Next** — AirPlay 2. Discovery and classification exist; a session needs HomeKit pairing and an
   ALAC/RTP sender.
 - **Then** — Snapcast. Discovery exists; a session needs a snapserver feed and JSON-RPC control.
@@ -166,9 +168,10 @@ First cast, network requirements and the errors that show up first:
 Early. Interfaces can still move. Issues about architecture and bugs are welcome; requests for
 protocols that are not on the roadmap are not.
 
-**How closely do the rooms play together?** Honest answer: the steering works in the tests, but it has
-not been measured on real speakers yet. What a speaker reports is less exact than the ear, so each room
-also has a delay you can set yourself, with quiet clicks to compare rooms. If you need rooms that are
+**How closely do the rooms play together?** On its first evening with a speaker, a soundbar and a
+television, the reported positions stayed within about 30 ms of each other once the rooms had settled. That
+is what the devices report, not what a microphone heard, and every amplifier adds a delay of its own. So each
+room also has a delay you can set yourself, with quiet clicks to compare rooms. If you need rooms that are
 perfectly together today, a speaker group from the Google Home app is still the best choice, and
 KlangHub casts to it like to any speaker.
 

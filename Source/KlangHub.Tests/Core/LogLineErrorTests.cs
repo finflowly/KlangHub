@@ -9,7 +9,7 @@ namespace KlangHub.Tests.Core
         private static readonly DateTime T = new(2026, 9, 5, 8, 45, 30, 423, DateTimeKind.Local);
 
         private const string ReceiverError =
-            "in [192.168.8.198:8009] [Playing]: {\"type\":\"ERROR\",\"requestId\":0,\"detailedErrorCode\":102,\"itemId\":1}";
+            "in [192.0.2.198:8009] [Playing]: {\"type\":\"ERROR\",\"requestId\":0,\"detailedErrorCode\":102,\"itemId\":1}";
 
         [Fact]
         public void An_error_from_the_receiver_counts_as_a_failure()

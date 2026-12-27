@@ -9,8 +9,12 @@ ist so gebaut, dass weitere Protokolle als Provider dazukommen und nicht als Umb
 
 `Version 0.0.2` · Windows 10/11 · .NET 11 · Chromecast
 
-Eine frühe Version, kein 1.0. Unten steht, was KlangHub kann, was es nicht kann und was noch nicht an
-echten Lautsprechern gemessen ist.
+![Die Raumansicht von KlangHub: drei von sechs Geräten spielen denselben Titel, jedes mit eigener Lautstärke](docs/assets/app-shell.png)
+
+*Von der Testsuite gezeichnet, mit erfundenen Räumen, Geräten und Musik.*
+
+Eine frühe Version, kein 1.0. Unten steht, was KlangHub kann, was es nicht kann und was noch nicht
+gemessen ist.
 
 ## Warum es das gibt
 
@@ -26,6 +30,8 @@ echten Lautsprechern gemessen ist.
 
 - **Den Ton des PCs** in einen oder mehrere Räume übertragen, auch in Google-Cast-Gruppen. Auf Wunsch
   nur den Ton **einer App**, dann bleiben Hinweistöne am PC (Windows 11).
+- **Die Audioquelle findet sich selbst**: KlangHub folgt dem Ausgang, auf dem Klang liegt, und zeigt den
+  Pegel jedes Ausgangs. Ein Mikrofon wird nur übertragen, wenn du es auswählst.
 - **Jeder Raum bekommt seinen eigenen Strom**: eigenes Format, eigene Verzögerung, eigene Stelle in der
   Musik. KlangHub fragt jeden Lautsprecher, wo er gerade ist, und führt die Räume in kleinen Schritten
   wieder zueinander.
@@ -147,7 +153,7 @@ Erstes Casten, Netzwerkvoraussetzungen und die Fehler, die zuerst auftreten:
 | `Source/KlangHub.Core` | Verträge und Regeln. Kein Windows, keine Oberfläche, kein Protokoll. |
 | `Source/KlangHub.Platform` | Chromecast, Audioaufnahme und -kodierung, Windows-Dienste. |
 | `Source/KlangHub` | Die WinForms-Shell, die Orchestrierung und der Kompositionswurzelpunkt. |
-| `Source/KlangHub.Tests` | Mehr als 1.100 Tests über alle drei, samt Datenschutzprüfung über alles, was git trackt. |
+| `Source/KlangHub.Tests` | Mehr als 1.200 Tests über alle drei, samt Datenschutzprüfung über alles, was git trackt. |
 | `receiver/` | Der eigene CAF-v3-Web-Receiver für den Fernseher. |
 | `installer/` | Das Inno-Setup-Skript und seine Assistentenbilder. |
 | `docs/` | Architektur, Einstieg, Casting — und die teuer bezahlten Notizen. |
@@ -155,8 +161,7 @@ Erstes Casten, Netzwerkvoraussetzungen und die Fehler, die zuerst auftreten:
 
 ## Roadmap
 
-- **Jetzt** — an echten Lautsprechern messen, wie genau die Räume zusammenspielen, und danach
-  nachstellen.
+- **Jetzt** — mit einem Mikrofon messen, wie genau die Räume zusammenspielen, und danach nachstellen.
 - **Als Nächstes** — AirPlay 2. Discovery und Einordnung stehen; eine Session braucht
   HomeKit-Pairing und einen ALAC/RTP-Sender.
 - **Danach** — Snapcast. Discovery steht; eine Session braucht einen snapserver-Feed und
@@ -168,9 +173,11 @@ Erstes Casten, Netzwerkvoraussetzungen und die Fehler, die zuerst auftreten:
 Früh. Schnittstellen können sich noch bewegen. Issues zu Architektur und Fehlern sind willkommen;
 Wünsche nach Protokollen, die nicht auf der Roadmap stehen, nicht.
 
-**Wie genau spielen die Räume zusammen?** Ehrliche Antwort: Das Nachregeln funktioniert in den Tests,
-ist aber noch nicht an echten Lautsprechern gemessen. Was ein Lautsprecher meldet, ist ungenauer als das
-Ohr. Deshalb hat jeder Raum zusätzlich eine einstellbare Verzögerung, dazu leise Klicks zum Vergleichen.
+**Wie genau spielen die Räume zusammen?** Am ersten Abend mit einem Lautsprecher, einer
+Soundbar und einem Fernseher blieben die gemeldeten Positionen nach dem Einschwingen innerhalb von etwa
+30 ms. Das ist, was die Geräte melden, nicht was ein Mikrofon gehört hat, und jeder Verstärker bringt eine
+eigene Verzögerung mit. Deshalb hat jeder Raum zusätzlich eine einstellbare Verzögerung, dazu leise Klicks
+zum Vergleichen.
 Wer heute Räume im exakten Takt braucht, nimmt weiterhin eine Lautsprechergruppe aus der Google-Home-App.
 KlangHub spielt darauf wie auf jeden anderen Lautsprecher.
 

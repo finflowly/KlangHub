@@ -1,10 +1,11 @@
 # Bilder des Repositories
 
-Dieser Ordner ist **absichtlich leer**. Er beschreibt, welche Bilder das öffentliche Gesicht von
-KlangHub braucht, in welchen Maßen — und was jedes einzelne durchlaufen muss, bevor es hier liegen
-darf.
+Hier liegt genau **ein** Bild: `app-shell.png`, das Titelbild der README. Es ist kein Screenshot einer
+laufenden Anwendung. `SnapshotTests` zeichnet es mit erfundenen Räumen, Geräten und Titeln:
+`KLANGHUB_SNAPSHOTS` auf einen Ordner außerhalb des Repositories setzen, Tests laufen lassen, Bild
+ansehen, hierher kopieren. Der Rest dieser Seite beschreibt, was jedes weitere Bild durchlaufen muss.
 
-## Warum hier nichts liegt
+## Warum hier sonst nichts liegt
 
 Ein Screenshot dieser Anwendung zeigt eine Geräteliste, meist eine IP-Adresse, oft selbst vergebene
 Raumnamen und regelmäßig den Titel eines Fensters, das jemand offen hatte. Deshalb ist das
@@ -13,7 +14,7 @@ Repository an **drei** Stellen dagegen gesichert, und alle drei greifen:
 1. `.gitignore` schließt `*.png`, `*.jpg`, `*.bmp`, `*.gif` und `*.pdf` überall aus — mit einer
    kurzen Ausnahmeliste für die Bilder, die die Anwendung selbst mitbringt.
 2. `Source/KlangHub.Tests/RepositoryPrivacyTests.cs` lässt bei **jedem Testlauf** nur Pfade zu, die
-   auf eine ausdrückliche Erlaubnisliste passen. Ein Bild in `docs/assets/` macht den Testlauf heute
+   auf eine ausdrückliche Erlaubnisliste passen. Ein weiteres Bild in `docs/assets/` macht den Testlauf
    **rot** — auch dann, wenn `.gitignore` es durchgelassen hätte.
 3. `.githooks/pre-commit` prüft den Index vor jedem Commit.
 
@@ -24,12 +25,9 @@ Schritten (siehe unten). Das ist so gewollt.
 
 | Datei | Maße | Wofür | Inhalt |
 |---|---|---|---|
-| `app-shell.png` | Fensterbreite, unskaliert | Hero im README | Die Raumansicht im dunklen Theme, mit laufender Wiedergabe und Cover. |
+| `app-shell.png` (vorhanden) | 1760 × 1050 | Titelbild der README | Die Raumansicht im dunklen Theme, erfundene Räume und Musik. |
 | `tv-stage.png` | 1920 × 1080 | README, Abschnitt „TV stage" | Der Receiver auf einem echten Fernseher, abfotografiert oder als HDMI-Mitschnitt. |
 | `github-social-preview.png` | 1280 × 640 | GitHub → Settings → Social preview | Fast schwarz. Wortmarke `KlangHub`, darunter eine Zeile: `One music. Every room.` Kein Screenshot, kein Glühen, keine Verlaufsorgie. |
-
-Die Einfügestelle für den Hero steht im README als HTML-Kommentar. Wer das Bild liefert, ersetzt den
-Kommentar — nicht umgekehrt.
 
 Das Social-Preview-Bild wird **nicht** committet, sondern in den Repository-Einstellungen
 hochgeladen. Es wäre das einzige Bild hier ohne privaten Inhalt; es liegt trotzdem besser dort, wo
@@ -58,8 +56,8 @@ GitHub es erwartet, statt eine Ausnahme in der Prüfkette zu rechtfertigen.
 Erst wenn alle sechs Punkte stimmen, sind die drei Schritte fällig:
 
 1. Die Ausnahme in `.gitignore` ergänzen (`!docs/assets/<datei>.png`).
-2. Den Pfad in die Erlaubnisliste in `RepositoryPrivacyTests.cs` aufnehmen — mit einem Kommentar,
-   der sagt, **wer das Bild geprüft hat und wogegen**.
+2. Den Pfad in die Erlaubnislisten in `RepositoryPrivacyTests.cs` und `tools/check-no-private-data.ps1`
+   aufnehmen.
 3. `& "$env:USERPROFILE\.dotnet\dotnet.exe" test Source/KlangHub.Tests/KlangHub.Tests.csproj`
    laufen lassen. Grün heißt: die Prüfkette kennt das Bild jetzt. Sie hat es nicht *angesehen* —
    das bleibt Schritt 0 und ist von Hand zu tun.
