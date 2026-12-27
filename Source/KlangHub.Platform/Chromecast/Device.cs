@@ -162,7 +162,7 @@ namespace KlangHub.Application
             {
                 if (deviceCommunication.GetUserMode() == UserMode.Playing)
                     dropouts.Dropped(DateTime.UtcNow);
-                logger.Log($"Connection closed from {streamingConnection.GetRemoteEndPoint()} after {streamingConnection.Carried()}");
+                logger.Log($"[{GetHost()}] Connection closed after {streamingConnection.Carried()}");
                 NoteRepeatedDrop();
                 streamingConnection.Dispose();
                 streamingConnection = null;

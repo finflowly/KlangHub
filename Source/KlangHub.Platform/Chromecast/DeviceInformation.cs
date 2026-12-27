@@ -65,9 +65,9 @@ namespace KlangHub.Application
                         callback?.Invoke(discoveredDevice);
                     }
                 }
-                catch (Exception ex)
+                catch (Exception)
                 {
-                    logger?.Log(ex, $"DeviceInformation.CheckDeviceIsOn [{ipAddress}]");
+                    logger?.Log($"[{ipAddress}] is known from an earlier session and does not answer. It is probably off.");
                 }
             });
         }

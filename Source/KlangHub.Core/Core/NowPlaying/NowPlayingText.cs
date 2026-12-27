@@ -30,6 +30,16 @@ namespace KlangHub.Core.NowPlaying
             return lines.Count == 1 ? ParseSingleLine(lines[0]) : ParsePlainLines(lines);
         }
 
+        public static string? StationOf(string? title)
+        {
+            var text = title?.Trim() ?? string.Empty;
+            if (!text.Contains("://", StringComparison.Ordinal) || text.Contains(' ')
+                || !Uri.TryCreate(text, UriKind.Absolute, out var address) || address.IsFile)
+                return null;
+
+            return address.HostNameType == UriHostNameType.Dns ? address.Host : "Radio";
+        }
+
         private static NowPlayingTrack? ParseLabelled(IEnumerable<string> lines)
         {
             string? title = null, artist = null, album = null, file = null;

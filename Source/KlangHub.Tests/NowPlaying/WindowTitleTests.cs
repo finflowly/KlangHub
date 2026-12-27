@@ -78,5 +78,14 @@ namespace KlangHub.Tests.NowPlaying
         {
             Assert.True(PlayerWindowTitle.Parse("clementine", "Clementine - ").IsEmpty);
         }
+
+        [Theory]
+        [InlineData("Clementine-Fehler")]
+        [InlineData("Clementine Error")]
+        [InlineData("VLC media player - Error")]
+        public void An_error_window_of_the_player_is_not_a_song(string title)
+        {
+            Assert.True(PlayerWindowTitle.Parse("clementine", title).IsEmpty);
+        }
     }
 }

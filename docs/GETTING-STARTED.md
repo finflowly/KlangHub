@@ -113,8 +113,10 @@ next announcement; *Find rooms again* forces it.
 
 ## Diagnosing more deeply
 
-*Settings → Record a device log* writes the conversation with the devices to a file, and
-`tools/analyse-device-log.ps1` summarises it.
+KlangHub always writes what happened, one line per event and with the names of the rooms, to
+`%LOCALAPPDATA%\KlangHub\logs`. Files older than 14 days are removed. `WRN` marks what can be heard,
+`ERR` what failed, `sync:` how far the rooms are apart. `tools/analyse-device-log.ps1` summarises a file.
+*Settings → Record a device log* adds the conversation with the devices.
 
 **That log contains the addresses of every speaker in the house and what was played on them.** It is
 covered by `.gitignore` and must never be attached to an issue or a security report as it is —

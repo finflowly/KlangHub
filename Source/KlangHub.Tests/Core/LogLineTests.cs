@@ -49,11 +49,11 @@ namespace KlangHub.Tests.Core
         }
 
         [Fact]
-        public void A_status_that_names_the_running_application_is_kept_in_full()
+        public void A_status_that_names_the_running_application_keeps_its_session()
         {
             var launch = "in [192.168.8.198:8009] [LaunchingApplication]: {\"requestId\":4,\"status\":{\"applications\":" +
                          "[{\"appId\":\"CC1AD845\",\"sessionId\":\"6ad41d57\"}]},\"type\":\"RECEIVER_STATUS\"}";
-            Assert.Contains("\"sessionId\":\"6ad41d57\"", LogLine.Format(launch, T));
+            Assert.Contains("session=6ad41d57", LogLine.Format(launch, T));
         }
 
         [Fact]

@@ -246,6 +246,9 @@ namespace KlangHub.Communication
                 return;
 
             SslStream stream = (SslStream)ar.AsyncState!;
+            if (!ReferenceEquals(stream, sslStream))
+                return;
+
             int byteCount = -1;
             try
             {
@@ -255,6 +258,7 @@ namespace KlangHub.Communication
             {
                 logger.Log($"ex [{SafeHost()}]: DataReceived {ex.Message}");
                 CloseConnection();
+                return;
             }
             if (byteCount == 0)
             {

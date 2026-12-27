@@ -117,6 +117,29 @@ zurückgelesen), und der fehlende `fLaC`-Kopf bei später zugeschalteten Geräte
 0,85, ohne 1,01 Fehler je Stunde). Offen ist, ob eine geringere Datenrate hilft; gemessen wurde bisher nur
 FLAC mit 24 Bit. KlangHub kann den Fehler nicht verhindern, nur schnell darüber hinwegkommen.
 
+**Ein Fernseher am HDMI-Ausgang reißt beim Aufwachen die Aufnahme ab.** Startet die Wiedergabe auf dem
+Fernseher, meldet Windows seine Audiogeräte ab und wieder an, auch wenn die Musik über einen anderen Ausgang
+läuft. Im Protokoll standen dadurch sechs Sekunden ohne Ton: Neu gestartet wurde nur alle 15 Sekunden, und die
+Stille dazwischen kam in Portionen von einer Sekunde je fünf. Die Lautsprecher fielen zurück und wurden
+grundlos neu geladen. Jetzt beginnt der Neustart nach 250 ms und wird wiederholt, und nach einer halben Sekunde
+ohne Aufnahme läuft Stille im Takt der Uhr weiter. Die Zeitachse darf nie stehen bleiben, sonst stimmen auch
+die Positionen aller Räume nicht mehr. (`CaptureGapTests`)
+
+**Ein `CLOSE` gehört nicht immer zum aktuellen Player.** Der alte Player verabschiedet sich oft erst, wenn der
+neue schon startet. Wer darauf den Zustand auf `Closed` setzt, verwirft die Antwort auf den eigenen Start: Der
+Lautsprecher zeigt KlangHub und bleibt stumm. Während eines Starts und von fremden Absendern wird `CLOSE`
+deshalb übergangen. Umgekehrt beendet ein Bühnen-Titel an ein Gerät ohne laufenden Player dessen Verbindung;
+ein `RECEIVER_STATUS` ohne `applications` heißt also, dass dort keine Bühne mehr ist. (`ResumeOverlapTests`)
+
+**Das Ende der alten Verbindung darf die neue nicht schließen.** Der Lese-Rückruf der alten Verbindung kam nach
+dem Neuaufbau an, las auf der neuen weiter und schloss sie bei einem Fehler. Er prüft jetzt, ob sein Strom noch
+der aktuelle ist. (`StaleReadTests`)
+
+**Frisch gestartete Lautsprecher sind noch nicht messbar.** In den ersten Sekunden kommt die Position nicht
+gleichmäßig voran. Zehn Korrekturen in dreißig Sekunden waren die Folge. Ein Raum gilt erst als messbar, wenn
+seine letzten vier Antworten höchstens 0,15 s auseinanderliegen, spätestens nach zwölf Antworten.
+(`PlaybackAnchorTests`)
+
 **Zwei Wiederverbindungen dürfen nie übereinander laufen.** Aus vier Sekunden Pause wurden in 13 von 281
 Fällen eine bis drei Minuten. Zwei Ursachen griffen ineinander. Die Statusabfrage merkte sich vor ihrer
 Wartezeit nur den *Zustand* `Idle` und verglich ihn danach wieder; hatte das Gerät inzwischen neu geladen,

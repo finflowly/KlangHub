@@ -14,6 +14,8 @@ namespace KlangHub.Core.Diagnostics
         private static readonly Regex CurrentTime = new("\"currentTime\":(?<v>-?[0-9.]+)", RegexOptions.Compiled);
         private static readonly Regex VolumeLevel = new("\"level\":(?<v>-?[0-9.eE+-]+)", RegexOptions.Compiled);
         private static readonly Regex VolumeMuted = new("\"muted\":(?<v>true|false)", RegexOptions.Compiled);
+        private static readonly Regex DisplayName = new("\"displayName\":\"(?<v>[^\"]*)\"", RegexOptions.Compiled);
+        private static readonly Regex Session = new("\"sessionId\":\"(?<v>[^\"]*)\"", RegexOptions.Compiled);
         private static readonly Regex Request = new("\"requestId\":(?<v>\\d+)", RegexOptions.Compiled);
         private static readonly Regex ErrorCode = new("\"detailedErrorCode\":(?<v>\\d+)", RegexOptions.Compiled);
 
@@ -86,7 +88,9 @@ namespace KlangHub.Core.Diagnostics
             if (text.Contains("[ConnectError]", StringComparison.Ordinal)
                 || text.Contains("Disconnected", StringComparison.Ordinal)
                 || text.Contains("Connection closed", StringComparison.Ordinal)
-                || text.Contains("LoadFailed", StringComparison.Ordinal))
+                || text.Contains("LoadFailed", StringComparison.Ordinal)
+                || text.Contains("loading the stream again", StringComparison.Ordinal)
+                || text.StartsWith("Capture lost", StringComparison.Ordinal))
                 return Severity.Warning;
 
             return Severity.Info;
@@ -114,9 +118,6 @@ namespace KlangHub.Core.Diagnostics
                 return meaning == null ? message : message + "   <- " + meaning;
             }
 
-            if (message.Contains("\"applications\"", StringComparison.Ordinal))
-                return message;
-
             if (message.Contains("\"type\":\"MEDIA_STATUS\"", StringComparison.Ordinal))
             {
                 var head = HeadOf(message);
@@ -134,9 +135,21 @@ namespace KlangHub.Core.Diagnostics
             }
 
             if (message.Contains("\"type\":\"RECEIVER_STATUS\"", StringComparison.Ordinal))
-                return HeadOf(message) + "RECEIVER_STATUS" + VolumeOf(message) + RequestOf(message);
+                return HeadOf(message) + "RECEIVER_STATUS" + ApplicationOf(message) + VolumeOf(message) + RequestOf(message);
 
             return message;
+        }
+
+        private static string ApplicationOf(string message)
+        {
+            var id = ApplicationId.Match(message);
+            if (!id.Success)
+                return string.Empty;
+
+            var name = DisplayName.Match(message);
+            var session = Session.Match(message);
+            return " app=" + (name.Success ? name.Groups["v"].Value : id.Groups["v"].Value)
+                + (session.Success ? " session=" + session.Groups["v"].Value : string.Empty);
         }
 
         private static string HeadOf(string message)

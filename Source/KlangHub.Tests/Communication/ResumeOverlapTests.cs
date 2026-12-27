@@ -62,6 +62,21 @@ namespace KlangHub.Tests.Communication
             public void Set(string field, object value) => typeof(DeviceCommunication)
                 .GetField(field, BindingFlags.NonPublic | BindingFlags.Instance)!.SetValue(Comms, value);
 
+            public object? Get(string field) => typeof(DeviceCommunication)
+                .GetField(field, BindingFlags.NonPublic | BindingFlags.Instance)!.GetValue(Comms);
+
+            public void Closes(string from) => Comms.OnReceiveMessage(new KlangHub.ProtocolBuffer.CastMessage
+            {
+                SourceId = from,
+                PayloadUtf8 = "{\"type\":\"CLOSE\"}"
+            });
+
+            public void ReceiverReportsNothingRunning() => Comms.OnReceiveMessage(new KlangHub.ProtocolBuffer.CastMessage
+            {
+                SourceId = "receiver-0",
+                PayloadUtf8 = "{\"requestId\":3,\"status\":{\"volume\":{\"level\":0.05}},\"type\":\"RECEIVER_STATUS\"}"
+            });
+
             public int Count(string text)
             {
                 lock (lines)
@@ -164,6 +179,43 @@ namespace KlangHub.Tests.Communication
             rig.Comms.ResumePlaying();
 
             Assert.False(await Eventually(() => rig.Count("launching ") > 0, 5.5));
+        }
+
+        [Theory]
+        [InlineData(DeviceState.LaunchingApplication)]
+        [InlineData(DeviceState.LaunchedApplication)]
+        public void The_farewell_of_the_old_player_does_not_cancel_the_launch_of_the_new_one(DeviceState during)
+        {
+            var rig = new Rig { State = during };
+
+            rig.Closes("old-player");
+
+            Assert.Equal(during, rig.State);
+        }
+
+        [Fact]
+        public void A_farewell_from_a_player_we_no_longer_talk_to_is_ignored()
+        {
+            var rig = new Rig { State = DeviceState.LaunchingApplication };
+            rig.ReceiverReports(OurApp, "ours", string.Empty);
+            rig.State = DeviceState.Playing;
+
+            rig.Closes("old-player");
+            Assert.Equal(DeviceState.Playing, rig.State);
+
+            rig.Closes("ours");
+            Assert.Equal(DeviceState.Closed, rig.State);
+        }
+
+        [Fact]
+        public void A_speaker_without_a_running_player_hears_nothing_about_tracks()
+        {
+            var rig = new Rig { State = DeviceState.Connected };
+            rig.Set("stageIsOnTheOtherEnd", true);
+
+            rig.ReceiverReportsNothingRunning();
+
+            Assert.False((bool)rig.Get("stageIsOnTheOtherEnd")!);
         }
     }
 }

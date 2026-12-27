@@ -24,6 +24,9 @@ namespace KlangHub.Core.NowPlaying
             if (contribution == null || contribution.IsEmpty)
                 return new CascadeResult(false, false);
 
+            if (NowPlayingText.StationOf(contribution.Title) is { } station)
+                contribution = contribution with { Title = station };
+
             var isNewTrack = DecideNewTrack(source, contribution);
             if (isNewTrack)
                 Forget();
