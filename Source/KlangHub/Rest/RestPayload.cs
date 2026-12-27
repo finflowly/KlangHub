@@ -43,11 +43,13 @@ namespace KlangHub.Rest
                     : new { status, id, title }
             }, Compact);
 
-        public static byte[] Http(bool ok, string body)
+        public static byte[] Http(bool ok, string body) => Http(ok ? "200 OK" : "400 Bad Request", body);
+
+        public static byte[] Http(string status, string body)
         {
             var bodyBytes = Encoding.UTF8.GetBytes(body);
             var head = Encoding.UTF8.GetBytes(
-                (ok ? "HTTP/1.1 200 OK\r\n" : "HTTP/1.1 400 Bad Request\r\n") +
+                $"HTTP/1.1 {status}\r\n" +
                 $"Content-Length: {bodyBytes.Length}\r\n" +
                 "Content-Type: application/json; charset=utf-8\r\n" +
                 "Connection: close\r\n" +

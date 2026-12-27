@@ -1037,8 +1037,7 @@ namespace KlangHub
         {
             if (InvokeRequired)
             {
-                Invoke(new Func<SupportedStreamFormat>(GetSelectedStreamFormat));
-                return SupportedStreamFormat.Mp3_320;
+                return Invoke(GetSelectedStreamFormat);
             }
             if (IsDisposed) return SupportedStreamFormat.Mp3_320;
 
@@ -1510,6 +1509,13 @@ namespace KlangHub
 
         public void RestartRecording()
         {
+            if (InvokeRequired)
+            {
+                BeginInvoke(new Action(RestartRecording));
+                return;
+            }
+            if (IsDisposed) return;
+
             captureEngine.Apply(BuildCaptureSettings());
         }
 

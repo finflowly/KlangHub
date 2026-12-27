@@ -42,6 +42,7 @@ namespace KlangHub.Communication.Classes
         public List<object> activeTrackIds { get; set; } = null!;
         public string repeatMode { get; set; } = null!;
         public Media media { get; set; } = null!;
+        public StageHandshake customData { get; set; } = null!;
         public int requestId { get; set; }
     }
 
@@ -69,8 +70,6 @@ namespace KlangHub.Communication.Classes
         public string contentType { get; set; } = null!;
         public string streamType { get; set; } = null!;
         public Metadata metadata { get; set; } = null!;
-
-        public object? customData { get; set; }
     }
 
     public class StageHandshake

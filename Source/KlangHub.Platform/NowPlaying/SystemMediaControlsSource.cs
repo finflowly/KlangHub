@@ -23,7 +23,7 @@ namespace KlangHub.Platform.NowPlaying
 
         public void Start()
         {
-            _ = StartAsync();
+            _ = Task.Run(StartAsync);
         }
 
         private async Task StartAsync()

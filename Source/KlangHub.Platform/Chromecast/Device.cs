@@ -111,7 +111,7 @@ namespace KlangHub.Application
             deviceCommunication.SetCallback(this, deviceConnection.SendMessage, deviceConnection.IsConnected);
             if (ipChanged && GetDeviceState() == DeviceState.Playing)
             {
-                ResumePlaying();
+                StartTask(ResumePlaying);
             }
         }
 

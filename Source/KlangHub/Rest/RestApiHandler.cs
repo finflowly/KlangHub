@@ -13,6 +13,7 @@ namespace KlangHub.Rest
     public static class RestApiHandler
     {
         private static readonly string errorBadRequest = RestPayload.Error("400 Bad Request", "1");
+        private static readonly string errorForbidden = RestPayload.Error("403 Forbidden", "4", "Web pages may not control the speakers");
         private static readonly string errorNotSupported = RestPayload.Error("400 Bad Request", "2", "Action not supported");
         private static readonly string errorDeviceNotFound = RestPayload.Error("404 Not Found", "3", "Device not found");
         private static readonly string errorWrongVolume = RestPayload.Error("400 Bad Request", "3", "Volume should be an integer between 0 and 100 (/volume/<device>/<volume>)");
@@ -26,6 +27,13 @@ namespace KlangHub.Rest
             string response;
             try
             {
+                if (!RestCaller.MayControlTheSpeakers(request))
+                {
+                    logger.Log("RestApiHandler: refused - the request comes from a web page, not from this computer's own tools.");
+                    socket.Send(RestPayload.Http("403 Forbidden", errorForbidden));
+                    return;
+                }
+
                 var req = request.Split('\r');
                 if (req.Length == 0)
                     return;

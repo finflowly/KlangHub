@@ -18,7 +18,8 @@ namespace KlangHub.Platform.NowPlaying
 
     public sealed class RadioCoverService : IDisposable
     {
-        public const string UserAgent = "KlangHub/0.0.1 ( https://github.com/finflowly/KlangHub )";
+        public static readonly string UserAgent =
+            $"KlangHub/{typeof(RadioCoverService).Assembly.GetName().Version?.ToString(3)} ( https://github.com/finflowly/KlangHub )";
 
         private static readonly TimeSpan Politeness = TimeSpan.FromMilliseconds(1100);
         private static readonly TimeSpan BackOff = TimeSpan.FromMinutes(5);

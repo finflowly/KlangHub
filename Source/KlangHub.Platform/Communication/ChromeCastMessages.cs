@@ -106,8 +106,8 @@ namespace KlangHub.Communication
                         albumName = meta.Album,
                         images = images
                     },
-                    customData = new StageHandshake { stageToken = stageToken.Trim() },
                 },
+                customData = new StageHandshake { stageToken = stageToken.Trim() },
                 requestId = requestId
             };
             return GetCastMessage(message, namespaceMedia, sourceId, destinationId);

@@ -67,7 +67,13 @@ namespace KlangHub.Application
                 stillRunning = taskList.Select(x => x.Task).Where(t => t != null).ToArray();
             }
 
-            Task.WaitAll(stillRunning, 4000);
+            try
+            {
+                Task.WaitAll(stillRunning, 4000);
+            }
+            catch (AggregateException)
+            {
+            }
 
             lock (taskList)
             {

@@ -124,7 +124,20 @@ namespace KlangHub.Tests.Platform
             var payload = new ChromeCastMessages()
                 .GetLoadMessage("http://192.168.1.5:8080/", "client-1", "web-1", 7, meta, Token).PayloadUtf8;
 
-            Assert.Contains("\"customData\":{\"stageToken\":\"" + Token + "\"}", payload);
+            using var load = System.Text.Json.JsonDocument.Parse(payload);
+            Assert.Equal(Token, load.RootElement.GetProperty("customData").GetProperty("stageToken").GetString());
+        }
+
+        [Fact]
+        public void The_token_is_not_part_of_the_media_every_sender_is_told_about()
+        {
+            var meta = new KlangHub.Core.Casting.CastMediaMetadata { Title = "KlangHub", ContentType = "audio/mpeg" };
+
+            var payload = new ChromeCastMessages()
+                .GetLoadMessage("http://192.168.1.5:8080/", "client-1", "web-1", 7, meta, Token).PayloadUtf8;
+
+            using var load = System.Text.Json.JsonDocument.Parse(payload);
+            Assert.DoesNotContain(Token, load.RootElement.GetProperty("media").GetRawText());
         }
 
         [Fact]

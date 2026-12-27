@@ -19,6 +19,9 @@ namespace KlangHub.Core.Diagnostics
 
         private static readonly Regex ApplicationId = new("\"appId\":\"(?<v>[^\"]*)\"", RegexOptions.Compiled);
 
+        private static readonly Regex SessionToken = new("\"(?<n>stageToken|token)\":\"[^\"]*\"", RegexOptions.Compiled);
+        private static readonly Regex AddressSecret = new(@"(?<lead>(?:[?&]|\\u0026)k=)[A-Za-z0-9_\-.~%+/=]+", RegexOptions.Compiled);
+
         public enum Severity { Info, Warning, Error }
 
         public static string Format(string? message, DateTime now)
@@ -42,6 +45,8 @@ namespace KlangHub.Core.Diagnostics
             if (text.Length == 0)
                 return text;
 
+            text = SessionToken.Replace(text, "\"${n}\":\"<redacted>\"");
+            text = AddressSecret.Replace(text, "${lead}<redacted>");
             return ApplicationId.Replace(text, match => "\"appId\":\"" + DescribeAppId(match.Groups["v"].Value) + "\"");
         }
 

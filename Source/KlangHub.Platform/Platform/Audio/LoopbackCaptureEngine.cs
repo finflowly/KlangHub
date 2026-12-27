@@ -24,6 +24,11 @@ namespace KlangHub.Platform.Audio
         private AudioCaptureSettings settings = null!;
 
         private readonly object startSync = new();
+        private int scanning;
+
+        internal Func<bool>? CaptureStarter { get; set; }
+        internal Func<IReadOnlyList<AudioCaptureDevice>>? DeviceLister { get; set; }
+        internal Func<AudioCaptureDevice?>? DefaultFinder { get; set; }
 
         private sealed class EventLoopState
         {
@@ -65,20 +70,21 @@ namespace KlangHub.Platform.Audio
 
         private void DoStart(object? sender, ElapsedEventArgs? e)
         {
-            if (!Monitor.TryEnter(startSync))
+            if (Interlocked.Exchange(ref scanning, 1) != 0)
                 return;
 
             try
             {
                 ScanDevices();
-                if (!isRecording)
-                {
-                    StartRecording();
-                }
+                StartRecording();
+            }
+            catch (Exception ex)
+            {
+                logger.Log(ex, "LoopbackCaptureEngine.DoStart");
             }
             finally
             {
-                Monitor.Exit(startSync);
+                Volatile.Write(ref scanning, 0);
             }
         }
 
@@ -110,6 +116,9 @@ namespace KlangHub.Platform.Audio
 
         private bool StartConfiguredDevice()
         {
+            if (CaptureStarter != null)
+                return CaptureStarter();
+
             var devices = EnumerateEndpoints();
             if (devices.Count == 0)
             {
@@ -227,7 +236,20 @@ namespace KlangHub.Platform.Audio
 
         public IReadOnlyList<AudioCaptureDevice> GetDevices()
         {
-            return EnumerateEndpoints().Select(ToDevice).ToList();
+            var devices = new List<AudioCaptureDevice>();
+            foreach (var endpoint in EnumerateEndpoints())
+            {
+                try
+                {
+                    devices.Add(ToDevice(endpoint));
+                }
+                catch (Exception ex)
+                {
+                    logger.Log(ex, "LoopbackCaptureEngine.GetDevices: skipping an endpoint that does not answer");
+                }
+            }
+
+            return devices;
         }
 
         public AudioCaptureDevice GetDefaultDevice()
@@ -246,13 +268,19 @@ namespace KlangHub.Platform.Audio
 
         private void ScanDevices()
         {
-            var endpoints = EnumerateEndpoints();
-            if (endpoints.Count == 0)
-                return;
+            try
+            {
+                var devices = DeviceLister != null ? DeviceLister() : GetDevices();
+                if (devices.Count == 0)
+                    return;
 
-            var devices = endpoints.Select(ToDevice).ToList();
-            AudioCaptureDevice defaultDevice = GetDefaultDevice();
-            DevicesChanged?.Invoke(this, new AudioDeviceListEventArgs(devices, defaultDevice));
+                var defaultDevice = (DefaultFinder != null ? DefaultFinder() : GetDefaultDevice()) ?? devices[0];
+                DevicesChanged?.Invoke(this, new AudioDeviceListEventArgs(devices, defaultDevice));
+            }
+            catch (Exception ex)
+            {
+                logger.Log(ex, "LoopbackCaptureEngine.ScanDevices");
+            }
         }
 
         private static List<MMDevice> EnumerateEndpoints()
@@ -340,9 +368,8 @@ namespace KlangHub.Platform.Audio
                     if (engine.bufferSend.Used > 0)
                     {
                         var bytes = engine.bufferSend.Data.AsSpan(0, engine.bufferSend.Used).ToArray();
-                        engine.RaiseDataAvailable(bytes);
                         engine.bufferSend.Used = 0;
-                        engine.LevelSampled?.Invoke(engine, bytes);
+                        engine.Deliver(bytes);
                     }
 
                     engine = null;
@@ -361,6 +388,19 @@ namespace KlangHub.Platform.Audio
             finally
             {
                 Interlocked.Decrement(ref state.Active);
+            }
+        }
+
+        internal void Deliver(byte[] bytes)
+        {
+            try
+            {
+                RaiseDataAvailable(bytes);
+                LevelSampled?.Invoke(this, bytes);
+            }
+            catch (Exception ex)
+            {
+                logger.Log(ex, "LoopbackCaptureEngine.Deliver");
             }
         }
 
@@ -480,12 +520,10 @@ namespace KlangHub.Platform.Audio
         public void Restart()
         {
             lock (startSync)
-            {
                 StopRecording();
-                ScanDevices();
-                if (!isRecording)
-                    StartRecording();
-            }
+
+            ScanDevices();
+            StartRecording();
         }
 
         public void Dispose()

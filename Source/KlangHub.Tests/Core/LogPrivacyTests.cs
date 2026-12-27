@@ -94,6 +94,22 @@ namespace KlangHub.Tests.Core
             Assert.Equal(expected, LogLine.DescribeAppId(entered));
         }
 
+        [Theory]
+        [InlineData("{\"type\":\"LOAD\",\"customData\":{\"stageToken\":\"s3cret-Value_1\"}}")]
+        [InlineData("{\"type\":\"track\",\"token\":\"s3cret-Value_1\",\"title\":\"x\"}")]
+        [InlineData("{\"url\":\"http://192.0.2.5:8080/artwork.png?k=s3cret-Value_1\\u0026lang=de\"}")]
+        [InlineData("GET /artwork.png?lang=de&k=s3cret-Value_1 HTTP/1.1")]
+        [InlineData("{\"url\":\"http://192.0.2.5:8080/artwork.png?lang=de\\u0026k=s3cret-Value_1\"}")]
+        public void Session_secrets_never_reach_the_log(string line)
+        {
+            var once = LogLine.WithoutSecrets(line);
+
+            Assert.DoesNotContain("s3cret", once);
+            Assert.DoesNotContain("Value_1", once);
+            Assert.Contains("<redacted>", once);
+            Assert.Equal(once, LogLine.WithoutSecrets(once));
+        }
+
         [Fact]
         public void Describing_an_already_described_id_does_not_grow_it()
         {

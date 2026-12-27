@@ -20,6 +20,7 @@ namespace KlangHub.Application.Orchestration
         private readonly IDeviceStatusTimer deviceStatusTimer;
         private readonly ILogger logger;
         private readonly TasksToCancel taskList = new TasksToCancel();
+        private readonly RestApi restApi = new RestApi();
 
         public event Action<IDevice>? DeviceAdded;
         public event Action<IDevice>? DeviceRemoved;
@@ -80,11 +81,11 @@ namespace KlangHub.Application.Orchestration
             deviceStatusTimer.StartPollingDevice(devices.OnGetStatus);
         }
 
-        public void StartRestApi(IPAddress ipAddress, Action restartRecording)
+        public void StartRestApi(Action restartRecording)
         {
             StartTask(() =>
             {
-                new RestApi().StartListening(ipAddress,
+                restApi.StartListening(
                     (socket, req, devs, log, restart) => RestApiHandler.Process(socket, req, devs, log, restart, ResolveSession),
                     logger, devices, restartRecording);
             });
@@ -101,7 +102,7 @@ namespace KlangHub.Application.Orchestration
                 return;
             }
             StartStreamingListener(ipAddress);
-            StartRestApi(ipAddress, restartRecording);
+            StartRestApi(restartRecording);
         }
 
         public void OnStreamingRequestConnect(Socket socketIn, string httpRequestIn)
@@ -201,6 +202,7 @@ namespace KlangHub.Application.Orchestration
 
         public void StopAndDisposeStreaming()
         {
+            restApi.Dispose();
             streamingRequestListener?.StopListening();
             streamingRequestListener?.Dispose();
             chromecastSink.DisposeEncoder();

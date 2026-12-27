@@ -69,29 +69,37 @@ namespace KlangHub.Application
             }
             else
             {
-                lock(deviceList)
+                Device newDevice;
+
+                lock (deviceList)
                 {
                     var existingDevice = GetDevice(discoveredDevice);
-                    if (existingDevice == null)
-                    {
-                        var newDevice = new Device(logger, applicationLogic);
-                        newDevice.Initialize(discoveredDevice, e => SetDeviceInformation(e), StopGroup, applicationLogic.StartTask, IsGroupStatusBlank, AutoMute);
-                        deviceList.Add(newDevice);
-                        logger?.Log($"Device added: '{discoveredDevice.Name}' ({discoveredDevice.IPAddress}:{discoveredDevice.Port}){(discoveredDevice.IsGroup ? " [group]" : string.Empty)}.");
-                        onAddDeviceCallback?.Invoke(newDevice);
-
-                        var wasPlaying = applicationLogic.WasPlaying(discoveredDevice);
-                        if ((AutoStart && !newDevice.IsGroup()) || (StartLastUsedDevices && wasPlaying))
-                            newDevice.ResumePlaying();
-                    }
-                    else
+                    if (existingDevice != null)
                     {
                         if (string.IsNullOrEmpty(discoveredDevice.Id))
                             discoveredDevice.Id = existingDevice.GetDiscoveredDevice()?.Id!;
                         existingDevice.Initialize(discoveredDevice, e => SetDeviceInformation(e), StopGroup, applicationLogic.StartTask, IsGroupStatusBlank, AutoMute);
+                        return;
                     }
+
+                    newDevice = new Device(logger, applicationLogic);
+                    newDevice.Initialize(discoveredDevice, e => SetDeviceInformation(e), StopGroup, applicationLogic.StartTask, IsGroupStatusBlank, AutoMute);
+                    deviceList.Add(newDevice);
                 }
+
+                logger?.Log($"Device added: '{discoveredDevice.Name}' ({discoveredDevice.IPAddress}:{discoveredDevice.Port}){(discoveredDevice.IsGroup ? " [group]" : string.Empty)}.");
+                onAddDeviceCallback?.Invoke(newDevice);
+
+                var wasPlaying = applicationLogic.WasPlaying(discoveredDevice);
+                if ((AutoStart && !newDevice.IsGroup()) || (StartLastUsedDevices && wasPlaying))
+                    newDevice.ResumePlaying();
             }
+        }
+
+        private IDevice[] Snapshot()
+        {
+            lock (deviceList)
+                return deviceList.ToArray();
         }
 
         public void ForgetDiscoveryThrottle() => discoveryThrottle.ForgetAll();
@@ -122,7 +130,7 @@ namespace KlangHub.Application
 
             foreach (var group in eurekaIn.Multizone.Groups)
             {
-                foreach (var device in deviceList)
+                foreach (var device in Snapshot())
                 {
                     if (group.Name == device.GetFriendlyName())
                     {
@@ -137,7 +145,7 @@ namespace KlangHub.Application
             if (deviceList == null || deviceIn == null)
                 return;
 
-            foreach (var device in deviceList)
+            foreach (var device in Snapshot())
             {
                 var deviceEureka = device.GetEureka();
                 if (deviceEureka == null || deviceEureka?.Multizone?.Groups == null)
@@ -231,7 +239,7 @@ namespace KlangHub.Application
             if (deviceList == null)
                 return;
 
-            foreach (var device in deviceList)
+            foreach (var device in Snapshot())
             {
                 device.VolumeUp();
             }
@@ -242,7 +250,7 @@ namespace KlangHub.Application
             if (deviceList == null)
                 return;
 
-            foreach (var device in deviceList)
+            foreach (var device in Snapshot())
             {
                 device.VolumeDown();
             }
@@ -253,7 +261,7 @@ namespace KlangHub.Application
             if (deviceList == null)
                 return;
 
-            foreach (var device in deviceList)
+            foreach (var device in Snapshot())
             {
                 device.VolumeMute();
             }
@@ -264,7 +272,7 @@ namespace KlangHub.Application
             if (deviceList == null || applicationBuffer == null)
                 return;
 
-            foreach (var device in deviceList)
+            foreach (var device in Snapshot())
             {
                 device.Stop(changeUserMode);
             }
@@ -276,7 +284,7 @@ namespace KlangHub.Application
             if (deviceList == null)
                 return;
 
-            foreach (var device in deviceList)
+            foreach (var device in Snapshot())
             {
                 device.Start();
             }
@@ -288,14 +296,17 @@ namespace KlangHub.Application
                 return;
 
             var remoteAddress = ((IPEndPoint)socket.RemoteEndPoint!).Address.ToString();
-            foreach (var device in deviceList)
+            foreach (var device in Snapshot())
             {
                 if (device.AddStreamingConnection(remoteAddress, socket, streamFormatIn))
                 {
                     applicationBuffer.SendStartupBuffer(device, streamFormatIn);
-                    break;
+                    return;
                 }
             }
+
+            logger?.Log($"Streaming: no device claims the caller {remoteAddress} - hanging up.");
+            socket.Close();
         }
 
         public void OnRecordingDataAvailable(byte[] dataToSend, AudioFormat format, int reduceLagThreshold, SupportedStreamFormat streamFormat)
@@ -305,7 +316,7 @@ namespace KlangHub.Application
 
             if (applicationBuffer.IsStartBufferSend())
             {
-                foreach (var device in deviceList)
+                foreach (var device in Snapshot())
                 {
                     device.OnRecordingDataAvailable(dataToSend, format, reduceLagThreshold, streamFormat);
                 }
@@ -319,32 +330,26 @@ namespace KlangHub.Application
             if (deviceList == null)
                 return;
 
-            try
-            {
-                lock(deviceList)
-                {
-                    for (int i = deviceList.Count - 1; i >= 0; i--)
-                    {
-                        if (deviceList[i].GetDeviceState() == DeviceState.Disposed)
-                        {
-                            onRemoveDeviceCallback?.Invoke(deviceList[i]);
-                            deviceList.RemoveAt(i);
-                        }
-                    }
-                }
-            }
-            catch (Exception ex)
-            {
-                logger.Log(ex, "Devices.OnGetStatus");
-            }
-
-            IDevice[] snapshot;
+            List<IDevice> gone;
             lock (deviceList)
             {
-                snapshot = deviceList.ToArray();
+                gone = deviceList.Where(d => d.GetDeviceState() == DeviceState.Disposed).ToList();
+                deviceList.RemoveAll(gone.Contains);
             }
 
-            foreach (var device in snapshot)
+            foreach (var device in gone)
+            {
+                try
+                {
+                    onRemoveDeviceCallback?.Invoke(device);
+                }
+                catch (Exception ex)
+                {
+                    logger.Log(ex, "Devices.OnGetStatus");
+                }
+            }
+
+            foreach (var device in Snapshot())
             {
                 device.OnGetStatus();
             }
@@ -357,13 +362,7 @@ namespace KlangHub.Application
 
             try
             {
-                IDevice[] snapshot;
-                lock (deviceList)
-                {
-                    snapshot = deviceList.ToArray();
-                }
-
-                foreach (var device in snapshot)
+                foreach (var device in Snapshot())
                 {
                     device.SendStageUpdate(update);
                 }
@@ -392,13 +391,14 @@ namespace KlangHub.Application
             try
             {
                 Stop(true);
-                for (int i = deviceList.Count - 1; i >= 0; i--)
+                foreach (var device in Snapshot())
                 {
-                    var device = deviceList[i];
-                    device?.SetDeviceState(DeviceState.Disposed);
-                    device?.Dispose();
+                    device.SetDeviceState(DeviceState.Disposed);
+                    device.Dispose();
                 }
-                deviceList.Clear();
+
+                lock (deviceList)
+                    deviceList.Clear();
             }
             catch (Exception)
             {
@@ -427,7 +427,7 @@ namespace KlangHub.Application
                 return new List<DiscoveredDevice>();
 
             var hosts = new List<DiscoveredDevice>();
-            foreach (var device in deviceList)
+            foreach (var device in Snapshot())
             {
                 hosts.Add(device.GetDiscoveredDevice());
             }
@@ -444,7 +444,7 @@ namespace KlangHub.Application
             if (deviceList == null || deviceIn == null)
                 return true;
 
-            foreach (var device in deviceList)
+            foreach (var device in Snapshot())
             {
                 var eureka = device.GetEureka();
                 if (eureka == null || eureka?.Multizone?.Groups == null)
@@ -486,7 +486,7 @@ namespace KlangHub.Application
 
         private bool IsAnyDevicePlaying()
         {
-            foreach (var device in deviceList)
+            foreach (var device in Snapshot())
             {
                 if (device.GetUserMode() == UserMode.Playing)
                     return true;
@@ -497,7 +497,7 @@ namespace KlangHub.Application
 
         public List<IDevice> GetDeviceList()
         {
-            return deviceList;
+            return Snapshot().ToList();
         }
 
         public void SetIgnoreIpAddresses(string ignoreIpAddressesDevicesIn)

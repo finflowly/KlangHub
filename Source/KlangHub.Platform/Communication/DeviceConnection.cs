@@ -131,9 +131,9 @@ namespace KlangHub.Communication
                     sslStream = new SslStream(tcpClient.GetStream(), false, new RemoteCertificateValidationCallback(DontValidateServerCertificate), null);
                     var host = getHost?.Invoke();
                     sslStream.AuthenticateAsClient(Ipv4Recovery.Normalize(host), new X509CertificateCollection(), SslProtocols.Tls12, true);
+                    state = DeviceConnectionState.Connected;
                     StartReceive();
                     DoSendMessage();
-                    state = DeviceConnectionState.Connected;
                 }
             }
             catch (Exception ex)

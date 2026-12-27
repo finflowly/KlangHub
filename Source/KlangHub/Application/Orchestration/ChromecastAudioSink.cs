@@ -89,6 +89,7 @@ namespace KlangHub.Application.Orchestration
             try
             {
                 var image = Platform.NowPlaying.CurrentCover.Bytes ?? ArtworkImage.Bytes;
+                socketIn.SendTimeout = 10000;
                 socketIn.Send(ArtworkHttp.BuildImageResponse(image));
             }
             catch (Exception ex)
