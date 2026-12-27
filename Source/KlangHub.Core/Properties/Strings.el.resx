@@ -610,7 +610,7 @@
     <value>Σκηνές</value>
   </data>
   <data name="Comfort_SceneHint_Text" xml:space="preserve">
-    <value>Μια σκηνή θυμάται ποια δωμάτια παίζουν και πόσο δυνατά. Ξεκινά με Ctrl+Alt+1 έως 9.</value>
+    <value>Μια σκηνή θυμάται ποια δωμάτια παίζουν και πόσο δυνατά. Ξεκινά με Ctrl+Alt+F1 έως F9.</value>
   </data>
   <data name="Comfort_SceneSave_Text" xml:space="preserve">
     <value>Αποθήκευση όσων παίζουν τώρα ως σκηνή</value>

@@ -610,7 +610,7 @@
     <value>Scény</value>
   </data>
   <data name="Comfort_SceneHint_Text" xml:space="preserve">
-    <value>Scéna si pamatuje, které místnosti hrají a jak nahlas. Spustí ji Ctrl+Alt+1 až 9.</value>
+    <value>Scéna si pamatuje, které místnosti hrají a jak nahlas. Spustí ji Ctrl+Alt+F1 až F9.</value>
   </data>
   <data name="Comfort_SceneSave_Text" xml:space="preserve">
     <value>Uložit to, co právě hraje, jako scénu</value>

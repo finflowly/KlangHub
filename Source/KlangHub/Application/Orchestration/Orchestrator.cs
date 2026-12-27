@@ -96,6 +96,8 @@ namespace KlangHub.Application.Orchestration
         private Timer? syncTimer;
         private int ticking;
 
+        public Comfort.IRoomsRemote? Remote { get; set; }
+
         public RoomPlayout Playout => chromecastSink.Playout;
 
         private void TickPlayout()
@@ -122,7 +124,7 @@ namespace KlangHub.Application.Orchestration
             StartTask(() =>
             {
                 restApi.StartListening(
-                    (socket, req, devs, log, restart) => RestApiHandler.Process(socket, req, devs, log, restart, ResolveSession),
+                    (socket, req, devs, log, restart) => RestApiHandler.Process(socket, req, devs, log, restart, ResolveSession, Remote),
                     logger, devices, restartRecording);
             });
         }

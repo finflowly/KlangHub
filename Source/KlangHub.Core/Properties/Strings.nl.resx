@@ -610,7 +610,7 @@
     <value>Scènes</value>
   </data>
   <data name="Comfort_SceneHint_Text" xml:space="preserve">
-    <value>Een scène onthoudt welke kamers spelen en hoe hard. Ctrl+Alt+1 t/m 9 start ze.</value>
+    <value>Een scène onthoudt welke kamers spelen en hoe hard. Ctrl+Alt+F1 t/m F9 start ze.</value>
   </data>
   <data name="Comfort_SceneSave_Text" xml:space="preserve">
     <value>Wat nu speelt als scène opslaan</value>

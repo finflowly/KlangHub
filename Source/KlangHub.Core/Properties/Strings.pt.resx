@@ -610,7 +610,7 @@
     <value>Cenas</value>
   </data>
   <data name="Comfort_SceneHint_Text" xml:space="preserve">
-    <value>Uma cena memoriza as divisões que tocam e o volume. Ctrl+Alt+1 a 9 inicia-a.</value>
+    <value>Uma cena memoriza as divisões que tocam e o volume. Ctrl+Alt+F1 a F9 inicia-a.</value>
   </data>
   <data name="Comfort_SceneSave_Text" xml:space="preserve">
     <value>Guardar o que toca agora como cena</value>

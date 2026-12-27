@@ -14,6 +14,8 @@ namespace KlangHub.Application.Interfaces
         void Initialize();
 
         void NotifyMinimizedToTray();
+        KlangHub.Comfort.ComfortService Comfort { get; }
+        string? OnlyThisApp { get; set; }
         void SetLagThreshold(int lagThreshold);
         void OnRecordingDataAvailable(AudioFrame frame);
         void OnStreamingRequestConnect(Socket handlerSocket, string httpRequest);

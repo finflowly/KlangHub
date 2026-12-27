@@ -610,7 +610,7 @@
     <value>Scene</value>
   </data>
   <data name="Comfort_SceneHint_Text" xml:space="preserve">
-    <value>O scenă reține ce camere cântă și cât de tare. Ctrl+Alt+1 până la 9 o pornește.</value>
+    <value>O scenă reține ce camere cântă și cât de tare. Ctrl+Alt+F1 până la F9 o pornește.</value>
   </data>
   <data name="Comfort_SceneSave_Text" xml:space="preserve">
     <value>Salvează ce cântă acum ca scenă</value>

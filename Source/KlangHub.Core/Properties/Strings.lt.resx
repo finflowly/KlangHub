@@ -610,7 +610,7 @@
     <value>Scenos</value>
   </data>
   <data name="Comfort_SceneHint_Text" xml:space="preserve">
-    <value>Scena įsimena, kurie kambariai groja ir kaip garsiai. Ją paleidžia Ctrl+Alt+1–9.</value>
+    <value>Scena įsimena, kurie kambariai groja ir kaip garsiai. Ją paleidžia Ctrl+Alt+F1–F9.</value>
   </data>
   <data name="Comfort_SceneSave_Text" xml:space="preserve">
     <value>Išsaugoti dabar grojantį kaip sceną</value>

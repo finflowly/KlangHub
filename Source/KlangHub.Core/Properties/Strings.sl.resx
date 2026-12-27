@@ -610,7 +610,7 @@
     <value>Prizori</value>
   </data>
   <data name="Comfort_SceneHint_Text" xml:space="preserve">
-    <value>Prizor si zapomni, katere sobe igrajo in kako glasno. Zažene ga Ctrl+Alt+1 do 9.</value>
+    <value>Prizor si zapomni, katere sobe igrajo in kako glasno. Zažene ga Ctrl+Alt+F1 do F9.</value>
   </data>
   <data name="Comfort_SceneSave_Text" xml:space="preserve">
     <value>Shrani, kar zdaj igra, kot prizor</value>

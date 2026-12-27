@@ -79,7 +79,7 @@ namespace KlangHub.Application.Orchestration
 
             lagThreshold = lagThresholdIn;
             var format = new AudioFormat(frame.SampleRate, frame.BitsPerSample, frame.Channels);
-            timeline.Append(Faded(frame.Data, format), format);
+            timeline.Append(WithClicks(Faded(frame.Data, format), format), format);
 
             foreach (var room in Rooms())
             {
@@ -250,6 +250,38 @@ namespace KlangHub.Application.Orchestration
         }
 
         public void FullLevel() => fadeFrom = null;
+
+        public double? PaceLag => SyncPlan.PaceMaker(Snapshot())?.Adjusted;
+
+        public bool Clicks { get; set; }
+
+        private byte[] WithClicks(byte[] pcm, AudioFormat format)
+        {
+            if (!Clicks)
+                return pcm;
+
+            var copy = (byte[])pcm.Clone();
+            var width = format.BitsPerSample / 8;
+            var from = timeline.Format == format ? timeline.End : 0;
+            for (var frame = 0; frame < copy.Length / format.BlockAlign; frame++)
+            {
+                var into = (from + frame) % format.SampleRate;
+                if (into >= format.SampleRate / 200)
+                    continue;
+
+                var click = 0.12 * Math.Sin(2 * Math.PI * 1500 * into / format.SampleRate) * (1 - into * 200.0 / format.SampleRate);
+                for (var channel = 0; channel < format.Channels; channel++)
+                {
+                    var sample = copy.AsSpan(frame * format.BlockAlign + channel * width);
+                    PcmSamples.Write(sample, format.BitsPerSample,
+                        PcmSamples.Read(sample, format.BitsPerSample) * 0.5 + click * FullScale(format.BitsPerSample));
+                }
+            }
+
+            return copy;
+        }
+
+        private static double FullScale(int bits) => Math.Pow(2, bits - 1);
 
         private byte[] Faded(byte[] pcm, AudioFormat format)
         {

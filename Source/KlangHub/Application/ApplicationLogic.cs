@@ -60,6 +60,10 @@ namespace KlangHub.Application
             nowPlaying = new Platform.NowPlaying.NowPlayingService(loggerIn.Log);
             radioCovers = new Platform.NowPlaying.RadioCoverService(loggerIn.Log);
             orchestrator = new Orchestration.Orchestrator(devicesIn, streamingRequestListenerIn, castProviderIn, deviceStatusTimerIn, loggerIn);
+            Comfort = new Comfort.ComfortService(devicesIn, orchestrator.Playout, loggerIn,
+                new Comfort.SceneStore(KlangHub.Comfort.SceneStore.DefaultFile),
+                new Comfort.PhonePairing(KlangHub.Comfort.PhonePairing.DefaultFile), DescribeTrack);
+            orchestrator.Remote = Comfort;
             orchestrator.DeviceAdded += OnDeviceAdded;
             orchestrator.DeviceRemoved += OnRemoveDevice;
         }
@@ -71,6 +75,70 @@ namespace KlangHub.Application
             configuration.Load(ApplyConfiguration, logger);
             orchestrator.Start(mainForm.RestartRecording);
             StartNowPlaying();
+            StartComfort();
+        }
+
+        public Comfort.ComfortService Comfort { get; }
+
+        private Comfort.SceneHotkeys? sceneHotkeys;
+        private Comfort.ComfortWindow? comfortWindow;
+
+        public string? OnlyThisApp
+        {
+            get => settingsService.Settings.OnlyThisApp;
+            set
+            {
+                if (settingsService.Settings.OnlyThisApp == value)
+                    return;
+
+                settingsService.Settings.OnlyThisApp = value;
+                mainForm.RestartRecording();
+            }
+        }
+
+        private string DescribeTrack()
+        {
+            var track = nowPlaying.Cascade.Current;
+            return string.Join(" · ", new[] { track.Artist, track.Title }.Where(t => !string.IsNullOrWhiteSpace(t)));
+        }
+
+        private void StartComfort()
+        {
+            var settings = settingsService.Settings;
+            Comfort.CapturedDevice = () => string.IsNullOrEmpty(settings.OnlyThisApp) ? mainForm.GetRecordingDeviceID() : null;
+            Comfort.PcRoomDevice = settings.PcRoomDeviceId;
+            Comfort.AllowPhones(settings.PhoneControl ?? false);
+            sceneHotkeys = new Comfort.SceneHotkeys(slot =>
+            {
+                var scenes = Comfort.Scenes.All;
+                if (slot < scenes.Count)
+                    Comfort.StartScene(scenes[slot].Id);
+            });
+            sceneHotkeys.Offer(Comfort.Scenes.All.Count);
+            Comfort.Start();
+        }
+
+        public void ShowComfort()
+        {
+            if (comfortWindow is { IsDisposed: false })
+            {
+                comfortWindow.Activate();
+                return;
+            }
+
+            comfortWindow = new Comfort.ComfortWindow(CreateComfortPanel());
+            comfortWindow.Show();
+        }
+
+        public Comfort.ComfortPanel CreateComfortPanel()
+        {
+            var settings = settingsService.Settings;
+            return new Comfort.ComfortPanel(Comfort, new Comfort.ComfortChoices(
+                () => OnlyThisApp, app => OnlyThisApp = app, () => Platform.Audio.SoundingApps.Names(logger),
+                device => { settings.PcRoomDeviceId = device; Comfort.PcRoomDevice = device; },
+                () => settings.PhoneControl ?? false,
+                allow => { settings.PhoneControl = allow; Comfort.AllowPhones(allow); },
+                () => sceneHotkeys?.Offer(Comfort.Scenes.All.Count)));
         }
 
         public void OnStreamingRequestConnect(Socket socketIn, string httpRequestIn)
@@ -334,7 +402,7 @@ namespace KlangHub.Application
             devices?.Dispose();
             if (notifyIcon?.ContextMenuStrip != null)
             {
-                for (int i = notifyIcon.ContextMenuStrip.Items.Count - 2; i >= 0; i--)
+                for (int i = notifyIcon.ContextMenuStrip.Items.Count - 3; i >= 0; i--)
                 {
                     notifyIcon.ContextMenuStrip.Items[i].Dispose();
                 }
@@ -381,6 +449,9 @@ namespace KlangHub.Application
 
         protected virtual void Dispose(bool disposing)
         {
+            sceneHotkeys?.Dispose();
+            comfortWindow?.Dispose();
+            Comfort?.Dispose();
             devices?.Dispose();
             orchestrator?.StopAndDisposeStreaming();
             NativeMethods.StopSetWindowsHooks();
@@ -493,7 +564,9 @@ namespace KlangHub.Application
                     Text = Properties.Strings.TrayIcon_Close
                 };
                 menuItem.Click += new EventHandler(CloseApplication);
-                contextMenuStrip.Items.AddRange(new ToolStripMenuItem[] { menuItem });
+                var comfortItem = new ToolStripMenuItem { Text = Properties.Strings.Comfort_Title_Text };
+                comfortItem.Click += (s, e) => ShowComfort();
+                contextMenuStrip.Items.AddRange(new ToolStripMenuItem[] { comfortItem, menuItem });
 
                 notifyIcon = new NotifyIcon();
                 System.ComponentModel.ComponentResourceManager resources = new System.ComponentModel.ComponentResourceManager(typeof(MainForm));

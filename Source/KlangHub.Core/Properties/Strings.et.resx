@@ -610,7 +610,7 @@
     <value>Stseenid</value>
   </data>
   <data name="Comfort_SceneHint_Text" xml:space="preserve">
-    <value>Stseen jätab meelde, millised toad mängivad ja kui valjult. Ctrl+Alt+1 kuni 9 käivitab selle.</value>
+    <value>Stseen jätab meelde, millised toad mängivad ja kui valjult. Ctrl+Alt+F1 kuni F9 käivitab selle.</value>
   </data>
   <data name="Comfort_SceneSave_Text" xml:space="preserve">
     <value>Salvesta praegu mängiv stseenina</value>

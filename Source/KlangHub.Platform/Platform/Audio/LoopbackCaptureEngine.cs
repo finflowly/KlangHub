@@ -92,8 +92,11 @@ namespace KlangHub.Platform.Audio
         {
             lock (startSync)
             {
-                if (isRecording)
+                if (isRecording && !AppChanged())
                     return;
+
+                if (isRecording)
+                    StopRecording();
 
                 StartSilenceCheckTimer();
                 StartConfiguredDevice();
@@ -114,8 +117,104 @@ namespace KlangHub.Platform.Audio
             }
         }
 
+        internal Func<string, int?> AppFinder { get; set; } = SoundingApps.FindRoot;
+
+        private int? appProcess;
+        private System.Threading.Timer? standIn;
+
+        private bool AppChanged()
+        {
+            var app = settings?.OnlyThisApp;
+            return !string.IsNullOrEmpty(app) && (standIn != null || appProcess != null) && AppFinder(app) != appProcess;
+        }
+
+        private bool StartAppCapture(string app)
+        {
+            var rate = 48000;
+            var format = new WaveFormat(rate, settings.StreamFormat == SupportedStreamFormat.Wav_32bit ? 32
+                : settings.StreamFormat is SupportedStreamFormat.Wav_16bit or SupportedStreamFormat.Wav ? 16 : 24, 2);
+            appProcess = SoundingApps.Supported ? AppFinder(app) : null;
+            if (appProcess is not { } id)
+            {
+                logger.Log(SoundingApps.Supported
+                    ? $"{app} is not running. The speakers hear silence until it starts."
+                    : "Transmitting a single app needs Windows 11.");
+                StandInWithSilence(format);
+                return true;
+            }
+
+            try
+            {
+                var recorder = System.Threading.Tasks.Task.Run(() => new WasapiRecorderBuilder()
+                    .WithProcessLoopback((uint)id, ProcessLoopbackMode.IncludeTargetProcessTree)
+                    .WithFormat(format)
+                    .WithMmcssThreadPriority("Pro Audio")
+                    .BuildAsync()).GetAwaiter().GetResult();
+                Begin(recorder);
+                logger.Log($"Transmitting only {app}: {waveFormat!.SampleRate} Hz, {waveFormat.BitsPerSample} bit");
+            }
+            catch (Exception ex)
+            {
+                logger.Log(ex, $"Capturing only {app}");
+                StandInWithSilence(format);
+            }
+
+            return true;
+        }
+
+        private void StandInWithSilence(WaveFormat format)
+        {
+            waveFormat = format;
+            PrepareBuffers(format);
+            var started = Stopwatch.GetTimestamp();
+            long sent = 0;
+            var beat = new object();
+            standIn = new System.Threading.Timer(_ =>
+            {
+                lock (beat)
+                {
+                    var due = (long)(Stopwatch.GetElapsedTime(started).TotalSeconds * format.SampleRate);
+                    var frames = (int)Math.Min(due - sent, format.SampleRate / 4);
+                    sent = due;
+                    if (frames <= 0)
+                        return;
+
+                    latestDataAvailable = DateTime.UtcNow;
+                    lock (bufferSwapSync)
+                        bufferCaptured.Add(new byte[frames * format.BlockAlign]);
+                }
+            }, null, 50, 50);
+            isRecording = true;
+            EnsureEventLoop();
+        }
+
+        private void PrepareBuffers(WaveFormat format)
+        {
+            var bytesPerSecond = format.SampleRate * format.Channels * (format.BitsPerSample / 8);
+            lock (bufferSwapSync)
+            {
+                bufferCaptured = new BufferBlock() { Data = new byte[bytesPerSecond / 2] };
+                bufferSend = new BufferBlock() { Data = new byte[bytesPerSecond / 2] };
+            }
+        }
+
+        private void Begin(WasapiRecorder recorder)
+        {
+            soundIn = recorder;
+            waveFormat = recorder.WaveFormat;
+            recorder.DataAvailable += OnDataAvailable;
+            recorder.RecordingStopped += OnRecordingStopped;
+            PrepareBuffers(recorder.WaveFormat);
+            recorder.StartRecording();
+            isRecording = true;
+            EnsureEventLoop();
+        }
+
         private bool StartConfiguredDevice()
         {
+            if (!string.IsNullOrEmpty(settings?.OnlyThisApp))
+                return StartAppCapture(settings.OnlyThisApp);
+
             if (CaptureStarter != null)
                 return CaptureStarter();
 
@@ -190,25 +289,9 @@ namespace KlangHub.Platform.Audio
                 if (recordingDevice.DataFlow == DataFlow.Render)
                     builder = builder.WithLoopbackCapture();
 
-                soundIn = builder.Build();
-
-                waveFormat = soundIn.WaveFormat;
-                logger.Log($"Stream format set to {waveFormat.Encoding} {waveFormat.SampleRate} {waveFormat.BitsPerSample} bit");
-                soundIn.DataAvailable += OnDataAvailable;
-                soundIn.RecordingStopped += OnRecordingStopped;
-                soundIn.StartRecording();
-                isRecording = true;
-
-                logger.Log($"Capture latency {soundIn.LatencyMilliseconds:F1} ms, MMCSS \"Pro Audio\"");
-
-                var bytesPerSecond = soundIn.WaveFormat.SampleRate * soundIn.WaveFormat.Channels * (soundIn.WaveFormat.BitsPerSample / 8);
-                lock (bufferSwapSync)
-                {
-                    bufferCaptured = new BufferBlock() { Data = new byte[bytesPerSecond / 2] };
-                    bufferSend = new BufferBlock() { Data = new byte[bytesPerSecond / 2] };
-                }
-
-                EnsureEventLoop();
+                Begin(builder.Build());
+                logger.Log($"Stream format set to {waveFormat!.Encoding} {waveFormat.SampleRate} {waveFormat.BitsPerSample} bit");
+                logger.Log($"Capture latency {soundIn!.LatencyMilliseconds:F1} ms, MMCSS \"Pro Audio\"");
 
                 return true;
             }
@@ -481,6 +564,9 @@ namespace KlangHub.Platform.Audio
         private void StopRecording()
         {
             isRecording = false;
+            appProcess = null;
+            standIn?.Dispose();
+            standIn = null;
 
             var recorder = soundIn;
             soundIn = null;

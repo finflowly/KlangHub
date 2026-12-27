@@ -610,7 +610,7 @@
     <value>Radhairc</value>
   </data>
   <data name="Comfort_SceneHint_Text" xml:space="preserve">
-    <value>Cuimhníonn radharc cé na seomraí atá ag seinm agus cé chomh hard. Tosaíonn Ctrl+Alt+1 go 9 é.</value>
+    <value>Cuimhníonn radharc cé na seomraí atá ag seinm agus cé chomh hard. Tosaíonn Ctrl+Alt+F1 go F9 é.</value>
   </data>
   <data name="Comfort_SceneSave_Text" xml:space="preserve">
     <value>Sábháil a bhfuil ag seinm anois mar radharc</value>

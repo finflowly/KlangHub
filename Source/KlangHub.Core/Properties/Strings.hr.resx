@@ -610,7 +610,7 @@
     <value>Scene</value>
   </data>
   <data name="Comfort_SceneHint_Text" xml:space="preserve">
-    <value>Scena pamti koje sobe sviraju i koliko glasno. Pokreće je Ctrl+Alt+1 do 9.</value>
+    <value>Scena pamti koje sobe sviraju i koliko glasno. Pokreće je Ctrl+Alt+F1 do F9.</value>
   </data>
   <data name="Comfort_SceneSave_Text" xml:space="preserve">
     <value>Spremi ono što sada svira kao scenu</value>
