@@ -1,6 +1,5 @@
 name: Build
 
-# WinForms plus the Windows Now-Playing API: this only builds on Windows.
 on:
   push:
     branches: [master, main]
@@ -16,7 +15,6 @@ jobs:
 
       - uses: actions/setup-dotnet@v4
         with:
-          # Every project targets net10.0 / net10.0-windows10.0.19041.0.
           dotnet-version: '10.0.x'
 
       - name: Build

@@ -8,12 +8,6 @@ using KlangHub.Discover;
 
 namespace KlangHub.Application.Orchestration
 {
-    /// <summary>
-    /// 2.2b-H4b-3: WinForms-free settings persistence + merge/model logic extracted from ApplicationLogic.
-    /// Owns the UserSettings instance; the tray shell binds <see cref="Settings"/> to the UI (the ~50
-    /// mainForm Set*/Get* + Screen clamping stay in the shell). Depends only on neutral contracts, so the
-    /// interesting logic (merge, WasPlaying, device checks) is unit-testable without WinForms.
-    /// </summary>
     public sealed class SettingsService
     {
         private UserSettings settings = new UserSettings();
@@ -26,8 +20,6 @@ namespace KlangHub.Application.Orchestration
 
         public UserSettings Settings => settings;
 
-        /// <summary>Upgrade the settings once. Throws ConfigurationErrorsException on a corrupt file; the
-        /// caller decides how to recover (the shell keeps the delete-file + kill-process behaviour).</summary>
         public void Upgrade()
         {
             if (!settings.Upgraded ?? true)
@@ -39,11 +31,6 @@ namespace KlangHub.Application.Orchestration
 
         public void Save() => settings.Save();
 
-        /// <summary>
-        /// Which ways of finding out what is playing the user allows. Everything is on unless it was
-        /// deliberately switched off: a listener who has not been to the settings should get the fullest
-        /// screen KlangHub can manage, not the emptiest.
-        /// </summary>
         public Platform.NowPlaying.NowPlayingOptions GetNowPlayingOptions() => new()
         {
             UseFileTags = settings.ReadFileTags ?? true,
@@ -51,12 +38,10 @@ namespace KlangHub.Application.Orchestration
             NowPlayingFilePath = settings.NowPlayingFilePath ?? string.Empty
         };
 
-        /// <summary>Merge the currently discovered hosts into the saved device list (the SaveSettings loop).</summary>
         public void MergeDiscoveredHosts(IDevices devices)
         {
             var discoveredDevices = settings.ChromecastDiscoveredDevices ?? new List<DiscoveredDevice>();
 
-            // Remove (old) entries of devices without a saved MAC address, and of groups without a saved ID.
             discoveredDevices = RemoveOldEntries(discoveredDevices);
 
             foreach (var host in devices.GetHosts())
@@ -99,7 +84,6 @@ namespace KlangHub.Application.Orchestration
             settings.ChromecastDiscoveredDevices = discoveredDevices;
         }
 
-        /// <summary>Kick off the "is this saved device on?" checks (the LoadSettings loop).</summary>
         public void StartDeviceChecks(IDevices devices, Action<Action, CancellationTokenSource?> startTask)
         {
             if (settings.ChromecastDiscoveredDevices == null)
@@ -112,7 +96,6 @@ namespace KlangHub.Application.Orchestration
             }
         }
 
-        /// <summary>Was the device playing when the application was closed for the last time?</summary>
         public bool WasPlaying(DiscoveredDevice discoveredDevice)
         {
             if (settings.ChromecastDiscoveredDevices == null)

@@ -3,11 +3,6 @@ using Xunit;
 
 namespace KlangHub.Tests.NowPlaying
 {
-    /// <summary>
-    /// The last resort: what a path alone can tell us. Everything here is a guess and is marked as one by
-    /// the source rank it arrives with - the rule is to guess only where the shape is unmistakable, and to
-    /// say nothing rather than put an invented artist on a television.
-    /// </summary>
     public class FileNameGuessTests
     {
         [Fact]
@@ -42,7 +37,6 @@ namespace KlangHub.Tests.NowPlaying
         [Fact]
         public void The_file_itself_wins_over_the_folder_for_the_artist()
         {
-            // A compilation folder says one thing, the file another. The file is closer to the track.
             var track = FileNameGuess.Parse(@"D:\Musik\Various - Sampler\Aphex Twin - Xtal.flac");
 
             Assert.Equal("Aphex Twin", track.Artist);
@@ -62,7 +56,6 @@ namespace KlangHub.Tests.NowPlaying
         [Fact]
         public void Always_carries_the_path_itself()
         {
-            // Even when nothing can be read from it: the path is what lets the tag reader take over.
             var track = FileNameGuess.Parse(@"D:\Musik\x.flac");
 
             Assert.Equal(@"D:\Musik\x.flac", track.FilePath);
@@ -80,7 +73,6 @@ namespace KlangHub.Tests.NowPlaying
         [Fact]
         public void A_bare_number_is_not_a_title()
         {
-            // "03.flac" tells us nothing worth showing; the path still goes through for the tag reader.
             var track = FileNameGuess.Parse(@"D:\Musik\03.flac");
 
             Assert.Null(track.Title);

@@ -6,10 +6,6 @@ namespace KlangHub.Application
 {
     public class Configuration : IConfiguration
     {
-        /// <summary>
-        /// Load the configuration from app.config.
-        /// </summary>
-        /// <param name="configurationCallback">callback to process the configuration</param>
         public void Load(Action<string, string, bool> configurationCallback, ILogger loggerIn)
         {
             try

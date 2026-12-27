@@ -4,12 +4,6 @@ using Xunit;
 
 namespace KlangHub.Tests.NowPlaying
 {
-    /// <summary>
-    /// Turning what Windows' now-playing session reports into something worth showing. Players fill that
-    /// session in carelessly: some put "Artist - Title" in the title field, some put the file name there,
-    /// some leave the artist blank and fill in the album artist instead. This is where that is straightened
-    /// out - and where the temptation to invent is resisted.
-    /// </summary>
     public class SmtcReadingTests
     {
         [Fact]
@@ -32,8 +26,6 @@ namespace KlangHub.Tests.NowPlaying
         [Fact]
         public void Splits_artist_and_title_when_a_player_crammed_both_into_the_title()
         {
-            // Common in browser players and in a few desktop ones. Only done when the artist field is
-            // empty - if the player told us an artist, its title stays whole.
             var track = new SmtcReading { Title = "Massive Attack - Teardrop" }.ToTrack();
 
             Assert.Equal("Massive Attack", track.Artist);
@@ -43,7 +35,6 @@ namespace KlangHub.Tests.NowPlaying
         [Fact]
         public void Leaves_a_title_alone_when_the_artist_is_known()
         {
-            // "Sunday Bloody Sunday - Live" is a title, not an artist and a title.
             var track = new SmtcReading { Title = "Sunday Bloody Sunday - Live", Artist = "U2" }.ToTrack();
 
             Assert.Equal("Sunday Bloody Sunday - Live", track.Title);
@@ -53,8 +44,6 @@ namespace KlangHub.Tests.NowPlaying
         [Fact]
         public void Reads_a_file_name_that_was_dropped_into_the_title_field()
         {
-            // Players that know nothing about the file still put its name somewhere. Showing
-            // "03 Teardrop.flac" raw is exactly the screen the stage exists to avoid.
             var track = new SmtcReading { Title = "03 Teardrop.flac" }.ToTrack();
 
             Assert.Equal("Teardrop", track.Title);
@@ -79,8 +68,6 @@ namespace KlangHub.Tests.NowPlaying
         [Fact]
         public void A_length_of_zero_is_not_a_length()
         {
-            // A live stream reports zero. Passing that on would draw a full progress line under a piece
-            // that has no end.
             var track = new SmtcReading { Title = "Teardrop", Duration = TimeSpan.Zero }.ToTrack();
 
             Assert.Null(track.Duration);

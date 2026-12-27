@@ -36,9 +36,15 @@ Namen dessen, der gemessen hat: „reported from real hardware" statt „X hat b
    würde genau das veröffentlichen, was sie schützen soll.
 3. **`.githooks/pre-commit`** ruft `tools/check-no-private-data.ps1` vor jedem Commit. Dieses Skript
    liest zusätzlich eine **Wortliste mit den echten Namen** aus
-   `%LOCALAPPDATA%\KlangHub\private-words.txt`. Diese Datei liegt **außerhalb des Repos** und darf
+   `%APPDATA%\KlangHub-private\private-words.txt`. Diese Datei liegt **außerhalb des Repos** und darf
    niemals hineinwandern. **Fehlt sie, verweigert das Skript** — vorher meldete es „No private data
    found", obwohl es keinen einzigen Namen kannte.
+
+   **Nicht nach `%LOCALAPPDATA%\KlangHub\` zurücklegen.** Dort lag sie früher, und dort löscht der
+   Deinstallierer sie: `[UninstallDelete]` in `installer/KlangHub.iss` räumt `{localappdata}\KlangHub`
+   vollständig ab. Ein einziger Probelauf des Setups hat die Liste gelöscht. Der alte Pfad wird nur
+   noch gelesen, falls die Datei tatsächlich noch dort liegt; wer sie woanders hält, setzt
+   `KLANGHUB_PRIVATE_WORDS` oder übergibt `-WordListPath`.
 
    Einmal pro Klon einrichten: `git config core.hooksPath .githooks`
 
@@ -83,6 +89,16 @@ Beginnt bei **0.0.1**. Drei Stellen müssen zusammenpassen:
 
 Der Publish-Ordner heißt entsprechend `publish\KlangHub-<version>-win-x64`.
 
+`KlangHub.csproj` trägt **keine** eigene `<Version>` mehr. Sie stand dort zusätzlich, sagte dasselbe
+und war damit eine zweite Stelle, an die man beim nächsten Release denken muss — genau so ist die
+alte Abweichung entstanden.
+
+**Eine Version ist erst veröffentlicht, wenn es ein GitHub-Release gibt.** Nicht aus Förmlichkeit:
+`MainForm.CheckForNewVersion` fragt bei jedem Start `api.github.com/repos/finflowly/KlangHub/releases/latest`.
+Ohne Release antwortet das mit 404, und die Abfrage läuft ins Leere. Die Reihenfolge ist deshalb
+`push` → CI grün → Tag `v<version>` → Release mit **genau einer** Setup-Datei als Anhang. 0.0.1 ging
+so am 2026-09-05 heraus.
+
 ---
 
 ## 3. Bauen und testen
@@ -108,6 +124,20 @@ Text und wurde entfernt. Eine neue Warnung ist deshalb immer eine echte.
 
 - **Test zuerst.** Jede Verhaltensänderung beginnt mit einem Test, der aus dem richtigen Grund rot ist.
 - **Neue Texte in alle 24 Sprachen.** Eine halb übersetzte Oberfläche ist ein Rückschritt.
+
+  **Zwei Ausnahmen, und nur diese zwei.** Sie stehen in *allen* 24 Dateien, dort aber **englisch und
+  wortgleich**, weil sie Wortmarken sind und keine Sätze:
+
+  | Schlüssel | Wert |
+  |---|---|
+  | `Artwork_Tagline_Text` | `ONE MUSIC · EVERY ROOM` |
+  | `Label_Credit_Text` | `Developed in the Matrix by Neo & Trinity · 2026` |
+
+  Ein Anspruch, der je Land anders formuliert ist, ist kein Anspruch, sondern eine Bildunterschrift;
+  eine Signatur wird nicht übersetzt. `ArtworkRendererTests` und `CreditLockupTests` halten beides
+  fest — Wortlaut **und** dass keine Sprache den Schlüssel verliert, denn bei identischen Werten
+  sieht ein fehlender Schlüssel völlig richtig aus. Wer hier „die fehlenden Übersetzungen nachträgt",
+  macht die Entscheidung rückgängig, nicht einen Fehler.
 - **Kommentare erklären das Warum**, nicht das Was — insbesondere, welcher reale Fehler zu einer
   Zeile geführt hat. Diese Begründungen sind der wertvollste Teil des Codes und dürfen beim
   Anonymisieren nicht verloren gehen, nur der Name.
@@ -115,3 +145,9 @@ Text und wurde entfernt. Eine neue Warnung ist deshalb immer eine echte.
   stellen können.
 - **Keine selbst kompilierten Wegwerf-Programme** in Temp-Verzeichnissen: Virenscanner schlagen
   darauf an (heuristisch, unsignierte .NET-Datei mit Socket). Diagnose läuft über die Testsuite.
+- **Das Setup probeweise auszuführen ist nicht folgenlos.** `CloseApplications=force` beendet jede
+  laufende KlangHub-Instanz — auch beim Installieren in ein ganz anderes Verzeichnis, und
+  `/NOCLOSEAPPLICATIONS` hat daran nichts geändert. Für Nutzer ist das gewollt (beim Update sterben
+  die Cast-Sessions), beim Testen trifft es die Instanz des Maintainers. Danach **nicht** selbst
+  wieder starten: eine startende KlangHub verbindet sich mit echten Lautsprechern. Sagen, dass sie
+  beendet wurde. Immer in einen Temp-Ordner installieren (`/DIR=`), nie an den echten Ort.

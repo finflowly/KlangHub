@@ -18,7 +18,7 @@ namespace KlangHub.Tests.Platform
 
             var roundtripped = original.ToWaveFormat().ToAudioFormat();
 
-            Assert.Equal(original, roundtripped); // AudioFormat is a record -> value equality
+            Assert.Equal(original, roundtripped);
         }
 
         [Fact]

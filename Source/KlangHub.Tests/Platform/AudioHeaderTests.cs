@@ -6,12 +6,6 @@ using Xunit;
 
 namespace KlangHub.Tests.Platform
 {
-    /// <summary>
-    /// What goes in FRONT of the audio bytes. This is where WAV working while FLAC and MP3 stuttered came
-    /// from: everything that was not WAV got a hand-built "MP3 header" in front of it - written one bit per
-    /// byte, and prepended to FLAC as well, where the "fLaC" magic has to come first. These tests keep the
-    /// self-describing formats clean.
-    /// </summary>
     public class AudioHeaderTests
     {
         private static readonly AudioFormat Format = new AudioFormat(48000, 16, 2);
@@ -36,8 +30,6 @@ namespace KlangHub.Tests.Platform
         [InlineData(SupportedStreamFormat.Flac)]
         public void Self_describing_formats_get_nothing_in_front_of_them(SupportedStreamFormat format)
         {
-            // LAME emits complete MPEG frames; the FLAC encoder writes "fLaC" + STREAMINFO itself. Any byte
-            // we add here is garbage the receiver has to resynchronise past - which is what it was doing.
             Assert.Empty(new AudioHeader().GetStreamHeader(Format, format));
         }
 

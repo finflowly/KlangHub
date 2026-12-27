@@ -4,20 +4,10 @@ using System.Text.RegularExpressions;
 
 namespace KlangHub.Core.NowPlaying
 {
-    /// <summary>
-    /// What a file path alone can be made to say. The weakest source there is, and it knows it: everything
-    /// it returns arrives in the cascade as <see cref="MetadataSource.FileName"/> and loses to anything
-    /// better. Its real value is the path itself, which is the key to the tags and the cover.
-    /// <para>
-    /// Deliberately incurious. Where the shape is not unmistakable it returns nothing rather than an
-    /// invented artist - a wrong name held steadily on a four-metre screen is worse than a missing one.
-    /// </para>
-    /// </summary>
     public static class FileNameGuess
     {
         private const string Separator = " - ";
 
-        /// <summary>Leading track numbers: "03 ", "03 - ", "03. ", "03_".</summary>
         private static readonly Regex LeadingTrackNumber = new(@"^\d{1,3}\s*[-._]?\s+", RegexOptions.Compiled);
 
         public static NowPlayingTrack Parse(string? path)
@@ -51,7 +41,6 @@ namespace KlangHub.Core.NowPlaying
                 var separator = readable.IndexOf(Separator, StringComparison.Ordinal);
                 if (separator > 0)
                 {
-                    // The file is closer to the track than the folder is, so it keeps the artist it found.
                     artist ??= Meaningful(readable[..separator]);
                     album = Meaningful(readable[(separator + Separator.Length)..]);
                 }
@@ -88,13 +77,11 @@ namespace KlangHub.Core.NowPlaying
             return segment.Length == 0 ? null : segment;
         }
 
-        /// <summary>Underscores stand in for spaces in half the music collections in the world.</summary>
         private static string Readable(string value) =>
             string.Join(' ', value.Replace('_', ' ').Split((char[]?)null, StringSplitOptions.RemoveEmptyEntries));
 
         private static string StripTrackNumber(string value) => LeadingTrackNumber.Replace(value.Trim(), string.Empty);
 
-        /// <summary>A blank, or a bare number left over once the track number is gone, says nothing.</summary>
         private static string? Meaningful(string? value)
         {
             var trimmed = value?.Trim();

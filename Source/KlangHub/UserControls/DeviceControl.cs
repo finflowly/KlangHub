@@ -14,14 +14,6 @@ using KlangHub.Communication.Classes;
 
 namespace KlangHub.UserControls
 {
-    /// <summary>
-    /// A premium, owner-drawn device tile (the "room card"). Draws its own warm-dark surface, status dot,
-    /// format pill, name/subtitle, a live amber level meter while playing, and a compact volume slider + play
-    /// button. The neutral-session wiring (state/volume events, play/volume/mute via IPlaybackSession) is
-    /// unchanged - only the presentation is new. The card is keyboard-focusable (2-px amber focus ring;
-    /// Space/Enter = play, Left/Right = volume). Adds two per-speaker features: a live playing-time and a hard
-    /// maximum-volume cap (SpeakerPrefs).
-    /// </summary>
     public partial class DeviceControl : UserControl
     {
         private readonly Func<IPlaybackSession> sessionAccessor;
@@ -31,20 +23,19 @@ namespace KlangHub.UserControls
         private PlaybackState state = PlaybackState.Idle;
         private string statusText = string.Empty;
         private string deviceName = "";
-        private int volume;                 // 0..100
+        private int volume;
         private bool muted;
         private int stepPercent = 5;
-        private int maxVolume = 100;        // per-speaker hard cap
-        private DateTime? playingSince;     // when this device entered Playing
+        private int maxVolume = 100;
+        private DateTime? playingSince;
 
         private readonly System.Windows.Forms.Timer uiTimer;
         private readonly float[] meterTargets = new float[11];
         private readonly float[] meterHeights = new float[11];
         private readonly Random rnd = new Random();
 
-        // hit regions (computed in OnPaint layout)
         private Rectangle playRect, muteRect, sliderRect, overflowRect, cardRect;
-        private Rectangle meterBand, timeBand;   // exact repaint regions for the animation timer
+        private Rectangle meterBand, timeBand;
         private bool draggingVolume;
         private bool hovering;
         private Point mouseDownAt;
@@ -56,7 +47,7 @@ namespace KlangHub.UserControls
                      | ControlStyles.OptimizedDoubleBuffer | ControlStyles.ResizeRedraw
                      | ControlStyles.Selectable, true);
             InitializeComponent();
-            TabStop = true;   // keyboard-focusable card
+            TabStop = true;
 
             sessionAccessor = sessionAccessorIn;
             try { session = sessionAccessorIn?.Invoke(); }
@@ -84,8 +75,6 @@ namespace KlangHub.UserControls
             uiTimer.Start();
         }
 
-        // ---------------- neutral session observation (unchanged behaviour) ----------------
-
         public void SetDeviceName(string name)
         {
             if (InvokeRequired) { Invoke(new Action<string>(SetDeviceName), new object[] { name }); return; }
@@ -96,27 +85,18 @@ namespace KlangHub.UserControls
         public string GetDeviceName() => deviceName;
         public bool IsGroup => descriptor?.IsGroup ?? false;
 
-        /// <summary>Raised when the user gave this speaker a different room, so the grid can regroup.</summary>
         public event EventHandler? RoomChanged;
 
-        /// <summary>The room this speaker was assigned to, or null while it has none.</summary>
         public string? Room => SpeakerPrefs.GetRoom(descriptor?.Id);
 
-        /// <summary>Current volume in percent, as this card last saw it.</summary>
         public int VolumePercent => volume;
 
-        /// <summary>The per-speaker hard cap - a room fader must never push a card past it.</summary>
         public int MaxVolumePercent => maxVolume;
 
-        /// <summary>The volume step this device itself works in, in percent. Cast endpoints report their
-        /// own ("stepInterval"): a television moves in 1 %, a Google Home in 2 %, the Enchant in 4 %. Until
-        /// the first status arrives this is the protocol's default of 5 %.</summary>
         public int StepPercent => stepPercent;
 
         public bool IsMuted => muted;
 
-        /// <summary>Sets this card to an absolute percentage, never past its own hard cap. The room fader
-        /// uses it to scale a whole room by one factor.</summary>
         public void SetVolumePercent(int percent)
         {
             int target = Math.Clamp(percent, 0, maxVolume);
@@ -126,10 +106,8 @@ namespace KlangHub.UserControls
             TryOnSession(s => s.SetVolume(target / 100f));
         }
 
-        /// <summary>Moves this card's volume by <paramref name="delta"/> percentage points, inside 0..cap.</summary>
         public void NudgeVolume(int delta) => SetVolumePercent(volume + delta);
 
-        /// <summary>Mutes or unmutes this speaker (the room bar mutes a whole room at once).</summary>
         public void SetMuted(bool value)
         {
             if (muted == value) return;
@@ -156,8 +134,6 @@ namespace KlangHub.UserControls
             Invalidate();
         }
 
-        /// <summary>How many times this card has already asked the speaker to come back under its cap,
-        /// since the last time it was under it. See <see cref="VolumeLevel.ShouldPushDownToCap"/>.</summary>
         private int capPushAttempts;
 
         private void OnSessionVolumeChanged(object? sender, VolumeStatus v) => RenderVolume(v);
@@ -168,12 +144,6 @@ namespace KlangHub.UserControls
             if (InvokeRequired) { Invoke(new Action<VolumeStatus>(RenderVolume), new object[] { v }); return; }
 
             int reported = (int)Math.Round(v.Level * 100);
-            // Hard cap: if the endpoint reports a level above the per-speaker maximum, push it back down.
-            //
-            // With a count, and never at a device that cannot change its volume. This ran on every status
-            // message with neither, and a speaker that could not comply - a television on a fixed output,
-            // or one clamping to a maximum of its own - answered every SET_VOLUME with the same level and
-            // was sent another. The log filled up for as long as the program ran.
             if (VolumeLevel.ShouldPushDownToCap(reported, maxVolume, v.IsFixed, capPushAttempts))
             {
                 capPushAttempts++;
@@ -182,11 +152,11 @@ namespace KlangHub.UserControls
             }
             else if (reported <= maxVolume)
             {
-                capPushAttempts = 0;   // back inside the cap: the next excursion starts fresh
+                capPushAttempts = 0;
             }
             else
             {
-                reported = Math.Min(reported, maxVolume);   // show the cap even where we stopped insisting
+                reported = Math.Min(reported, maxVolume);
             }
 
             volume = reported;
@@ -194,8 +164,6 @@ namespace KlangHub.UserControls
             stepPercent = Math.Max(1, (int)Math.Round(v.StepInterval * 100));
             Invalidate();
         }
-
-        // ---------------- timer: meter animation + playing-time ----------------
 
         private void OnTick()
         {
@@ -210,8 +178,8 @@ namespace KlangHub.UserControls
                         meterTargets[i] = 0.2f + (float)rnd.NextDouble() * 0.8f;
                     meterHeights[i] += (meterTargets[i] - meterHeights[i]) * 0.35f;
                 }
-                Invalidate(meterBand.IsEmpty ? ClientRectangle : meterBand);   // meter band (exact draw region)
-                if (!timeBand.IsEmpty) Invalidate(timeBand);                   // playing-time
+                Invalidate(meterBand.IsEmpty ? ClientRectangle : meterBand);
+                if (!timeBand.IsEmpty) Invalidate(timeBand);
             }
             else
             {
@@ -222,26 +190,21 @@ namespace KlangHub.UserControls
             }
         }
 
-        // ---------------- painting ----------------
-
         protected override void OnPaint(PaintEventArgs e)
         {
             var g = e.Graphics;
             g.SmoothingMode = SmoothingMode.AntiAlias;
             g.TextRenderingHint = TextRenderingHint.ClearTypeGridFit;
 
-            // The tile is glass: it shows the app's own backdrop through itself, softly blurred. The slice is
-            // anchored to the WINDOW, so the rings line up with the surrounding page instead of restarting
-            // inside every card.
-            Theme.PaintBackdrop(g, this, blurDivisor: 5, veilScale: 0.78f);   // the pane gathers light
+            Theme.PaintBackdrop(g, this, blurDivisor: 5, veilScale: 0.78f);
 
             bool playing = state == PlaybackState.Playing || state == PlaybackState.Buffering;
-            bool error = state == PlaybackState.Error;
+            bool error = state is PlaybackState.Error or PlaybackState.ReceiverUnavailable
+                                or PlaybackState.ReceiverNotFound or PlaybackState.ReceiverIdInvalid;
             bool group = descriptor?.IsGroup == true;
-            cardRect = new Rectangle(4, 3, Width - 9, Height - 9);   // inset leaves room for the float shadow
+            cardRect = new Rectangle(4, 3, Width - 9, Height - 9);
             var cardF = new RectangleF(cardRect.X, cardRect.Y, cardRect.Width, cardRect.Height);
 
-            // soft amber glow behind a playing card (the signature)
             if (playing)
             {
                 using var glow = new GraphicsPath();
@@ -250,8 +213,6 @@ namespace KlangHub.UserControls
                 g.FillPath(gb, glow);
             }
 
-            // glass pane: playing = amber-tinted and a little more solid (it has to carry the meter), hovered
-            // = lifted and slightly clearer, otherwise the plain surface tint.
             Color surface = playing ? Theme.Blend(Theme.Surface, Theme.Amber, 0.05f) : hovering ? Theme.Raised : Theme.Surface;
             Color borderCol = playing ? Color.FromArgb(170, Theme.Amber) : error ? Color.FromArgb(110, Theme.Ember)
                 : hovering ? Color.FromArgb(190, Theme.LineHi) : Color.FromArgb(150, Theme.LineHi);
@@ -259,7 +220,6 @@ namespace KlangHub.UserControls
             Theme.DrawSoftShadow(g, cardF, Theme.RadCard, hovering ? 4f : 3f, hovering ? 60 : 46);
             Theme.FillGlass(g, cardF, Theme.RadCard, surface, borderCol, alpha);
 
-            // left accent bar (amber playing / ember error)
             var accent = playing ? Theme.Amber : error ? Theme.Ember : Color.Transparent;
             if (accent != Color.Transparent)
             {
@@ -268,15 +228,9 @@ namespace KlangHub.UserControls
                 g.FillPath(ab, ap);
             }
 
-            // Every row is placed against the CARD, not against the control: the card is inset for its float
-            // shadow, so measuring from the control's own edge is what pushed the play button hard against the
-            // bottom line. cardTop/cardBottom keep the same 16-px breathing room top and bottom.
             int padL = cardRect.Left + Theme.PadCard, padR = cardRect.Right - Theme.PadCard;
             int cardTop = cardRect.Top, cardBottom = cardRect.Bottom;
 
-            // ---- status row: dot + word (left) ----
-            // "Connecting" is the moment between picking a speaker and hearing it - it used to fall through
-            // to "Connected", so the card claimed to be ready while nothing was playing yet.
             bool connecting = state is PlaybackState.Connecting or PlaybackState.Loading or PlaybackState.AwaitingApproval;
             Color dotColor = playing || connecting ? Theme.Amber : error ? Theme.Ember : Theme.Blue;
             Color labelColor = playing || connecting ? Theme.Amber : error ? Theme.Ember : Theme.Blend(Theme.Slate, Theme.Ivory, 0.35f);
@@ -287,22 +241,18 @@ namespace KlangHub.UserControls
             DrawText(g, statusLabel, Theme.Label, labelColor, padL + 15, dotY - 8);
             float statusRight = padL + 15 + g.MeasureString(statusLabel, Theme.Label).Width;
 
-            // ---- pill (right): format while playing, else the status/action (ember for error) ----
             string pillText = group ? KlangHub.Properties.Strings.Card_Pill_Group_Text
                 : playing ? Theme.CurrentFormatLabel
                 : connecting ? KlangHub.Properties.Strings.Card_Pill_Connecting_Text
+                : state is PlaybackState.ReceiverUnavailable or PlaybackState.ReceiverNotFound
+                        or PlaybackState.ReceiverIdInvalid ? KlangHub.Properties.Strings.Card_Pill_CheckAppId_Text
                 : error ? KlangHub.Properties.Strings.Card_Pill_Reconnect_Text
                 : KlangHub.Properties.Strings.Card_Pill_Ready_Text;
             Color pillFg = playing || connecting ? Theme.Amber : error ? Theme.Ember
                 : group ? Theme.Blend(Theme.Slate, Theme.Ivory, 0.35f) : Theme.Slate;
             Color? pillTint = playing ? Theme.Amber : error ? Theme.Ember : (Color?)null;
-            // The pill grows with its text and grows LEFTWARDS, straight towards the status word. Some
-            // languages need a lot more room than English for "reconnect" (nl "opnieuw verbinden",
-            // fi "yhdistä uudelleen"), so it is given whatever is left beside the status and trims itself
-            // rather than sliding underneath it.
             DrawPill(g, pillText, pillFg, pillTint, padR, dotY, padR - statusRight - 10);
 
-            // ---- identity row: icon + name + subtitle (+ live playing time) ----
             int icoSize = 36, icoY = cardTop + 40;
             DrawDeviceIcon(g, new Rectangle(padL, icoY, icoSize, icoSize), playing);
             int nameX = padL + icoSize + 12;
@@ -319,8 +269,6 @@ namespace KlangHub.UserControls
             string sub = Subtitle();
             if (!string.IsNullOrEmpty(sub))
             {
-                // A named room gets its symbol right in front of the subtitle, so the room is readable at a
-                // glance whether or not the grid is grouped.
                 var room = Room;
                 float subX = nameX;
                 if (!string.IsNullOrWhiteSpace(room))
@@ -332,7 +280,6 @@ namespace KlangHub.UserControls
                 DrawText(g, sub, Theme.Small, Theme.Slate, subX, icoY + 22);
             }
 
-            // ---- level meter (the signature) ----
             int meterY = cardTop + 90, meterH = 18, barW = 4, gap = 3, meterX = padL;
             for (int i = 0; i < meterHeights.Length; i++)
             {
@@ -344,8 +291,6 @@ namespace KlangHub.UserControls
             }
             meterBand = new Rectangle(meterX - 2, meterY - 2, meterHeights.Length * (barW + gap) + 4, meterH + 4);
 
-            // ---- control row: play + speaker + slider + % + overflow ----
-            // One row, vertically centred on itself, sitting a full card inset above the bottom edge.
             const int ctlH = 30;
             int ctlY = cardBottom - Theme.PadCard - ctlH;
             int ctlMid = ctlY + ctlH / 2;
@@ -370,38 +315,24 @@ namespace KlangHub.UserControls
             overflowRect = new Rectangle(padR - ovW, ctlY, ovW, ctlH);
             DrawOverflow(g, overflowRect);
 
-            // ---- keyboard focus ring ----
-            // ShowFocusCues, not just Focused: clicking a tile focuses it too, and a fully opaque amber ring
-            // around one card while its neighbours have only the soft playing edge looks like a bug, not like
-            // focus. Windows raises this flag once the keyboard has been used to navigate.
             if (Focused && ShowFocusCues) Theme.DrawFocusRing(g, cardF, Theme.RadCard);
         }
 
-        // The model name only exists once mDNS has announced the device - a card built from the persisted
-        // device list starts without it. Poll the live session for it (cheap property read, no reconnect),
-        // stop as soon as it arrives, and give up after a while so a device that never announces one costs
-        // nothing.
         private string? model;
         private int modelPolls;
 
         private void PollForModel()
         {
-            // eureka_info can take a while to answer (and a device rediscovered from the persisted list only
-            // gets its details on the next announcement), so keep looking for several minutes rather than
-            // giving up after the first seconds. One property read every ~2 s costs nothing.
             if (model != null || modelPolls > 4000 || session == null) return;
-            if ((modelPolls++ % 22) != 0) return;                               // every ~2 s at the 90 ms tick
+            if ((modelPolls++ % 22) != 0) return;
             try
             {
                 var m = session.Device?.Model;
                 if (!string.IsNullOrWhiteSpace(m)) { model = m; Invalidate(); }
             }
-            catch { /* the session may be mid-reconnect - just try again on the next poll */ }
+            catch {  }
         }
 
-        // The concept's card carries "room · model" under the name. The room IS the device name a Chromecast
-        // announces (people name them after the room), so the subtitle adds what the name cannot say: the
-        // hardware behind it, straight from the mDNS "md=" record - and for a group, that it is one.
         private string Subtitle()
         {
             if (descriptor?.IsGroup == true)
@@ -410,8 +341,6 @@ namespace KlangHub.UserControls
                           string.Format(KlangHub.Properties.Strings.Label_RoomSummaryDevicesMany_Text, descriptor.MemberCount))
                     : KlangHub.Properties.Strings.Card_Subtitle_GroupPlain_Text;
 
-            // room · model is the concept's line. The room is whatever the user named (a Chromecast cannot
-            // tell us), the model is what the device announces - either half alone is a complete subtitle.
             var room = SpeakerPrefs.GetRoom(descriptor?.Id);
             var m = !string.IsNullOrWhiteSpace(model) ? model : descriptor?.Model;
             if (!string.IsNullOrWhiteSpace(m) && SaysTheSame(m!, deviceName)) m = null;
@@ -424,13 +353,6 @@ namespace KlangHub.UserControls
             return descriptor?.Id != null ? KlangHub.Properties.Strings.Card_Subtitle_Device_Text : string.Empty;
         }
 
-        /// <summary>True when the model would only repeat the device name ("Enchant Speaker" under
-        /// "Enchant Speaker") - people name a Chromecast after its room or its model, so the subtitle has to
-        /// step back rather than echo the line above it.
-        ///
-        /// Only an exact match counts. Containment used to qualify too, and that swallowed the very thing
-        /// the subtitle exists for: a speaker called "Google Home" announces the model "Google Home Speaker",
-        /// which is a longer, more precise name - not an echo. Whatever the model adds, it stays.</summary>
         private static bool SaysTheSame(string model, string? name)
         {
             if (string.IsNullOrWhiteSpace(name)) return false;
@@ -439,18 +361,6 @@ namespace KlangHub.UserControls
             return a.Length > 0 && a == b;
         }
 
-        /// <summary>
-        /// The word on the status row. Every state a listener can tell apart gets its own - in particular
-        /// the connecting moment, which used to be indistinguishable from "connected" even though nothing
-        /// was playing yet.
-        /// <para>
-        /// The catch-all used to answer "connected", which made the card lie about the one state that
-        /// matters most: <see cref="PlaybackState.Unknown"/> is what a device becomes when it stops
-        /// answering. A television behind a VPN with no route to the local network showed a red dot beside
-        /// the word "connected", alternating every fifteen seconds. Every state now names itself, and a new
-        /// one added without a word here fails a test rather than quietly claiming to be connected.
-        /// </para>
-        /// </summary>
         internal static string StatusWord(PlaybackState s) => s switch
         {
             PlaybackState.Playing => KlangHub.Properties.Strings.Card_Status_Playing_Text,
@@ -458,18 +368,13 @@ namespace KlangHub.UserControls
             PlaybackState.Connecting or PlaybackState.Loading => KlangHub.Properties.Strings.Card_Status_Connecting_Text,
             PlaybackState.Paused => KlangHub.Properties.Strings.Card_Status_Paused_Text,
             PlaybackState.Error => KlangHub.Properties.Strings.Card_Status_Error_Text,
-            // The one status that asks something of the listener: the device is holding the launch until
-            // somebody allows it there. "Connecting" would be true and useless - after five silent minutes
-            // it reads as a hang instead of as "walk over and press allow".
+            PlaybackState.ReceiverUnavailable => KlangHub.Properties.Strings.Card_Status_ReceiverUnavailable_Text,
+            PlaybackState.ReceiverNotFound => KlangHub.Properties.Strings.Card_Status_ReceiverNotFound_Text,
+            PlaybackState.ReceiverIdInvalid => KlangHub.Properties.Strings.Card_Status_ReceiverIdInvalid_Text,
             PlaybackState.AwaitingApproval => KlangHub.Properties.Strings.Card_Status_AwaitingApproval_Text,
-            // Reached, connected, nothing playing. The only two states the word "connected" describes.
             PlaybackState.Connected or PlaybackState.Idle => KlangHub.Properties.Strings.Card_Status_Connected_Text,
-            // "We lost it" and "we never knew" are the same fact to a listener, and neither is a fault to
-            // report: the device is simply not there.
             _ => KlangHub.Properties.Strings.Card_Status_Disconnected_Text,
         };
-
-        // ---------- drawing helpers ----------
 
         private static void DrawText(Graphics g, string text, Font f, Color c, float x, float y)
         {
@@ -576,7 +481,6 @@ namespace KlangHub.UserControls
             Theme.FillRounded(g, trackRect, 2.5f, Theme.Ink2);
             Theme.DrawRounded(g, trackRect, 2.5f, Theme.Line);
 
-            // per-speaker hard cap marker
             if (maxVolume < 100)
             {
                 float capX = r.X + r.Width * (maxVolume / 100f);
@@ -604,8 +508,6 @@ namespace KlangHub.UserControls
             for (int i = -1; i <= 1; i++) g.FillEllipse(b, cx - 1.5f, cy + i * 6 - 1.5f, 3, 3);
         }
 
-        // ---------------- interaction ----------------
-
         protected override void OnMouseMove(MouseEventArgs e)
         {
             base.OnMouseMove(e);
@@ -615,7 +517,7 @@ namespace KlangHub.UserControls
                 (Math.Abs(e.X - mouseDownAt.X) > 6 || Math.Abs(e.Y - mouseDownAt.Y) > 6))
             {
                 downOnBody = false;
-                DoDragDrop(this, DragDropEffects.Move);   // reorder
+                DoDragDrop(this, DragDropEffects.Move);
                 return;
             }
 
@@ -627,21 +529,19 @@ namespace KlangHub.UserControls
         {
             base.OnMouseDown(e);
             if (e.Button != MouseButtons.Left) return;
-            Focus();   // clicking the card gives it keyboard focus
+            Focus();
             mouseDownAt = e.Location;
             downOnBody = false;
 
             if (SliderHit(e.Location)) { draggingVolume = true; ApplyVolumeFromX(e.X); }
             else if (!playRect.Contains(e.Location) && !overflowRect.Contains(e.Location) && !muteRect.Contains(e.Location))
-                downOnBody = true;   // candidate for drag-reorder / name click
+                downOnBody = true;
         }
 
         protected override void OnMouseUp(MouseEventArgs e)
         {
             base.OnMouseUp(e);
             if (draggingVolume) { draggingVolume = false; return; }
-            // A right-click is the shortcut to the details card. A double-click cannot be: clicking the card
-            // body toggles playback, so a second click would start and stop the music on the way there.
             if (e.Button == MouseButtons.Right) { ShowSpeakerDetails(); return; }
             if (e.Button != MouseButtons.Left) return;
 
@@ -649,11 +549,10 @@ namespace KlangHub.UserControls
             else if (muteRect.Contains(e.Location)) TryOnSession(s => s.SetMuted(!s.Volume.Muted));
             else if (overflowRect.Contains(e.Location)) ShowSpeakerOptions();
             else if (downOnBody && Math.Abs(e.X - mouseDownAt.X) < 6 && Math.Abs(e.Y - mouseDownAt.Y) < 6)
-                TryOnSession(s => s.TogglePlayStop());   // click the card body toggles play (familiar behaviour)
+                TryOnSession(s => s.TogglePlayStop());
             downOnBody = false;
         }
 
-        // keyboard: card focusable, Space/Enter toggles play, Left/Right nudge volume
         protected override bool IsInputKey(Keys keyData) =>
             keyData is Keys.Left or Keys.Right or Keys.Space || base.IsInputKey(keyData);
 
@@ -684,13 +583,10 @@ namespace KlangHub.UserControls
             ApplyVolumeAbsolute(Math.Clamp(t, 0, 1));
         }
 
-        /// <summary>Sets this card's volume to an absolute 0..1 level, honouring its own hard cap. Used both by
-        /// the card's own slider drag and by the header's master-volume fader (which applies the same level to
-        /// every card).</summary>
         public void ApplyVolumeAbsolute(float t)
         {
             int pct = (int)Math.Round(Math.Clamp(t, 0, 1) * 100);
-            pct = Math.Min(pct, maxVolume);   // hard cap
+            pct = Math.Min(pct, maxVolume);
             if (pct == volume) return;
             volume = pct;
             Invalidate();
@@ -700,18 +596,12 @@ namespace KlangHub.UserControls
         protected override void OnMouseEnter(EventArgs e) { base.OnMouseEnter(e); hovering = true; Invalidate(); }
         protected override void OnMouseLeave(EventArgs e) { base.OnMouseLeave(e); hovering = false; Cursor = Cursors.Default; Invalidate(); }
 
-        /// <summary>The read-only card: everything the speaker announces about itself. The facts are read
-        /// from the live session rather than kept here, because a device's details fill in over the first
-        /// seconds - the firmware and the network arrive with the setup endpoint, well after the name.</summary>
         private void ShowSpeakerDetails()
         {
             IReadOnlyList<Core.Casting.DeviceFact>? details = null;
             try { details = (sessionAccessor?.Invoke() ?? session)?.Device?.Details; }
             catch (InvalidOperationException) { details = descriptor?.Details; }
 
-            // The volume step is the one fact the provider cannot supply: it does not come from the
-            // announcement or the setup endpoint but from the live control channel, which only a running
-            // session has. So the card gets it from here, after everything the device announced.
             var rows = new List<Core.Casting.DeviceFact>(details ?? descriptor?.Details
                                                          ?? (IReadOnlyList<Core.Casting.DeviceFact>)Array.Empty<Core.Casting.DeviceFact>());
             if (rows.Count > 0)
@@ -734,12 +624,7 @@ namespace KlangHub.UserControls
                 SpeakerPrefs.SetRoom(descriptor?.Id, popup.Room);
                 if (volume > maxVolume)
                 {
-                    capPushAttempts = 0;   // a new cap is a new question, whatever the device said to the old one
-                    // The card's own figure has to come down too, not just the device. TryOnSession
-                    // swallows the exception for a speaker with no live session, so for an idle device
-                    // nothing happened at all and VolumePercent kept reporting a level above the cap - a
-                    // phantom the room bar then averaged into its level, moving OTHER speakers to
-                    // compensate and jumping under the user's finger when it re-read itself.
+                    capPushAttempts = 0;
                     volume = maxVolume;
                     TryOnSession(s => s.SetVolume(maxVolume / 100f));
                 }
@@ -758,8 +643,6 @@ namespace KlangHub.UserControls
             try { _ = action(sessionAccessor()); }
             catch (InvalidOperationException) { }
         }
-
-        // ---------------- drag-drop (reorder) target side, unchanged ----------------
 
         private void DeviceControl_DragOver(object sender, DragEventArgs e)
         {

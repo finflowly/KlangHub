@@ -1,12 +1,12 @@
 using System;
-using KlangHub.Application;                 // IDevice
-using KlangHub.Application.Interfaces;      // IDevices, IDeviceStatusTimer
-using KlangHub.Application.Orchestration;   // Orchestrator
-using KlangHub.Core.Audio;                  // AudioFrame, AudioFormat
-using KlangHub.Core.Casting;                // ICastProvider, IPlaybackSession, CastDeviceDescriptor, ProviderId
-using KlangHub.Core.Diagnostics;            // ILogger
-using KlangHub.Core.Models;                 // SupportedStreamFormat
-using KlangHub.Streaming.Interfaces;        // IStreamingRequestsListener
+using KlangHub.Application;
+using KlangHub.Application.Interfaces;
+using KlangHub.Application.Orchestration;
+using KlangHub.Core.Audio;
+using KlangHub.Core.Casting;
+using KlangHub.Core.Diagnostics;
+using KlangHub.Core.Models;
+using KlangHub.Streaming.Interfaces;
 using NSubstitute;
 using NSubstitute.ExceptionExtensions;
 using Xunit;
@@ -60,12 +60,12 @@ namespace KlangHub.Tests.Orchestration
             var devices = Substitute.For<IDevices>();
             var orch = NewOrchestrator(devices: devices);
 
-            orch.SetStreamFormat(SupportedStreamFormat.Wav);   // default Mp3_320 -> changes
+            orch.SetStreamFormat(SupportedStreamFormat.Wav);
             devices.Received(1).Stop();
             devices.Received(1).Start();
 
             devices.ClearReceivedCalls();
-            orch.SetStreamFormat(SupportedStreamFormat.Wav);   // same -> no restart
+            orch.SetStreamFormat(SupportedStreamFormat.Wav);
             devices.DidNotReceive().Stop();
             devices.DidNotReceive().Start();
         }

@@ -1,9 +1,9 @@
 using System.Collections.Generic;
-using KlangHub.Application;                  // IDevices
-using KlangHub.Application.Orchestration;   // SettingsService
-using KlangHub.Communication;               // DeviceState
-using KlangHub.Core.Diagnostics;            // ILogger
-using KlangHub.Discover;                    // DiscoveredDevice
+using KlangHub.Application;
+using KlangHub.Application.Orchestration;
+using KlangHub.Communication;
+using KlangHub.Core.Diagnostics;
+using KlangHub.Discover;
 using NSubstitute;
 using Xunit;
 
@@ -35,7 +35,7 @@ namespace KlangHub.Tests.Orchestration
                 new DiscoveredDevice { Port = 8009, Name = "Other", DeviceState = DeviceState.Playing },
             };
 
-            Assert.False(service.WasPlaying(new DiscoveredDevice { Port = 8009, Name = "Speaker" })); // idle
+            Assert.False(service.WasPlaying(new DiscoveredDevice { Port = 8009, Name = "Speaker" }));
             Assert.False(service.WasPlaying(new DiscoveredDevice { Port = 8009, Name = "Missing" }));
         }
 
@@ -45,7 +45,7 @@ namespace KlangHub.Tests.Orchestration
             var service = NewService();
             service.Settings.ChromecastDiscoveredDevices = new List<DiscoveredDevice>
             {
-                new DiscoveredDevice { IsGroup = false, MACAddress = "" }, // dropped by RemoveOldEntries
+                new DiscoveredDevice { IsGroup = false, MACAddress = "" },
             };
             var devices = Substitute.For<IDevices>();
             devices.GetHosts().Returns(new List<DiscoveredDevice>

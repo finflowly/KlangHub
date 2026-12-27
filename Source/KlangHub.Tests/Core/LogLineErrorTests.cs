@@ -4,9 +4,6 @@ using Xunit;
 
 namespace KlangHub.Tests.Core
 {
-    /// <summary>
-    /// The receiver error that ended a stream on 2026-09-05 at 08:45:30, and what a reader needs from it.
-    /// </summary>
     public class LogLineErrorTests
     {
         private static readonly DateTime T = new(2026, 9, 5, 8, 45, 30, 423, DateTimeKind.Local);

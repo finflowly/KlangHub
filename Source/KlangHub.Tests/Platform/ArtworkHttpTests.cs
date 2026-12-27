@@ -7,7 +7,6 @@ namespace KlangHub.Tests.Platform
 {
     public class ArtworkHttpTests
     {
-        /// <summary>The address the device is actually given, with this run's secret in it.</summary>
         private static string Ours(string target)
             => "GET " + target.Replace("{k}", ArtworkHttp.SecretQuery) + " HTTP/1.1\r\nHost: x\r\n\r\n";
 
@@ -32,10 +31,6 @@ namespace KlangHub.Tests.Platform
         [InlineData("")]
         public void The_cover_is_not_handed_to_whoever_asks(string request)
         {
-            // The cover of what is playing right now is a live answer to "what are they listening to",
-            // and it used to be given to anyone on the network for the asking - a guest on the wireless,
-            // or anything else that had found its way on. The address goes to the device being cast to,
-            // and the secret in it is what keeps it there.
             Assert.False(ArtworkHttp.IsArtworkRequest(request));
         }
 
@@ -53,8 +48,6 @@ namespace KlangHub.Tests.Platform
         [Fact]
         public void The_secret_is_long_enough_to_be_worth_having()
         {
-            // 128 bits as base64url: 22 characters. Short enough to sit in a URL, long enough that
-            // guessing it is not a strategy.
             Assert.Equal(22, SessionSecret.Value.Length);
             Assert.Matches("^[A-Za-z0-9_-]+$", SessionSecret.Value);
         }
@@ -73,7 +66,6 @@ namespace KlangHub.Tests.Platform
             Assert.Contains("Content-Length: 8\r\n", text);
             Assert.Contains("Connection: close\r\n", text);
 
-            // The raw PNG bytes are appended verbatim after the header block.
             var separator = Encoding.ASCII.GetBytes("\r\n\r\n");
             var idx = IndexOf(response, separator);
             Assert.True(idx >= 0, "expected header/body separator");
@@ -96,8 +88,6 @@ namespace KlangHub.Tests.Platform
         [Fact]
         public void A_jpeg_cover_is_served_as_a_jpeg()
         {
-            // Album art off a disc is usually JPEG. Announcing it as image/png is how a receiver ends up
-            // showing nothing at all where a cover should be.
             var jpeg = new byte[] { 0xFF, 0xD8, 0xFF, 0xE0, 0, 0, 0, 0, 0, 0, 0, 0 };
 
             var response = System.Text.Encoding.ASCII.GetString(ArtworkHttp.BuildImageResponse(jpeg));
@@ -118,20 +108,14 @@ namespace KlangHub.Tests.Platform
         [Fact]
         public void Anything_unrecognised_is_still_called_a_png()
         {
-            // The rendered fallback is always a PNG, so that is the safe thing to claim when in doubt.
             var response = System.Text.Encoding.ASCII.GetString(ArtworkHttp.BuildImageResponse(new byte[] { 1, 2, 3 }));
 
             Assert.Contains("Content-Type: image/png", response);
         }
 
-
         [Fact]
         public void The_artwork_may_be_read_pixel_by_pixel_by_the_receiver()
         {
-            // The stage takes its colour from the cover, which means drawing the image into a canvas and
-            // reading it back. Without this header the browser marks that canvas tainted and the read
-            // throws - the television would fall back to a flat grey and the whole "cover gives the
-            // colour" idea would quietly stop working, with nothing on screen to say why.
             var response = System.Text.Encoding.ASCII.GetString(
                 ArtworkHttp.BuildImageResponse(new byte[] { 0x89, 0x50, 0x4E, 0x47, 0, 0, 0, 0, 0, 0, 0, 0 }));
 

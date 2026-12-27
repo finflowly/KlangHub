@@ -417,7 +417,7 @@
     <value>ID aplicație</value>
   </data>
   <data name="Label_ReceiverAppIdHint_Text" xml:space="preserve">
-    <value>Lasă gol pentru receptorul standard Google. Un ID propriu afișează numele și culorile KlangHub pe TV.</value>
+    <value>Lăsați gol pentru receptorul standard Google. Un ID propriu afișează numele și culorile KlangHub pe televizor. Cât timp aplicația nu este publicată, se încarcă doar pe dispozitivele înregistrate ca dispozitive de test în consola Cast.</value>
   </data>
   <data name="Card_Status_Playing_Text" xml:space="preserve">
     <value>Redare</value>
@@ -433,6 +433,15 @@
   </data>
   <data name="Card_Status_Paused_Text" xml:space="preserve">
     <value>În pauză</value>
+  </data>
+  <data name="Card_Status_ReceiverNotFound_Text" xml:space="preserve">
+    <value>Receptor necunoscut</value>
+  </data>
+  <data name="Card_Status_ReceiverIdInvalid_Text" xml:space="preserve">
+    <value>App ID nevalid</value>
+  </data>
+  <data name="Card_Status_ReceiverUnavailable_Text" xml:space="preserve">
+    <value>Receptor refuzat</value>
   </data>
   <data name="Card_Status_Error_Text" xml:space="preserve">
     <value>Inaccesibil</value>
@@ -466,6 +475,9 @@
   </data>
   <data name="Card_Pill_Connecting_Text" xml:space="preserve">
     <value>se conectează</value>
+  </data>
+  <data name="Card_Pill_CheckAppId_Text" xml:space="preserve">
+    <value>verifică app id</value>
   </data>
   <data name="Card_Pill_Reconnect_Text" xml:space="preserve">
     <value>reconectare</value>

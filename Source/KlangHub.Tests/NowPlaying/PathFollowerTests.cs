@@ -4,11 +4,6 @@ using Xunit;
 
 namespace KlangHub.Tests.NowPlaying
 {
-    /// <summary>
-    /// The moment the cascade earns its keep: some source finally reveals where the file lives, and that
-    /// one fact unlocks the two best answers there are - the tags on the disc and the cover beside them.
-    /// This is what turns "Clementine tells the cast nothing" into a full stage.
-    /// </summary>
     public class PathFollowerTests
     {
         [Fact]
@@ -25,8 +20,6 @@ namespace KlangHub.Tests.NowPlaying
         [Fact]
         public void Reads_each_file_only_once()
         {
-            // Sources repeat themselves constantly - SMTC alone fires several times per track. Re-reading
-            // tags off the disc on every one of those would hit the disc for nothing.
             var reads = 0;
             var follower = new PathFollower(_ => { reads++; return new NowPlayingTrack(); });
 

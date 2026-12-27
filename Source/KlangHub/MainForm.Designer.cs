@@ -2,17 +2,10 @@
 {
     partial class MainForm
     {
-        /// <summary>
-        /// Required designer variable.
-        /// </summary>
         private System.ComponentModel.IContainer components = null;
 
         #region Windows Form Designer generated code
 
-        /// <summary>
-        /// Required method for Designer support - do not modify
-        /// the contents of this method with the code editor.
-        /// </summary>
         private void InitializeComponent()
         {
             components = new System.ComponentModel.Container();
@@ -104,9 +97,6 @@
             pnlPingPong.SuspendLayout();
             pnlLogCopyToClipboard.SuspendLayout();
             SuspendLayout();
-            // 
-            // tabControl
-            // 
             tabControl.Controls.Add(tabPageMain);
             tabControl.Controls.Add(tabPageOptions);
             tabControl.Controls.Add(tabPageLog);
@@ -115,9 +105,6 @@
             tabControl.Name = "tabControl";
             tabControl.Size = new System.Drawing.Size(1119, 781);
             tabControl.TabIndex = 3;
-            // 
-            // tabPageMain
-            // 
             tabPageMain.Controls.Add(grpDevices);
             tabPageMain.Controls.Add(grpLag);
             tabPageMain.Controls.Add(grpVolume);
@@ -126,9 +113,6 @@
             tabPageMain.Padding = new System.Windows.Forms.Padding(22, 12, 22, 16);
             tabPageMain.Size = new System.Drawing.Size(1111, 748);
             tabPageMain.TabIndex = 1;
-            // 
-            // grpDevices
-            // 
             grpDevices.Controls.Add(pnlDevices);
             grpDevices.Dock = System.Windows.Forms.DockStyle.Fill;
             grpDevices.Location = new System.Drawing.Point(20, 250);
@@ -139,9 +123,6 @@
             grpDevices.TabIndex = 13;
             grpDevices.TabStop = false;
             grpDevices.Text = "Devices (click name to start streaming)";
-            // 
-            // pnlDevices
-            // 
             pnlDevices.AutoScroll = true;
             pnlDevices.Dock = System.Windows.Forms.DockStyle.Fill;
             pnlDevices.Location = new System.Drawing.Point(10, 32);
@@ -149,9 +130,6 @@
             pnlDevices.Name = "pnlDevices";
             pnlDevices.Size = new System.Drawing.Size(1051, 429);
             pnlDevices.TabIndex = 10;
-            // 
-            // grpLag
-            // 
             grpLag.Controls.Add(lblLagExperimental);
             grpLag.Controls.Add(lblLagMin);
             grpLag.Controls.Add(lblLagMax);
@@ -166,9 +144,6 @@
             grpLag.TabStop = false;
             grpLag.Text = "Lag Control";
             grpLag.Visible = false;
-            // 
-            // lblLagExperimental
-            // 
             lblLagExperimental.BackColor = System.Drawing.SystemColors.Control;
             lblLagExperimental.Location = new System.Drawing.Point(23, 104);
             lblLagExperimental.Name = "lblLagExperimental";
@@ -176,9 +151,6 @@
             lblLagExperimental.TabIndex = 4;
             lblLagExperimental.Text = "Experimental feature: Try to keep the buffer on the device as small as possible without hearing gaps.";
             lblLagExperimental.TextAlign = System.Drawing.ContentAlignment.MiddleLeft;
-            // 
-            // lblLagMin
-            // 
             lblLagMin.AutoSize = true;
             lblLagMin.Dock = System.Windows.Forms.DockStyle.Left;
             lblLagMin.Location = new System.Drawing.Point(20, 32);
@@ -186,9 +158,6 @@
             lblLagMin.Size = new System.Drawing.Size(192, 20);
             lblLagMin.TabIndex = 2;
             lblLagMin.Text = "minimum lag / poor quality";
-            // 
-            // lblLagMax
-            // 
             lblLagMax.AutoSize = true;
             lblLagMax.Dock = System.Windows.Forms.DockStyle.Right;
             lblLagMax.Location = new System.Drawing.Point(860, 32);
@@ -197,9 +166,6 @@
             lblLagMax.TabIndex = 1;
             lblLagMax.Text = "maximum lag / best quality";
             lblLagMax.TextAlign = System.Drawing.ContentAlignment.TopRight;
-            // 
-            // trbLag
-            // 
             trbLag.Dock = System.Windows.Forms.DockStyle.Bottom;
             trbLag.LargeChange = 10;
             trbLag.Location = new System.Drawing.Point(20, 73);
@@ -213,9 +179,6 @@
             trbLag.TickFrequency = 100;
             trbLag.Value = 1000;
             trbLag.Scroll += TrbLag_Scroll;
-            // 
-            // grpVolume
-            // 
             grpVolume.Controls.Add(pnlVolumeMeter);
             grpVolume.Controls.Add(pnlVolumeAllButtons);
             grpVolume.Dock = System.Windows.Forms.DockStyle.Top;
@@ -227,9 +190,6 @@
             grpVolume.TabIndex = 10;
             grpVolume.TabStop = false;
             grpVolume.Text = "Volume all devices:";
-            // 
-            // pnlVolumeMeter
-            // 
             pnlVolumeMeter.AutoSize = true;
             pnlVolumeMeter.AutoSizeMode = System.Windows.Forms.AutoSizeMode.GrowAndShrink;
             pnlVolumeMeter.Controls.Add(lblDb);
@@ -242,18 +202,12 @@
             pnlVolumeMeter.Size = new System.Drawing.Size(48, 58);
             pnlVolumeMeter.TabIndex = 18;
             pnlVolumeMeter.WrapContents = false;
-            // 
-            // lblDb
-            // 
             lblDb.AutoSize = true;
             lblDb.Location = new System.Drawing.Point(18, 0);
             lblDb.Name = "lblDb";
             lblDb.Size = new System.Drawing.Size(27, 20);
             lblDb.TabIndex = 20;
             lblDb.Text = "dB";
-            // 
-            // volumeMeter
-            // 
             volumeMeter.Amplitude = 0F;
             volumeMeter.BackColor = System.Drawing.SystemColors.Window;
             volumeMeter.ForeColor = System.Drawing.SystemColors.ActiveCaption;
@@ -264,9 +218,6 @@
             volumeMeter.Name = "volumeMeter";
             volumeMeter.Size = new System.Drawing.Size(16, 54);
             volumeMeter.TabIndex = 19;
-            // 
-            // pnlVolumeAllButtons
-            // 
             pnlVolumeAllButtons.AutoSize = true;
             pnlVolumeAllButtons.Controls.Add(btnVolumeUp);
             pnlVolumeAllButtons.Controls.Add(btnVolumeDown);
@@ -279,9 +230,6 @@
             pnlVolumeAllButtons.Size = new System.Drawing.Size(551, 58);
             pnlVolumeAllButtons.TabIndex = 17;
             pnlVolumeAllButtons.WrapContents = false;
-            // 
-            // btnVolumeUp
-            // 
             btnVolumeUp.AutoSize = true;
             btnVolumeUp.AutoSizeMode = System.Windows.Forms.AutoSizeMode.GrowAndShrink;
             btnVolumeUp.Location = new System.Drawing.Point(3, 4);
@@ -293,9 +241,6 @@
             btnVolumeUp.Text = "Up";
             btnVolumeUp.UseVisualStyleBackColor = true;
             btnVolumeUp.Click += BtnVolumeUp_Click;
-            // 
-            // btnVolumeDown
-            // 
             btnVolumeDown.AutoSize = true;
             btnVolumeDown.AutoSizeMode = System.Windows.Forms.AutoSizeMode.GrowAndShrink;
             btnVolumeDown.Location = new System.Drawing.Point(129, 4);
@@ -307,9 +252,6 @@
             btnVolumeDown.Text = "Down";
             btnVolumeDown.UseVisualStyleBackColor = true;
             btnVolumeDown.Click += BtnVolumeDown_Click;
-            // 
-            // btnVolumeMute
-            // 
             btnVolumeMute.AutoSize = true;
             btnVolumeMute.AutoSizeMode = System.Windows.Forms.AutoSizeMode.GrowAndShrink;
             btnVolumeMute.Location = new System.Drawing.Point(255, 4);
@@ -321,9 +263,6 @@
             btnVolumeMute.Text = "Mute";
             btnVolumeMute.UseVisualStyleBackColor = true;
             btnVolumeMute.Click += BtnVolumeMute_Click;
-            // 
-            // btnScan
-            // 
             btnScan.AutoSize = true;
             btnScan.AutoSizeMode = System.Windows.Forms.AutoSizeMode.GrowAndShrink;
             btnScan.Location = new System.Drawing.Point(381, 4);
@@ -333,9 +272,6 @@
             btnScan.TabIndex = 11;
             btnScan.Text = "Scan again for devices";
             btnScan.Click += BtnScan_Click;
-            // 
-            // tabPageOptions
-            // 
             tabPageOptions.Controls.Add(grpOptions);
             tabPageOptions.Margin = new System.Windows.Forms.Padding(3, 4, 3, 4);
             tabPageOptions.Name = "tabPageOptions";
@@ -343,9 +279,6 @@
             tabPageOptions.Size = new System.Drawing.Size(1111, 748);
             tabPageOptions.TabIndex = 2;
             tabPageOptions.Text = "Options";
-            // 
-            // grpOptions
-            // 
             grpOptions.Controls.Add(pnlOptions);
             grpOptions.Controls.Add(lblNewReleaseAvailable);
             grpOptions.Controls.Add(linkHelp);
@@ -359,9 +292,6 @@
             grpOptions.TabIndex = 14;
             grpOptions.TabStop = false;
             grpOptions.Text = "Options";
-            // 
-            // pnlOptions
-            // 
             pnlOptions.AutoScroll = true;
             pnlOptions.AutoSize = true;
             pnlOptions.Controls.Add(flowLayoutPanel1);
@@ -374,18 +304,12 @@
             pnlOptions.Name = "pnlOptions";
             pnlOptions.Size = new System.Drawing.Size(1051, 567);
             pnlOptions.TabIndex = 41;
-            // 
-            // flowLayoutPanel1
-            // 
             flowLayoutPanel1.Dock = System.Windows.Forms.DockStyle.Top;
             flowLayoutPanel1.Location = new System.Drawing.Point(0, 547);
             flowLayoutPanel1.Margin = new System.Windows.Forms.Padding(3, 4, 3, 4);
             flowLayoutPanel1.Name = "flowLayoutPanel1";
             flowLayoutPanel1.Size = new System.Drawing.Size(1030, 10);
             flowLayoutPanel1.TabIndex = 43;
-            // 
-            // pnlResetSettings
-            // 
             pnlResetSettings.Controls.Add(btnResetSettings);
             pnlResetSettings.Dock = System.Windows.Forms.DockStyle.Bottom;
             pnlResetSettings.Location = new System.Drawing.Point(0, 557);
@@ -394,9 +318,6 @@
             pnlResetSettings.Padding = new System.Windows.Forms.Padding(20, 0, 0, 0);
             pnlResetSettings.Size = new System.Drawing.Size(1030, 71);
             pnlResetSettings.TabIndex = 36;
-            // 
-            // btnResetSettings
-            // 
             btnResetSettings.AutoSize = true;
             btnResetSettings.AutoSizeMode = System.Windows.Forms.AutoSizeMode.GrowAndShrink;
             btnResetSettings.Location = new System.Drawing.Point(15, 4);
@@ -406,9 +327,6 @@
             btnResetSettings.TabIndex = 46;
             btnResetSettings.Text = "Reset Settings";
             btnResetSettings.Click += BtnResetSettings_Click;
-            // 
-            // pnlOptionsCheckBoxes
-            // 
             pnlOptionsCheckBoxes.AutoSize = true;
             pnlOptionsCheckBoxes.Controls.Add(chkDarkMode);
             pnlOptionsCheckBoxes.Controls.Add(chkConvertMultiChannelToStereo);
@@ -429,9 +347,6 @@
             pnlOptionsCheckBoxes.Padding = new System.Windows.Forms.Padding(15, 25, 20, 25);
             pnlOptionsCheckBoxes.Size = new System.Drawing.Size(1030, 314);
             pnlOptionsCheckBoxes.TabIndex = 35;
-            // 
-            // chkDarkMode
-            // 
             chkDarkMode.AutoSize = true;
             chkDarkMode.Dock = System.Windows.Forms.DockStyle.Top;
             chkDarkMode.Location = new System.Drawing.Point(15, 267);
@@ -441,11 +356,8 @@
             chkDarkMode.TabIndex = 47;
             chkDarkMode.Text = "Dark mode";
             chkDarkMode.UseVisualStyleBackColor = true;
-            chkDarkMode.Visible = false; // warm-dark is the fixed identity (2026-07-05); no user toggle
+            chkDarkMode.Visible = false;
             chkDarkMode.CheckedChanged += chkDarkMode_CheckedChanged;
-            // 
-            // chkConvertMultiChannelToStereo
-            // 
             chkConvertMultiChannelToStereo.AutoSize = true;
             chkConvertMultiChannelToStereo.Dock = System.Windows.Forms.DockStyle.Top;
             chkConvertMultiChannelToStereo.Location = new System.Drawing.Point(15, 245);
@@ -455,9 +367,6 @@
             chkConvertMultiChannelToStereo.TabIndex = 46;
             chkConvertMultiChannelToStereo.Text = "Convert multi-channel audio to stereo output";
             chkConvertMultiChannelToStereo.UseVisualStyleBackColor = true;
-            // 
-            // chkMinimizeToTray
-            // 
             chkMinimizeToTray.AutoSize = true;
             chkMinimizeToTray.Dock = System.Windows.Forms.DockStyle.Top;
             chkMinimizeToTray.Location = new System.Drawing.Point(15, 223);
@@ -467,9 +376,6 @@
             chkMinimizeToTray.TabIndex = 45;
             chkMinimizeToTray.Text = "Minimize to tray when closing";
             chkMinimizeToTray.UseVisualStyleBackColor = true;
-            // 
-            // chkAutoMute
-            // 
             chkAutoMute.AutoSize = true;
             chkAutoMute.Dock = System.Windows.Forms.DockStyle.Top;
             chkAutoMute.Location = new System.Drawing.Point(15, 201);
@@ -480,9 +386,6 @@
             chkAutoMute.Text = "Auto-mute/unmute desktop audio";
             chkAutoMute.UseVisualStyleBackColor = true;
             chkAutoMute.CheckedChanged += ChkAutoMute_CheckedChanged;
-            // 
-            // chkLogDeviceCommunication
-            // 
             chkLogDeviceCommunication.AutoSize = true;
             chkLogDeviceCommunication.Checked = true;
             chkLogDeviceCommunication.CheckState = System.Windows.Forms.CheckState.Checked;
@@ -495,9 +398,6 @@
             chkLogDeviceCommunication.Text = "Log device communication";
             chkLogDeviceCommunication.UseVisualStyleBackColor = true;
             chkLogDeviceCommunication.CheckedChanged += ChkLogDeviceCommunication_CheckedChanged;
-            // 
-            // chkShowLagControl
-            // 
             chkShowLagControl.AutoSize = true;
             chkShowLagControl.Dock = System.Windows.Forms.DockStyle.Top;
             chkShowLagControl.Location = new System.Drawing.Point(15, 157);
@@ -509,9 +409,6 @@
             chkShowLagControl.UseVisualStyleBackColor = true;
             chkShowLagControl.Visible = false;
             chkShowLagControl.CheckedChanged += ChkShowLagControl_CheckedChanged;
-            // 
-            // chkAutoRestart
-            // 
             chkAutoRestart.AutoSize = true;
             chkAutoRestart.Dock = System.Windows.Forms.DockStyle.Top;
             chkAutoRestart.Location = new System.Drawing.Point(15, 135);
@@ -522,9 +419,6 @@
             chkAutoRestart.Text = "Automatically restart when the stream is closed";
             chkAutoRestart.UseVisualStyleBackColor = true;
             chkAutoRestart.CheckedChanged += ChkAutoRestart_CheckedChanged;
-            // 
-            // chkAutoStartLastUsed
-            // 
             chkAutoStartLastUsed.AutoSize = true;
             chkAutoStartLastUsed.Dock = System.Windows.Forms.DockStyle.Top;
             chkAutoStartLastUsed.Location = new System.Drawing.Point(15, 113);
@@ -534,9 +428,6 @@
             chkAutoStartLastUsed.TabIndex = 40;
             chkAutoStartLastUsed.Text = "Automatically start last used devices and groups at startup";
             chkAutoStartLastUsed.UseVisualStyleBackColor = true;
-            // 
-            // chkAutoStart
-            // 
             chkAutoStart.AutoSize = true;
             chkAutoStart.Dock = System.Windows.Forms.DockStyle.Top;
             chkAutoStart.Location = new System.Drawing.Point(15, 91);
@@ -546,9 +437,6 @@
             chkAutoStart.TabIndex = 39;
             chkAutoStart.Text = "Automatically start devices at startup";
             chkAutoStart.UseVisualStyleBackColor = true;
-            // 
-            // chkStartApplicationWhenWindowsStarts
-            // 
             chkStartApplicationWhenWindowsStarts.AutoSize = true;
             chkStartApplicationWhenWindowsStarts.Dock = System.Windows.Forms.DockStyle.Top;
             chkStartApplicationWhenWindowsStarts.Location = new System.Drawing.Point(15, 69);
@@ -559,9 +447,6 @@
             chkStartApplicationWhenWindowsStarts.Text = "Start application when Windows starts";
             chkStartApplicationWhenWindowsStarts.UseVisualStyleBackColor = true;
             chkStartApplicationWhenWindowsStarts.CheckedChanged += ChkStartApplicationWhenWindowsStarts_CheckedChanged;
-            // 
-            // chkShowWindowOnStart
-            // 
             chkShowWindowOnStart.AutoSize = true;
             chkShowWindowOnStart.Checked = true;
             chkShowWindowOnStart.CheckState = System.Windows.Forms.CheckState.Checked;
@@ -573,9 +458,6 @@
             chkShowWindowOnStart.TabIndex = 24;
             chkShowWindowOnStart.Text = "Show window at startup";
             chkShowWindowOnStart.UseVisualStyleBackColor = true;
-            // 
-            // chkHook
-            // 
             chkHook.AutoSize = true;
             chkHook.Dock = System.Windows.Forms.DockStyle.Top;
             chkHook.Location = new System.Drawing.Point(15, 25);
@@ -586,9 +468,6 @@
             chkHook.Text = "Use Keyboard shortcuts: Up = Ctrl+Alt+U; Down = Ctrl+Alt+D; (Un)Mute = Ctrl+Alt+M";
             chkHook.UseVisualStyleBackColor = true;
             chkHook.CheckedChanged += ChkHook_CheckedChanged;
-            // 
-            // pnlOptionsComboBoxes
-            // 
             pnlOptionsComboBoxes.AutoSize = true;
             pnlOptionsComboBoxes.BackColor = System.Drawing.Color.Transparent;
             pnlOptionsComboBoxes.Controls.Add(pnlOptionsComboBoxesLabels);
@@ -600,9 +479,6 @@
             pnlOptionsComboBoxes.Size = new System.Drawing.Size(1030, 233);
             pnlOptionsComboBoxes.TabIndex = 42;
             pnlOptionsComboBoxes.WrapContents = false;
-            // 
-            // pnlOptionsComboBoxesLabels
-            // 
             pnlOptionsComboBoxesLabels.AutoSize = true;
             pnlOptionsComboBoxesLabels.Controls.Add(lblStreamTitle);
             pnlOptionsComboBoxesLabels.Controls.Add(lblBufferInSeconds);
@@ -618,72 +494,48 @@
             pnlOptionsComboBoxesLabels.Padding = new System.Windows.Forms.Padding(0, 0, 25, 0);
             pnlOptionsComboBoxesLabels.Size = new System.Drawing.Size(217, 225);
             pnlOptionsComboBoxesLabels.TabIndex = 0;
-            // 
-            // lblStreamTitle
-            // 
             lblStreamTitle.AutoSize = true;
             lblStreamTitle.Location = new System.Drawing.Point(9, 198);
             lblStreamTitle.Name = "lblStreamTitle";
             lblStreamTitle.Size = new System.Drawing.Size(82, 18);
             lblStreamTitle.TabIndex = 35;
             lblStreamTitle.Text = "Stream title";
-            // 
-            // lblBufferInSeconds
-            // 
             lblBufferInSeconds.AutoSize = true;
             lblBufferInSeconds.Location = new System.Drawing.Point(9, 168);
             lblBufferInSeconds.Name = "lblBufferInSeconds";
             lblBufferInSeconds.Size = new System.Drawing.Size(180, 18);
             lblBufferInSeconds.TabIndex = 34;
             lblBufferInSeconds.Text = "Device buffer (in seconds)";
-            // 
-            // lblFilterDevices
-            // 
             lblFilterDevices.AutoSize = true;
             lblFilterDevices.Location = new System.Drawing.Point(9, 135);
             lblFilterDevices.Name = "lblFilterDevices";
             lblFilterDevices.Size = new System.Drawing.Size(94, 18);
             lblFilterDevices.TabIndex = 32;
             lblFilterDevices.Text = "Filter devices";
-            // 
-            // lblStreamFormat
-            // 
             lblStreamFormat.AutoSize = true;
             lblStreamFormat.Location = new System.Drawing.Point(9, 69);
             lblStreamFormat.Name = "lblStreamFormat";
             lblStreamFormat.Size = new System.Drawing.Size(103, 18);
             lblStreamFormat.TabIndex = 28;
             lblStreamFormat.Text = "Stream format";
-            // 
-            // lblIpAddressUsed
-            // 
             lblIpAddressUsed.AutoSize = true;
             lblIpAddressUsed.Location = new System.Drawing.Point(9, 4);
             lblIpAddressUsed.Name = "lblIpAddressUsed";
             lblIpAddressUsed.Size = new System.Drawing.Size(126, 18);
             lblIpAddressUsed.TabIndex = 19;
             lblIpAddressUsed.Text = "IP4 address used:";
-            // 
-            // lblLanguage
-            // 
             lblLanguage.AutoSize = true;
             lblLanguage.Location = new System.Drawing.Point(9, 102);
             lblLanguage.Name = "lblLanguage";
             lblLanguage.Size = new System.Drawing.Size(72, 18);
             lblLanguage.TabIndex = 31;
             lblLanguage.Text = "Language";
-            // 
-            // lblDevice
-            // 
             lblDevice.AutoSize = true;
             lblDevice.Location = new System.Drawing.Point(9, 36);
             lblDevice.Name = "lblDevice";
             lblDevice.Size = new System.Drawing.Size(126, 18);
             lblDevice.TabIndex = 21;
             lblDevice.Text = "Recording device:";
-            // 
-            // pnlOptionsComboBoxesRight
-            // 
             pnlOptionsComboBoxesRight.AutoSize = true;
             pnlOptionsComboBoxesRight.Controls.Add(txtStreamTitle);
             pnlOptionsComboBoxesRight.Controls.Add(cmbBufferInSeconds);
@@ -698,28 +550,17 @@
             pnlOptionsComboBoxesRight.Name = "pnlOptionsComboBoxesRight";
             pnlOptionsComboBoxesRight.Size = new System.Drawing.Size(448, 225);
             pnlOptionsComboBoxesRight.TabIndex = 1;
-            // 
-            // txtStreamTitle
-            // 
             txtStreamTitle.Location = new System.Drawing.Point(0, 198);
             txtStreamTitle.Name = "txtStreamTitle";
             txtStreamTitle.Size = new System.Drawing.Size(445, 24);
             txtStreamTitle.TabIndex = 49;
-            // 
-            // cmbBufferInSeconds
-            // 
             cmbBufferInSeconds.DropDownStyle = System.Windows.Forms.ComboBoxStyle.DropDownList;
             cmbBufferInSeconds.FormattingEnabled = true;
-            // Filled in code, not here: each entry is a ComboboxItem holding the number of seconds, so the
-            // recommended one can say so without the text having to be parsed back into a number.
             cmbBufferInSeconds.Location = new System.Drawing.Point(3, 165);
             cmbBufferInSeconds.Margin = new System.Windows.Forms.Padding(3, 4, 3, 4);
             cmbBufferInSeconds.Name = "cmbBufferInSeconds";
             cmbBufferInSeconds.Size = new System.Drawing.Size(442, 26);
             cmbBufferInSeconds.TabIndex = 34;
-            // 
-            // cmbFilterDevices
-            // 
             cmbFilterDevices.DropDownStyle = System.Windows.Forms.ComboBoxStyle.DropDownList;
             cmbFilterDevices.FormattingEnabled = true;
             cmbFilterDevices.Location = new System.Drawing.Point(3, 131);
@@ -728,9 +569,6 @@
             cmbFilterDevices.Size = new System.Drawing.Size(442, 26);
             cmbFilterDevices.TabIndex = 33;
             cmbFilterDevices.SelectedIndexChanged += CmbFilterDevices_SelectedIndexChanged;
-            // 
-            // cmbLanguage
-            // 
             cmbLanguage.DropDownStyle = System.Windows.Forms.ComboBoxStyle.DropDownList;
             cmbLanguage.FormattingEnabled = true;
             cmbLanguage.Location = new System.Drawing.Point(3, 98);
@@ -739,9 +577,6 @@
             cmbLanguage.Size = new System.Drawing.Size(442, 26);
             cmbLanguage.TabIndex = 32;
             cmbLanguage.SelectedIndexChanged += CmbLanguage_SelectedIndexChanged;
-            // 
-            // cmbIP4AddressUsed
-            // 
             cmbIP4AddressUsed.DropDownStyle = System.Windows.Forms.ComboBoxStyle.DropDownList;
             cmbIP4AddressUsed.FormattingEnabled = true;
             cmbIP4AddressUsed.Location = new System.Drawing.Point(3, 0);
@@ -749,9 +584,6 @@
             cmbIP4AddressUsed.Name = "cmbIP4AddressUsed";
             cmbIP4AddressUsed.Size = new System.Drawing.Size(442, 26);
             cmbIP4AddressUsed.TabIndex = 20;
-            // 
-            // cmbRecordingDevice
-            // 
             cmbRecordingDevice.DropDownStyle = System.Windows.Forms.ComboBoxStyle.DropDownList;
             cmbRecordingDevice.FormattingEnabled = true;
             cmbRecordingDevice.Location = new System.Drawing.Point(3, 33);
@@ -759,9 +591,6 @@
             cmbRecordingDevice.Name = "cmbRecordingDevice";
             cmbRecordingDevice.Size = new System.Drawing.Size(442, 26);
             cmbRecordingDevice.TabIndex = 22;
-            // 
-            // cmbStreamFormat
-            // 
             cmbStreamFormat.DropDownStyle = System.Windows.Forms.ComboBoxStyle.DropDownList;
             cmbStreamFormat.FormattingEnabled = true;
             cmbStreamFormat.Location = new System.Drawing.Point(3, 66);
@@ -770,9 +599,6 @@
             cmbStreamFormat.Size = new System.Drawing.Size(442, 26);
             cmbStreamFormat.TabIndex = 29;
             cmbStreamFormat.SelectedIndexChanged += CmbStreamFormat_SelectedIndexChanged;
-            // 
-            // lblNewReleaseAvailable
-            // 
             lblNewReleaseAvailable.AutoSize = true;
             lblNewReleaseAvailable.Dock = System.Windows.Forms.DockStyle.Bottom;
             lblNewReleaseAvailable.Location = new System.Drawing.Point(10, 634);
@@ -784,9 +610,6 @@
             lblNewReleaseAvailable.Text = "Version x is available on Github";
             lblNewReleaseAvailable.Visible = false;
             lblNewReleaseAvailable.LinkClicked += LblNewReleaseAvailable_LinkClicked;
-            // 
-            // linkHelp
-            // 
             linkHelp.AutoSize = true;
             linkHelp.BackColor = System.Drawing.Color.Transparent;
             linkHelp.Location = new System.Drawing.Point(22, 28);
@@ -797,9 +620,6 @@
             linkHelp.Text = "Information about options on Github";
             linkHelp.TextAlign = System.Drawing.ContentAlignment.TopRight;
             linkHelp.LinkClicked += LinkHelp_LinkClicked;
-            // 
-            // lblVersion
-            // 
             lblVersion.AutoSize = true;
             lblVersion.Dock = System.Windows.Forms.DockStyle.Bottom;
             lblVersion.Location = new System.Drawing.Point(10, 660);
@@ -808,9 +628,6 @@
             lblVersion.Size = new System.Drawing.Size(71, 26);
             lblVersion.TabIndex = 39;
             lblVersion.Text = "Version";
-            // 
-            // tabPageLog
-            // 
             tabPageLog.Controls.Add(pnlLog);
             tabPageLog.Controls.Add(pnlPingPong);
             tabPageLog.Controls.Add(pnlLogCopyToClipboard);
@@ -820,9 +637,6 @@
             tabPageLog.Size = new System.Drawing.Size(1111, 748);
             tabPageLog.TabIndex = 0;
             tabPageLog.Text = "Log";
-            // 
-            // pnlLog
-            // 
             pnlLog.Controls.Add(txtLog);
             pnlLog.Dock = System.Windows.Forms.DockStyle.Fill;
             pnlLog.Location = new System.Drawing.Point(20, 25);
@@ -830,9 +644,6 @@
             pnlLog.Name = "pnlLog";
             pnlLog.Size = new System.Drawing.Size(1071, 628);
             pnlLog.TabIndex = 6;
-            // 
-            // txtLog
-            // 
             txtLog.Dock = System.Windows.Forms.DockStyle.Fill;
             txtLog.Font = new System.Drawing.Font("Courier New", 10.2F);
             txtLog.Location = new System.Drawing.Point(0, 0);
@@ -843,9 +654,6 @@
             txtLog.ScrollBars = System.Windows.Forms.ScrollBars.Vertical;
             txtLog.Size = new System.Drawing.Size(1071, 628);
             txtLog.TabIndex = 2;
-            // 
-            // pnlPingPong
-            // 
             pnlPingPong.AutoSize = true;
             pnlPingPong.Controls.Add(lblPingPong);
             pnlPingPong.Dock = System.Windows.Forms.DockStyle.Bottom;
@@ -855,9 +663,6 @@
             pnlPingPong.Padding = new System.Windows.Forms.Padding(5, 6, 5, 6);
             pnlPingPong.Size = new System.Drawing.Size(1071, 32);
             pnlPingPong.TabIndex = 5;
-            // 
-            // lblPingPong
-            // 
             lblPingPong.AutoSize = true;
             lblPingPong.Dock = System.Windows.Forms.DockStyle.Top;
             lblPingPong.Location = new System.Drawing.Point(5, 6);
@@ -865,9 +670,6 @@
             lblPingPong.Size = new System.Drawing.Size(149, 20);
             lblPingPong.TabIndex = 3;
             lblPingPong.Text = "                                   ";
-            // 
-            // pnlLogCopyToClipboard
-            // 
             pnlLogCopyToClipboard.AutoSize = true;
             pnlLogCopyToClipboard.Controls.Add(btnClipboardCopy);
             pnlLogCopyToClipboard.Controls.Add(btnClearLog);
@@ -878,9 +680,6 @@
             pnlLogCopyToClipboard.Name = "pnlLogCopyToClipboard";
             pnlLogCopyToClipboard.Size = new System.Drawing.Size(1071, 38);
             pnlLogCopyToClipboard.TabIndex = 4;
-            // 
-            // btnClipboardCopy
-            // 
             btnClipboardCopy.AutoSize = true;
             btnClipboardCopy.AutoSizeMode = System.Windows.Forms.AutoSizeMode.GrowAndShrink;
             btnClipboardCopy.Location = new System.Drawing.Point(929, 4);
@@ -890,9 +689,6 @@
             btnClipboardCopy.TabIndex = 3;
             btnClipboardCopy.Text = "Copy to clipboard";
             btnClipboardCopy.Click += BtnClipboardCopy_Click;
-            // 
-            // btnClearLog
-            // 
             btnClearLog.AutoSize = true;
             btnClearLog.AutoSizeMode = System.Windows.Forms.AutoSizeMode.GrowAndShrink;
             btnClearLog.Location = new System.Drawing.Point(841, 4);
@@ -902,9 +698,6 @@
             btnClearLog.TabIndex = 4;
             btnClearLog.Text = "Clear Log";
             btnClearLog.Click += BtnClearLog_Click;
-            // 
-            // MainForm
-            // 
             AutoScaleDimensions = new System.Drawing.SizeF(8F, 20F);
             AutoScaleMode = System.Windows.Forms.AutoScaleMode.Font;
             ClientSize = new System.Drawing.Size(1151, 821);
@@ -1026,4 +819,3 @@
         private System.Windows.Forms.Label lblStreamTitle;
     }
 }
-

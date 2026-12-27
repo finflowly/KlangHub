@@ -55,8 +55,6 @@ namespace KlangHub
             logger.SetCallback(Log);
             devices.SetDependencies(this, applicationLogic);
             applicationLogic.SetDependencies(this);
-            // 2.2b-H4a-3: keep the neutral host's stream title in sync with the UI, so ICastHost.GetStreamTitle
-            // no longer reaches into WinForms (the load message reads the live title as before).
             txtStreamTitle.TextChanged += (s, e) => applicationLogic.SetStreamTitle(txtStreamTitle.Text);
             wavGenerator = new WavGenerator();
             previousRecordingDeviceExists = false;
@@ -80,9 +78,6 @@ namespace KlangHub
             cmbBufferInSeconds.SelectedIndexChanged += CmbBufferInSeconds_SelectedIndexChanged;
 
             Assembly assembly = Assembly.GetExecutingAssembly();
-            // Assembly.Location is empty in single-file/published builds; read the version from metadata instead.
-            // Shown as Major.Minor on a release ("1.0"), with the patch digit appended only when there is one
-            // ("1.0.3") - the trailing ".0" the compiler pads in is noise on the about line.
             var av = assembly.GetName().Version;
             var appVersion = av == null ? string.Empty
                 : av.Build > 0 ? $"{av.Major}.{av.Minor}.{av.Build}"
@@ -109,11 +104,11 @@ namespace KlangHub
         private void ApplyLocalization()
         {
             Text = Properties.Strings.MainForm_Text;
-            grpVolume.Text = string.Empty; // no group caption - replaced by the live room-summary text (SetupRoomSummary)
+            grpVolume.Text = string.Empty;
             btnVolumeUp.Text = Properties.Strings.Button_Up_Text;
             btnVolumeDown.Text = Properties.Strings.Button_Down_Text;
             btnVolumeMute.Text = Properties.Strings.Button_Mute_Text;
-            grpDevices.Text = string.Empty; // the live summary row above the grid is the heading now
+            grpDevices.Text = string.Empty;
             btnScan.Text = Properties.Strings.Button_ScanAgain_Text;
             grpLag.Text = Properties.Strings.Group_Lag_Text;
             lblLagMin.Text = Properties.Strings.Label_MinimumLag_Text;
@@ -154,17 +149,12 @@ namespace KlangHub
             FillLanguages();
         }
 
-        /// <summary>
-        /// The 24 official languages of the European Union. Each has its own Strings.&lt;code&gt;.resx, which the
-        /// build turns into a satellite assembly; anything the translation misses falls back to English.
-        /// </summary>
         internal static readonly string[] SupportedCultures =
         {
             "bg", "cs", "da", "de", "el", "en", "es", "et", "fi", "fr", "ga", "hr",
             "hu", "it", "lt", "lv", "mt", "nl", "pl", "pt", "ro", "sk", "sl", "sv",
         };
 
-        /// <summary>One row of the language picker: the culture code plus the language's own name.</summary>
         private sealed class LanguageItem
         {
             public required string Code { get; init; }
@@ -172,12 +162,6 @@ namespace KlangHub
             public override string ToString() => Display;
         }
 
-        /// <summary>
-        /// Fills the language picker once. The entries are endonyms - a language is always listed under its
-        /// own name ("Deutsch", "Español"), so the list never changes with the UI language and someone who
-        /// picked the wrong one can still find their way back. The name comes from the translation when it
-        /// carries one, otherwise from the OS culture data, so a language works the moment its file exists.
-        /// </summary>
         private void FillLanguages()
         {
             if (cmbLanguage == null) return;
@@ -209,8 +193,6 @@ namespace KlangHub
             return -1;
         }
 
-        /// <summary>The language's own name: the translation's "Language" entry if it has one, else the OS
-        /// endonym with a capital first letter (Windows lowercases several of them, e.g. "français").</summary>
         private static string LanguageName(CultureInfo ci)
         {
             var fromResx = Properties.Strings.ResourceManager.GetString("Language", ci);
@@ -231,11 +213,6 @@ namespace KlangHub
 
             if (cmbStreamFormat.Items.Count == 0)
             {
-                // FLAC first, because it is what a fresh installation gets: lossless, so nothing is thrown
-                // away, and compressed, so it fits down a link that uncompressed 24-bit can overrun - which
-                // is what the small speakers were reporting as ERROR 102. The uncompressed picks follow for
-                // anyone who wants them, MP3 last for legacy compatibility. The entry that is recommended
-                // says so from RecommendedDefaults; it is not written into any of the translations.
                 cmbStreamFormat.Items.Add(new ComboboxItem(SupportedStreamFormat.Flac));
                 cmbStreamFormat.Items.Add(new ComboboxItem(SupportedStreamFormat.Wav_24bit));
                 cmbStreamFormat.Items.Add(new ComboboxItem(SupportedStreamFormat.Wav_16bit));
@@ -243,18 +220,11 @@ namespace KlangHub
                 cmbStreamFormat.Items.Add(new ComboboxItem(SupportedStreamFormat.Wav));
                 cmbStreamFormat.Items.Add(new ComboboxItem(SupportedStreamFormat.Mp3_320));
                 cmbStreamFormat.Items.Add(new ComboboxItem(SupportedStreamFormat.Mp3_128));
-                cmbStreamFormat.SelectedIndex = 0;   // the recommended one
+                cmbStreamFormat.SelectedIndex = 0;
                 SetStreamFormat();
             }
         }
 
-        /// <summary>
-        /// Fills the cushion list, 0 to 20 seconds.
-        /// <para>
-        /// In code rather than in the designer, and as values rather than as strings: the recommended
-        /// entry carries a word after its number, and the list used to be read back with int.Parse.
-        /// </para>
-        /// </summary>
         private void FillBufferSeconds()
         {
             if (cmbBufferInSeconds == null || cmbBufferInSeconds.Items.Count > 0)
@@ -274,20 +244,12 @@ namespace KlangHub
             if (applicationLogic == null)
                 return;
 
-            // Hiding into the tray is what the CLOSE BUTTON should do - and only that. Windows shutting
-            // down, the installer's restart manager asking us to step aside, or the app exiting itself are
-            // not invitations to stay resident: refusing them blocked a Windows shutdown outright, and left
-            // the installer to kill the process instead of letting it stop its Cast sessions (which is how
-            // a television ends up sitting on the Cast logo).
             if (GetMinimizeToTray() && e.CloseReason == CloseReason.UserClosing)
             {
                 applicationLogic.SaveSettings();
                 Hide();
                 e.Cancel = true;
 
-                // Raised after the close is finished with, not from inside it: the tray is the shell's,
-                // and a balloon posted while WinForms is still unwinding a FormClosing has nothing to
-                // gain from being early.
                 BeginInvoke(new Action(applicationLogic.NotifyMinimizedToTray));
             }
             else
@@ -296,17 +258,14 @@ namespace KlangHub
             }
         }
 
-        // 2.2b-4.4b: per-device session accessor for the control (volume/mute). Null when no provider is
-        // wired (e.g. the parameterless designer ctor); the control then falls back to the direct device path.
         private Func<IPlaybackSession> BuildSessionAccessor(IDevice device)
         {
             if (castProvider == null || !(device is IPlaybackSession playbackSession))
                 return null!;
-            var descriptor = playbackSession.Device;                 // stable Id, captured now
-            return () => castProvider.CreateSession(descriptor);     // re-resolved per volume action
+            var descriptor = playbackSession.Device;
+            return () => castProvider.CreateSession(descriptor);
         }
 
-        // 2.2b-4.7: remove a device's control when the device is gone (mirrors AddDevice's marshaling).
         public void RemoveDevice(string id)
         {
             if (InvokeRequired) { Invoke(new Action<string>(RemoveDevice), new object[] { id }); return; }
@@ -340,7 +299,6 @@ namespace KlangHub
             if (filter != null)
                 deviceControl.Visible = FilterDevices.ShowFilterDevices(deviceControl.IsGroup, filter.Value);
 
-            // Sort alphabetically.
             var deviceName = device.GetFriendlyName();
             for (int i = 0; i < pnlDevices.Controls.Count - 1; i++)
             {
@@ -431,40 +389,14 @@ namespace KlangHub
             }
         }
 
-        /// <summary>
-        /// Mirrors the log checkbox so <see cref="Log"/> can decide whether a line is wanted WITHOUT first
-        /// hopping to the UI thread to read the control. The check used to happen after the hop, so a
-        /// switched-off log cost exactly as much as a switched-on one.
-        /// </summary>
         private volatile bool logDeviceCommunicationEnabled;
 
-        /// <summary>
-        /// The same conversation, on disc. The text box shows what is happening; the file is what lets
-        /// somebody work out afterwards why the sound stopped for a second forty minutes into an album.
-        /// Created on the first line that is logged, so a listener who never turns the log on never gets
-        /// a file.
-        /// </summary>
         private Platform.Diagnostics.DeviceLogFile? deviceLogFile;
 
-        /// <summary>Log lines posted to the UI thread but not yet processed. See <see cref="Log"/>.</summary>
         private int pendingLogPosts;
 
-        /// <summary>Above this many queued lines the log drops rather than grows. Audio outranks logging.</summary>
         private const int MaxPendingLogPosts = 400;
 
-        /// <summary>
-        /// Write one line to the log pane.
-        ///
-        /// Callable from any thread, and it must never make the caller wait: the capture drain loop and every
-        /// Cast connection log from their own threads, and a blocking Invoke parks them for as long as the UI
-        /// thread is busy - which during start-up is seconds. A parked drain loop stops emptying the capture
-        /// ring, BufferBlock starts dropping, and a dropped block does not click in a FLAC stream, it breaks
-        /// the bitstream: the receiver answers with a decode error and stops. That is the "Ton bricht ab"
-        /// reported from real hardware, and the soundbar's error 102.
-        ///
-        /// So: no marshalling for a line nobody wants, BeginInvoke instead of Invoke for the rest, and a
-        /// bounded queue - if the UI thread falls that far behind, the line is dropped, not the audio.
-        /// </summary>
         public void Log(string message)
         {
             if (txtLog == null || log == null || message == null)
@@ -474,9 +406,6 @@ namespace KlangHub
             if (!isKeepAlive && !logDeviceCommunicationEnabled)
                 return;
 
-            // To disc first, and before the UI hop. The text box drops messages when it falls behind
-            // (MaxPendingLogPosts), and the ones it drops under load are precisely the ones a dropout
-            // investigation needs.
             WriteToLogFile(message);
 
             try
@@ -510,11 +439,9 @@ namespace KlangHub
             }
             catch (Exception)
             {
-                // A diagnostic is never a reason for the music to stop.
             }
         }
 
-        /// <summary>Where the device conversation is written. Beside the speaker settings, not in Temp.</summary>
         public static string DeviceLogFolder => System.IO.Path.Combine(
             Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "KlangHub", "logs");
 
@@ -546,11 +473,8 @@ namespace KlangHub
                 }
                 else
                 {
-                    if (chkLogDeviceCommunication.Checked)
+                    if (chkLogDeviceCommunication.Checked || KlangHub.Core.Diagnostics.LogLine.IsFailure(message))
                     {
-                        // Stamped and levelled here, in one place, rather than at the hundred call sites:
-                        // a log without times cannot be correlated, and that is exactly what a stranger's
-                        // report needs. See KlangHub.Core.Diagnostics.LogLine.
                         message = KlangHub.Core.Diagnostics.LogLine.Format(message, DateTime.Now) + "\r\n";
                         txtLog.AppendText(message);
                         log.Append(message);
@@ -611,11 +535,6 @@ namespace KlangHub
             devices.VolumeMute();
         }
 
-        /// <summary>
-        /// A second KlangHub was started and left again, asking this one to show itself. Without this the
-        /// desktop icon would appear to do nothing at all once the window is hidden in the notification
-        /// area - which is exactly the moment someone reaches for it.
-        /// </summary>
         protected override void WndProc(ref Message m)
         {
             if (m.Msg == Classes.SingleInstance.ShowWindowMessage && Classes.SingleInstance.ShowWindowMessage != 0)
@@ -662,7 +581,6 @@ namespace KlangHub
             }
             if (IsDisposed) return;
 
-            // Remove items that have become unavailable.
             for (int i = cmbRecordingDevice.Items.Count - 1; i >= 0; i--)
             {
                 var remove = true;
@@ -679,7 +597,6 @@ namespace KlangHub
                 }
             }
 
-            // Add items that don't occur in the combobox.
             foreach (var device in devices)
             {
                 var exists = false;
@@ -696,7 +613,6 @@ namespace KlangHub
                 }
             }
 
-            // Select the new default device when the default device has changed.
             if (previousDefaultDevice != null)
             {
                 var selectedDevice = (AudioCaptureDevice?)cmbRecordingDevice.SelectedItem;
@@ -706,7 +622,7 @@ namespace KlangHub
                     var device = (AudioCaptureDevice)cmbRecordingDevice.Items[i]!;
                     if (device.Flow == selectedDevice?.Flow) nrSameDataflowItems++;
                 }
-                if (defaultdevice.Id != previousDefaultDevice.Id 
+                if (defaultdevice.Id != previousDefaultDevice.Id
                     && (selectedDevice?.Flow == defaultdevice.Flow || nrSameDataflowItems <= 1))
                 {
                     for (int i = 0; i < cmbRecordingDevice.Items.Count; i++)
@@ -723,7 +639,6 @@ namespace KlangHub
                 }
             }
 
-            // Select the right device.
             if (!isRecordingDeviceSelected || !previousRecordingDeviceExists)
             {
                 for (int i = 0; i < cmbRecordingDevice.Items.Count; i++)
@@ -731,7 +646,6 @@ namespace KlangHub
                     var device = (AudioCaptureDevice)cmbRecordingDevice.Items[i]!;
                     if (!isSetRecordingDeviceID && device.Id == defaultdevice.Id)
                     {
-                        // Nothing previously selected, select the default device.
                         if (cmbRecordingDevice.SelectedIndex != i)
                         {
                             cmbRecordingDevice.SelectedIndex = i;
@@ -746,7 +660,6 @@ namespace KlangHub
                     var device = (AudioCaptureDevice)cmbRecordingDevice.Items[i]!;
                     if (!isSetRecordingDeviceID && device.Id == previousRecordingDeviceID)
                     {
-                        // Select the previously selected device (only once).
                         cmbRecordingDevice.SelectedIndex = i;
                         PlaySilence();
                         previousRecordingDeviceID = string.Empty;
@@ -758,7 +671,6 @@ namespace KlangHub
             previousDefaultDevice = defaultdevice;
             isSetRecordingDeviceID = true;
 
-            // Show recording device in the UI
             var selected = (AudioCaptureDevice?)cmbRecordingDevice.SelectedItem;
             if (selected?.Id != defaultdevice.Id)
             {
@@ -775,14 +687,9 @@ namespace KlangHub
             {
                 cmbRecordingDevice.SelectedIndexChanged += CmbRecordingDevice_SelectedIndexChanged;
                 eventHandlerAdded = true;
-                // The combo was just populated and the saved/default device restored. Point the
-                // engine at that device now: at Start() the combo was still empty, so the engine
-                // is on its first-working fallback rather than the device the user actually wants.
                 captureEngine.Apply(BuildCaptureSettings());
             }
         }
-
-
 
         private void CmbRecordingDevice_SelectedIndexChanged(object? sender, EventArgs e)
         {
@@ -831,10 +738,8 @@ namespace KlangHub
             if (!InvokeRequired)
             {
                 var oldAddressUsed = (IPAddress?)cmbIP4AddressUsed.SelectedItem;
-                //LogNetworkInformation();
                 var ip4Adresses = Network.GetIp4ddresses();
 
-                //logger?.Log($"Add IP4 addresses: {string.Join(" - ", ip4Adresses.Select(x => x.IPAddress))}");
                 cmbIP4AddressUsed.Items.Clear();
                 if (ip4Adresses.Count > 0)
                 {
@@ -918,13 +823,6 @@ namespace KlangHub
             previousIpAddress = ipAddress;
         }
 
-        /// <summary>
-        /// What was running, on what, configured how - the block that turns a stranger's log into
-        /// something diagnosable. Written once at startup and prepended to every copied log.
-        ///
-        /// Deliberately narrow: nothing here identifies the user. Device names come from the log below
-        /// anyway (the owner chose them), but no account, no location, no network credentials.
-        /// </summary>
         private string BuildDiagnosticsHeader()
         {
             try
@@ -933,8 +831,6 @@ namespace KlangHub
                 string? address = null;
                 try { address = cmbIP4AddressUsed?.SelectedItem?.ToString(); } catch (InvalidOperationException) { }
                 string? buffer = null;
-                // The number alone in the diagnostics header - the list's own text carries the
-                // recommendation mark, which is for people, not for a log.
                 try { buffer = SecondsOf(cmbBufferInSeconds?.SelectedItem).ToString(); } catch (InvalidOperationException) { }
 
                 var fields = new List<KeyValuePair<string, string?>>
@@ -946,21 +842,15 @@ namespace KlangHub
                     new("Language", System.Globalization.CultureInfo.CurrentUICulture.Name),
                     new("Audio format", SafeFormatName()),
                     new("Extra buffer", buffer == null ? null : buffer + " s"),
-                    // Belongs here because it changes how the audio itself is treated: below 1000 the app
-                    // drops blocks to reduce lag, and a reader must know that before judging a stream fault.
-                    // Says what it actually does: since the lag control was narrowed to uncompressed audio,
-                    // a low setting has no effect at all on FLAC or MP3, and a header that claimed
-                    // otherwise would send a reader after the wrong cause.
                     new("Lag control", LagDescription()),
                     new("Stream address", address),
-                    new("Receiver app id", GetReceiverAppId()),
+                    new("Receiver app id", KlangHub.Core.Diagnostics.LogLine.DescribeAppId(GetReceiverAppId())),
                 };
 
                 return KlangHub.Core.Diagnostics.DiagnosticsHeader.Build(fields, DateTime.Now);
             }
             catch (Exception ex)
             {
-                // A header that cannot be built must never cost the log itself.
                 return $"=== KlangHub diagnostics unavailable: {ex.Message} ==={Environment.NewLine}";
             }
         }
@@ -1003,9 +893,6 @@ namespace KlangHub
             {
                 try
                 {
-                    // The header goes along every time. It is written once at startup, but the buffer is
-                    // cleared when it grows too large and a user may copy hours later - and a report whose
-                    // version and audio format are unknown is barely worth reading.
                     Clipboard.SetText(BuildDiagnosticsHeader() + log);
                 }
                 catch (Exception ex)
@@ -1185,9 +1072,6 @@ namespace KlangHub
             }
         }
 
-        // Format-pill text is app-global (one HTTP stream serves all devices) but each card only re-paints on
-        // its own state/volume events - force a repaint so a format change is reflected immediately, even on
-        // an already-playing card.
         private void RefreshDeviceCards()
         {
             if (pnlDevices == null) return;
@@ -1213,13 +1097,10 @@ namespace KlangHub
             CultureInfo ci = new CultureInfo(culture);
             Thread.CurrentThread.CurrentCulture = ci;
             Thread.CurrentThread.CurrentUICulture = ci;
-            // The artwork is rendered on whichever thread the streaming server answers on, and that thread
-            // never saw the UI thread's culture - which is why the TV kept its old language. These two make
-            // the choice the process-wide default, so every thread born after it agrees.
             CultureInfo.DefaultThreadCurrentCulture = ci;
             CultureInfo.DefaultThreadCurrentUICulture = ci;
-            Classes.ArtworkRenderer.Invalidate();   // the TV screen is drawn in this language too
-            Classes.RoomPresets.Invalidate();      // and the room names it maps to icons
+            Classes.ArtworkRenderer.Invalidate();
+            Classes.RoomPresets.Invalidate();
             ApplyLocalization();
             applicationLogic.SetCulture(culture);
         }
@@ -1239,7 +1120,6 @@ namespace KlangHub
                 return;
 
             chkLogDeviceCommunication.Checked = logDeviceCommunication;
-            // Keep the lock-free mirror Log() reads in step with the control.
             logDeviceCommunicationEnabled = logDeviceCommunication;
             tabStrip?.SetTabShown(tabPageLog, logDeviceCommunication);
             ApplyTheme(null, GetDarkMode());
@@ -1281,10 +1161,6 @@ namespace KlangHub
                         var url = "https://api.github.com/repos/finflowly/KlangHub/releases/latest";
                         using (var handler = new HttpClientHandler())
                         {
-                            // No default credentials. They were being offered to GitHub, which does
-                            // not want them and has no use for them - but a redirect to somewhere else
-                            // would have had this machine hand over the signed-in user's Windows
-                            // credentials to whatever was at the other end, unasked.
                             handler.UseProxy = false;
 
                             using (var client = new HttpClient(handler))
@@ -1300,9 +1176,6 @@ namespace KlangHub
                                 var doc = JsonDocument.Parse(responseBody);
                                 var tag = doc.RootElement.GetProperty("tag_name").GetString();
                                 var latestRelease = (tag ?? string.Empty).TrimStart('v', 'V');
-                                // Compared as versions, not as text: "1.0.0" is greater than "1.0" as a
-                                // string, so a conventional tag would have offered the running build back
-                                // to the user on every start - and "1.10" would have sorted below "1.9".
                                 if (KlangHub.Core.Diagnostics.ReleaseVersion.IsNewer(tag, currentVersion))
                                 {
                                     var latestReleaseUrl = doc.RootElement.GetProperty("html_url").GetString()!;
@@ -1409,8 +1282,6 @@ namespace KlangHub
             ApplyFilter((FilterDevicesEnum)((ComboboxItem)cmbFilterDevices.SelectedItem).Value);
         }
 
-        // 2.2b-4.7: MainForm owns filter visibility (keyed on each control's own IsGroup), replacing the
-        // old Devices.SetFilterDevices -> device.GetDeviceControl().Visible reverse-coupling path.
         private void ApplyFilter(FilterDevicesEnum value)
         {
             if (pnlDevices == null)
@@ -1483,12 +1354,6 @@ namespace KlangHub
                 return RestoreBounds.Top;
         }
 
-        /// <summary>
-        /// Where "Help and documentation" goes. It used to be the fork's wiki with an "#options" anchor -
-        /// a page this project never wrote, so the second click a new user makes landed on an empty wiki.
-        /// A document committed beside the code can be checked; a wiki lives in a repository that is not
-        /// cloned with this one and cannot. HelpLinkTests holds this URL against the actual file.
-        /// </summary>
         public const string HelpUrl =
             "https://github.com/finflowly/KlangHub/blob/master/docs/GETTING-STARTED.md";
 
@@ -1502,9 +1367,6 @@ namespace KlangHub
 
         private void OpenUrl(string url)
         {
-            // Only http and https. UseShellExecute hands the string to Windows to decide what opens it,
-            // and this one arrives in the JSON of a release feed - so without this test, any protocol
-            // registered on the machine could be started by changing that field.
             if (!Uri.TryCreate(url, UriKind.Absolute, out var parsed)
                 || (parsed.Scheme != Uri.UriSchemeHttp && parsed.Scheme != Uri.UriSchemeHttps))
             {
@@ -1553,22 +1415,6 @@ namespace KlangHub
             }
         }
 
-        /// <summary>
-        /// Set the device buffer value.
-        /// <para>
-        /// It fills the list before selecting in it, exactly as <see cref="SetStreamFormat(SupportedStreamFormat)"/>
-        /// and <see cref="SetFilterDevices(FilterDevicesEnum)"/> do - and for the same reason. MainForm_Load
-        /// runs <c>applicationLogic.Initialize()</c>, which pushes every stored setting into the form, BEFORE
-        /// it calls the Fill methods. Without the fill here this loop ran over an empty list, selected
-        /// nothing, and the entries arrived a moment later with no selection on them: a DropDownList holding
-        /// twenty-one items and SelectedIndex -1, which draws as a blank field. The buffer itself was always
-        /// ten seconds - Devices applies it straight from the settings - so only the display was ever wrong,
-        /// which is precisely what made it look like an audio problem.
-        /// </para>
-        /// The guard is on the combo, not on <c>devices</c>. Showing a stored value needs no device: guarding
-        /// a display setter on an unrelated dependency is how it ends up not running at all.
-        /// </summary>
-        /// <param name="extraBufferInSecondsIn">buffer in seconds</param>
         public void SetExtraBufferInSeconds(int extraBufferInSecondsIn)
         {
             if (cmbBufferInSeconds == null)
@@ -1582,15 +1428,6 @@ namespace KlangHub
             }
         }
 
-        /// <summary>
-        /// Get the device buffer value (in seconds).
-        /// <para>
-        /// Same guard, same reason - and it used to answer 0 rather than the default when it bailed out,
-        /// which SaveSettings would have written down as a deliberate "no cushion at all". With nothing
-        /// selected <see cref="SecondsOf"/> answers the recommended ten, which is what is actually running.
-        /// </para>
-        /// </summary>
-        /// <returns>buffer in seconds</returns>
         public int? GetExtraBufferInSeconds()
         {
             if (cmbBufferInSeconds == null)
@@ -1599,19 +1436,12 @@ namespace KlangHub
             return SecondsOf(cmbBufferInSeconds.SelectedItem);
         }
 
-        /// <summary>
-        /// The seconds an entry of the buffer list stands for. Read from the value, never from the text:
-        /// the recommended entry carries a word after the number, and int.Parse would choke on it.
-        /// </summary>
         private static int SecondsOf(object? item) => item switch
         {
             ComboboxItem { Value: int seconds } => seconds,
             _ => KlangHub.Core.Models.RecommendedDefaults.ExtraBufferSeconds,
         };
 
-        /// <summary>
-        /// Change the buffer on the devices.
-        /// </summary>
         private void CmbBufferInSeconds_SelectedIndexChanged(object? sender, EventArgs e)
         {
             if (cmbBufferInSeconds == null || devices == null)
@@ -1642,10 +1472,6 @@ namespace KlangHub
             return null!;
         }
 
-        /// <summary>
-        /// Clean up any resources being used.
-        /// </summary>
-        /// <param name="disposing">true if managed resources should be disposed; otherwise, false.</param>
         protected override void Dispose(bool disposing)
         {
             if (disposing)
@@ -1658,8 +1484,6 @@ namespace KlangHub
             base.Dispose(disposing);
             captureEngine?.Dispose();
             wavGenerator?.Dispose();
-            // Flushes what is still buffered. Without this the last lines before a crash - the interesting
-            // ones - are the ones that never reach the disc.
             deviceLogFile?.Dispose();
         }
 
@@ -1723,8 +1547,6 @@ namespace KlangHub
 
         public void SetDarkMode(bool darkmode)
         {
-            // Warm-dark is KlangHub's fixed identity (2026-07-05). The light path is retired, so a persisted
-            // or requested "false" is ignored — the app always renders the dark HiFi console.
             if (chkDarkMode != null)
                 chkDarkMode.Checked = true;
             ApplyTheme(null, true);
@@ -1732,7 +1554,7 @@ namespace KlangHub
 
         public bool GetDarkMode()
         {
-            return true; // fixed identity: always the warm-dark console (see SetDarkMode)
+            return true;
         }
 
         public void SetIP4AddressUsed(string ip4Address)
@@ -1779,8 +1601,6 @@ namespace KlangHub
             }
         }
 
-        // The KlangHub "hi-fi console" theme: a warm-dark palette (Classes.Theme) applied across the stock
-        // WinForms controls. Device cards own-draw themselves and are skipped here.
         private void DoApplyTheme(object item, bool darkmode)
         {
             var ink = darkmode ? Classes.Theme.Ink : Color.White;
@@ -1792,13 +1612,13 @@ namespace KlangHub
             switch (item)
             {
                 case DeviceControl:
-                    return; // owner-drawn; leave it alone
+                    return;
                 case UserControls.CardPanel:
                 case UserControls.HairLine:
                 case UserControls.FieldFrame:
                 case UserControls.PillButton:
                 case UserControls.ConsoleTabStrip:
-                    return; // owner-drawn against the token set; the generic cascade would flatten them
+                    return;
                 case GroupBox gb:
                     gb.BackColor = ink; gb.ForeColor = subtle;
                     break;
@@ -1828,7 +1648,7 @@ namespace KlangHub
                     break;
                 case Panel pnl when pnl.Tag as string == "backdrop":
                 case FlowLayoutPanel flp2 when flp2.Tag as string == "backdrop":
-                    return;   // shows the shared backdrop through - a solid ink fill would block it
+                    return;
                 case Panel pnl2 when pnl2.Parent is not DeviceControl && pnl2.Parent is not UserControls.CardPanel:
                     pnl2.BackColor = ink; pnl2.ForeColor = text;
                     break;
@@ -1848,10 +1668,6 @@ namespace KlangHub
 
         private bool premiumChromeApplied;
 
-        /// <summary>
-        /// Applies the premium "hi-fi console" chrome: the branded header band above the master-volume bar, and
-        /// owner-drawn group boxes (the stock etched border is over-drawn so the dark theme reads cleanly).
-        /// </summary>
         private void SetupPremiumChrome()
         {
             if (tabPageMain == null || premiumChromeApplied)
@@ -1860,7 +1676,7 @@ namespace KlangHub
 
             Resize += (s, e) => RepaintBackdrop();
             ResizeEnd += (s, e) => RepaintBackdrop();
-            grpVolume.Height = 64;   // one calm toolbar strip, not a 84-px group box
+            grpVolume.Height = 64;
             ThemeGroupBoxBorder(grpVolume);
             ThemeGroupBoxBorder(grpDevices);
             ThemeGroupBoxBorder(grpLag);
@@ -1874,16 +1690,14 @@ namespace KlangHub
             EnableBackdrop(tabPageOptions);
             EnableBackdrop(tabPageLog);
             EnableBackdrop(pnlDevices);
-            pnlVolumeAllButtons.BackColor = Color.Transparent;   // WinForms paints the parent through it
+            pnlVolumeAllButtons.BackColor = Color.Transparent;
             pnlVolumeAllButtons.Tag = "backdrop";
             SetupComboBoxDarkDraw(this);
 
             var icon = Classes.Theme.LoadAppIcon();
-            if (icon != null) Icon = icon;   // amber-ring brand mark on the title bar + taskbar
+            if (icon != null) Icon = icon;
 
             if (volumeMeter != null) { volumeMeter.BackColor = Classes.Theme.Ink2; volumeMeter.ForeColor = Classes.Theme.Amber; }
-            // The concept has no global VU meter — the live level lives on each card (the card's signature).
-            // Retire the header meter + its "dB" label so the top row reads as one calm strip.
             if (pnlVolumeMeter != null) pnlVolumeMeter.Visible = false;
 
             SetupMasterVolumeFader();
@@ -1895,15 +1709,12 @@ namespace KlangHub
         private System.Windows.Forms.Timer? roomSummaryTimer;
         private Label? lblRoomSummaryTitle, lblRoomSummarySubtitle;
 
-        // The concept places a live "N Geräte · M spielen" / "format · verlustfrei ans ganze Haus" summary
-        // to the LEFT of the master-volume fader, replacing the generic "ALLE RÄUME" group caption. Two
-        // stacked labels (different weights match the concept's title/subtitle) inserted before the fader.
         private void SetupRoomSummary()
         {
             if (grpVolume == null || grpVolume.Controls.ContainsKey("pnlRoomSummary"))
-                return;   // the stack lives in grpVolume since the toolbar rebuild - guard the real parent
+                return;
 
-            grpVolume.Text = string.Empty; // no more generic uppercase caption on this row
+            grpVolume.Text = string.Empty;
 
             lblRoomSummaryTitle = new Label
             {
@@ -1914,7 +1725,7 @@ namespace KlangHub
                 ForeColor = Classes.Theme.Ivory,
                 BackColor = Color.Transparent,
                 Margin = new Padding(0),
-                Tag = "keep-fg",   // the generic label cascade would flatten the title into slate
+                Tag = "keep-fg",
             };
             lblRoomSummarySubtitle = new Label
             {
@@ -1951,9 +1762,6 @@ namespace KlangHub
             roomSummaryTimer.Start();
         }
 
-        // The concept board's header line, now fully localized and built from what discovery actually knows:
-        // a title that names the scope and how much of it is playing, and a quiet second line with the count,
-        // how many of those are multi-room groups, the stream format and what that format means for quality.
         private void RefreshRoomSummary()
         {
             if (lblRoomSummaryTitle == null || lblRoomSummarySubtitle == null) return;
@@ -1964,9 +1772,6 @@ namespace KlangHub
                 : playing == 1 ? Properties.Strings.Label_RoomSummaryPlayingOne_Text
                 : string.Format(Properties.Strings.Label_RoomSummaryPlayingMany_Text, playing);
 
-            // The title used to be cut mid-word by an ellipsis - "Geräte im Heimnetz · 2 s…" tells nobody
-            // how many are playing, which is the one thing that line is for. So the scope steps back when
-            // the row is narrow and the count stays: it is the fact, the scope is the label.
             lblRoomSummaryTitle.Text = nowPlaying == null
                 ? scope
                 : FirstThatFits(lblRoomSummaryTitle, new[] { $"{scope} · {nowPlaying}", nowPlaying });
@@ -1993,8 +1798,6 @@ namespace KlangHub
             static string Join(params string?[] parts)
                 => string.Join(" · ", parts.Where(p => !string.IsNullOrEmpty(p)));
 
-            // Drop whole clauses rather than letting an ellipsis cut a word in half: the quality phrase is
-            // the poetry, the format is the fact, the counts are the point - so they go in that order.
             lblRoomSummarySubtitle.Text = FirstThatFits(lblRoomSummarySubtitle, new[]
             {
                 Join(devices, rooms, groupsText, Classes.Theme.CurrentFormatLabel, quality),
@@ -2005,8 +1808,6 @@ namespace KlangHub
             });
         }
 
-        /// <summary>Picks the first line that fits the label's width, so a narrow window loses a clause
-        /// instead of ending mid-word.</summary>
         private static string FirstThatFits(Label label, string[] candidates)
         {
             int available = label.Width - 4;
@@ -2024,20 +1825,12 @@ namespace KlangHub
             return candidates[^1];
         }
 
-        /// <summary>True while the selected stream format carries the original samples (WAV / FLAC).</summary>
         private static bool IsLosslessFormat() =>
             !Classes.Theme.CurrentFormatLabel.StartsWith("MP3", StringComparison.OrdinalIgnoreCase);
 
-
-        // ================= grouping the grid by room =================================================
-        // Once speakers carry a room, the flat grid stops being the honest picture of a home: what the eye
-        // wants is the kitchen next to the kitchen. The FlowLayoutPanel keeps its cards - a full-width room
-        // bar is inserted before each block and a flow break after it, so the layout still reflows on resize
-        // and nothing about the cards themselves has to change.
         private readonly List<UserControls.RoomBarControl> roomBars = new();
         private bool groupByRoom;
 
-        /// <summary>Whether the device grid is grouped into rooms (persisted with the other settings).</summary>
         public bool GetGroupByRoom() => groupByRoom;
 
         public void SetGroupByRoom(bool value)
@@ -2045,23 +1838,17 @@ namespace KlangHub
             if (groupByRoom == value) return;
             groupByRoom = value;
             if (btnGroupRooms != null) btnGroupRooms.Primary = value;
-            RebuildDeviceLayout();   // persisted with the rest of the settings on close (ApplicationLogic)
+            RebuildDeviceLayout();
         }
 
-        /// <summary>Speakers of one room, in the order they appear in the grid.</summary>
         private IReadOnlyList<DeviceControl> DevicesInRoom(string room) =>
             pnlDevices.Controls.OfType<DeviceControl>()
                 .Where(d => d.Visible && string.Equals(RoomOf(d), room, StringComparison.CurrentCultureIgnoreCase))
                 .ToList();
 
-        /// <summary>A card's room, or the "no room yet" bucket - so every speaker belongs somewhere.</summary>
         private static string RoomOf(DeviceControl d) =>
             string.IsNullOrWhiteSpace(d.Room) ? Properties.Strings.Room_Unassigned_Text : d.Room!.Trim();
 
-        /// <summary>
-        /// Re-orders the grid: either the plain card sequence, or room bar + that room's cards, room by room.
-        /// Called whenever something changes that can move a card between rooms.
-        /// </summary>
         private void RebuildDeviceLayout()
         {
             if (pnlDevices == null || IsDisposed) return;
@@ -2083,7 +1870,6 @@ namespace KlangHub
                 if (!groupByRoom)
                     return;
 
-                // rooms in alphabetical order, with the unassigned bucket last - it is a to-do list, not a room
                 string unassigned = Properties.Strings.Room_Unassigned_Text;
                 var rooms = cards.Where(c => c.Visible).Select(RoomOf).Distinct(StringComparer.CurrentCultureIgnoreCase)
                     .OrderBy(r => string.Equals(r, unassigned, StringComparison.CurrentCultureIgnoreCase) ? 1 : 0)
@@ -2117,7 +1903,6 @@ namespace KlangHub
             }
         }
 
-        /// <summary>A room bar spans the grid, so it has to follow the panel's width.</summary>
         private void SizeRoomBar(UserControls.RoomBarControl bar)
         {
             int available = pnlDevices.ClientSize.Width - bar.Margin.Horizontal - 4;
@@ -2129,12 +1914,6 @@ namespace KlangHub
             foreach (var bar in roomBars) SizeRoomBar(bar);
         }
 
-        // ================= Einstellungen: the settings page, rebuilt as console cards =================
-        // The designer's flat two-column flow (label column | control column) read as a form dialog from 2010:
-        // stock combo chrome, a white text box, hairline dividers and no shared material with the Raeume page.
-        // This rebuild re-hosts the very same controls (every binding, event and Get/Set stays untouched) inside
-        // the concept's surface cards, on one 8-px grid, with the field wells and pill buttons the rest of the
-        // app already uses.
         private UserControls.CardPanel? cardSound, cardBehavior, cardReceiver, cardNowPlaying;
         private UserControls.DarkTextBox? txtReceiverAppId;
         private UserControls.DarkTextBox? txtNowPlayingFile;
@@ -2146,7 +1925,6 @@ namespace KlangHub
             if (tabPageOptions == null || settingsScroll != null)
                 return;
 
-            // The old containers keep existing (the designer still wires them) but leave the visual tree.
             grpOptions.Visible = false;
             tabPageOptions.Controls.Remove(grpOptions);
 
@@ -2167,7 +1945,6 @@ namespace KlangHub
             cardReceiver = BuildReceiverCard();
             var footer = BuildSettingsFooter();
 
-            // Dock=Top siblings stack in REVERSE collection order, so add bottom-up.
             settingsScroll.Controls.Add(footer);
             settingsScroll.Controls.Add(Spacer(16));
             settingsScroll.Controls.Add(cardReceiver);
@@ -2179,8 +1956,6 @@ namespace KlangHub
             settingsScroll.Controls.Add(cardSound);
             settingsScroll.Controls.Add(Spacer(4));
 
-            // A settings column wider than ~900 px pushes labels and switches apart until the rows stop reading
-            // as pairs; cap it with right padding rather than absolute widths so it still reflows on any DPI.
             settingsScroll.Resize += (s, e) => ClampSettingsWidth();
             ClampSettingsWidth();
         }
@@ -2188,9 +1963,6 @@ namespace KlangHub
         private void ClampSettingsWidth()
         {
             if (settingsScroll == null) return;
-            // ClientSize already includes the padding band (only DisplayRectangle subtracts it), so the
-            // slack must be measured against ClientSize alone - adding Padding.Right back in made every
-            // resize event stack another band on top and squeezed the column shut.
             int slack = Math.Max(0, settingsScroll.ClientSize.Width - 920);
             var want = new Padding(0, 0, slack, 8);
             if (settingsScroll.Padding != want) settingsScroll.Padding = want;
@@ -2199,7 +1971,6 @@ namespace KlangHub
         private static Panel Spacer(int h) =>
             new Panel { Dock = DockStyle.Top, Height = h, BackColor = Color.Transparent, Tag = "backdrop" };
 
-        /// <summary>Card 1 - the sound profile and connection fields, on a two-column label/field grid.</summary>
         private UserControls.CardPanel BuildSoundCard()
         {
             var card = new UserControls.CardPanel
@@ -2208,7 +1979,7 @@ namespace KlangHub
                 Dock = DockStyle.Top,
                 AutoSize = true,
                 AutoSizeMode = AutoSizeMode.GrowAndShrink,
-                Padding = new Padding(22, 46, 22, 20),   // top inset leaves room for the tracked caption
+                Padding = new Padding(22, 46, 22, 20),
                 Caption = Properties.Strings.Label_Section_Sound_Text,
             };
 
@@ -2222,7 +1993,7 @@ namespace KlangHub
                 Margin = new Padding(0),
             };
             grid.ColumnStyles.Add(new ColumnStyle(SizeType.Absolute, 226));
-            grid.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 100f));   // the field follows the card width
+            grid.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 100f));
 
             AddField(grid, lblIpAddressUsed, WrapField(cmbIP4AddressUsed));
             AddField(grid, lblDevice, WrapField(cmbRecordingDevice));
@@ -2236,11 +2007,6 @@ namespace KlangHub
             return card;
         }
 
-        /// <summary>
-        /// Puts an input inside the drawn field well. A TextBox simply drops its border; a ComboBox cannot,
-        /// so it is filled to the well and clipped to a rounded region (DarkComboBox.ClipToWell) that cuts
-        /// its light native frame off. Either way the visible shape is the well: ink-2, 9-px, one hairline.
-        /// </summary>
         private UserControls.FieldFrame WrapField(Control input)
         {
             var well = new UserControls.FieldFrame { Margin = new Padding(0, 5, 0, 5), Padding = new Padding(0) };
@@ -2256,8 +2022,6 @@ namespace KlangHub
             {
                 if (input is UserControls.DarkComboBox combo)
                 {
-                    // A drop-down ComboBox forces its own PreferredHeight, so filling the well is impossible;
-                    // centre it and let it own the full width (its rounded clip becomes the visible field).
                     combo.Width = well.ClientSize.Width;
                     combo.Top = Math.Max(0, (well.ClientSize.Height - combo.Height) / 2);
                     combo.Left = 0;
@@ -2278,7 +2042,6 @@ namespace KlangHub
             return well;
         }
 
-        /// <summary>One label/field row on the settings grid - 48 px tall, vertically centred label.</summary>
         private void AddField(TableLayoutPanel grid, Label label, Control field)
         {
             int row = grid.RowCount++;
@@ -2302,16 +2065,6 @@ namespace KlangHub
             grid.Controls.Add(field, 1, row);
         }
 
-        /// <summary>
-        /// Card 3 - where the titles on the television come from.
-        /// <para>
-        /// The loopback stream KlangHub casts is an endless tone: no artist, no title, no cover. Everything
-        /// the screen shows about the music is gathered here, and this card is where somebody whose player
-        /// publishes nothing at all - Clementine being the case this was built for - can point KlangHub at
-        /// a file that does. Both switches are on by default: a listener who never opens this page should
-        /// get the fullest screen KlangHub can manage, not the emptiest.
-        /// </para>
-        /// </summary>
         private UserControls.CardPanel BuildNowPlayingCard()
         {
             var card = new UserControls.CardPanel
@@ -2335,7 +2088,6 @@ namespace KlangHub
                 BackColor = Color.Transparent,
                 Margin = new Padding(0),
             };
-            // Dock=Top stacking is reverse-of-collection, so add bottom-up to keep the reading order.
             stack.Controls.Add(chkReadWindowsNowPlaying);
             stack.Controls.Add(new UserControls.HairLine());
             stack.Controls.Add(chkReadFileTags);
@@ -2364,7 +2116,6 @@ namespace KlangHub
             };
             browse.Click += (s, e) => BrowseForNowPlayingFile();
 
-            // The well takes whatever the button leaves, so the path stays readable at any window width.
             var row = new Panel { BackColor = Color.Transparent, Margin = new Padding(0) };
             var well = WrapField(txtNowPlayingFile);
             well.Dock = DockStyle.Fill;
@@ -2395,7 +2146,6 @@ namespace KlangHub
             return card;
         }
 
-        /// <summary>One switch row on the now-playing card, matching the behaviour card exactly.</summary>
         private UserControls.ToggleSwitch NowPlayingToggle(string name, string text)
         {
             var toggle = new UserControls.ToggleSwitch
@@ -2417,8 +2167,6 @@ namespace KlangHub
         {
             using var dialog = new OpenFileDialog
             {
-                // CheckFileExists is off on purpose: the helper that writes this file may not have run yet,
-                // and refusing to accept the path until it has would be a puzzle rather than a safeguard.
                 CheckFileExists = false,
                 Title = Properties.Strings.Label_NowPlayingFile_Text,
             };
@@ -2426,14 +2174,13 @@ namespace KlangHub
             if (!string.IsNullOrWhiteSpace(txtNowPlayingFile?.Text))
             {
                 try { dialog.InitialDirectory = System.IO.Path.GetDirectoryName(txtNowPlayingFile.Text) ?? string.Empty; }
-                catch (Exception) { /* a path we cannot parse is simply not used as a starting point */ }
+                catch (Exception) {  }
             }
 
             if (dialog.ShowDialog(this) == DialogResult.OK && txtNowPlayingFile != null)
                 txtNowPlayingFile.Text = dialog.FileName;
         }
 
-        /// <summary>The metadata settings as the user left them.</summary>
         public bool GetReadFileTags() => chkReadFileTags?.Checked ?? true;
 
         public bool GetReadWindowsNowPlaying() => chkReadWindowsNowPlaying?.Checked ?? true;
@@ -2447,12 +2194,6 @@ namespace KlangHub
             if (txtNowPlayingFile != null) txtNowPlayingFile.Text = filePath ?? string.Empty;
         }
 
-        /// <summary>
-        /// Card 4 - the Cast receiver. Empty means Google's Default Media Receiver, which is what a
-        /// television labels "Default Media Receiver". An id registered in the Cast Developer Console
-        /// launches KlangHub's own receiver instead. It belongs in the settings rather than in the code
-        /// because the id belongs to whoever registered it - anyone forking the project needs their own.
-        /// </summary>
         private UserControls.CardPanel BuildReceiverCard()
         {
             var card = new UserControls.CardPanel
@@ -2489,7 +2230,7 @@ namespace KlangHub
                 UseMnemonic = false,
                 Dock = DockStyle.Top,
                 AutoSize = false,
-                Height = 34,
+                Height = 62,
                 Padding = new Padding(0, 8, 0, 0),
                 Font = Classes.Theme.Small,
                 ForeColor = Classes.Theme.Slate2,
@@ -2502,7 +2243,6 @@ namespace KlangHub
             return card;
         }
 
-        /// <summary>The receiver id currently entered (empty = Google's default receiver).</summary>
         public string GetReceiverAppId() => txtReceiverAppId?.Text?.Trim() ?? string.Empty;
 
         public void SetReceiverAppId(string appId)
@@ -2511,12 +2251,9 @@ namespace KlangHub
             if (txtReceiverAppId != null && txtReceiverAppId.Text != appId)
                 txtReceiverAppId.Text = appId;
 
-            // The platform layer reads this at LAUNCH time (ChromeCastMessages.ReceiverAppId), so a pasted
-            // id takes effect on the next cast for every speaker - including the ones discovered before.
             Communication.CastReceiver.AppId = appId;
         }
 
-        /// <summary>Card 2 - the behaviour toggles, one 38-px switch row each, hairline-separated.</summary>
         private UserControls.CardPanel BuildBehaviorCard()
         {
             var card = new UserControls.CardPanel
@@ -2538,7 +2275,6 @@ namespace KlangHub
                 Margin = new Padding(0),
             };
 
-            // Dock=Top stacking is reverse-of-collection, so add the list bottom-up to keep the reading order.
             var toggles = new UserControls.ToggleSwitch[]
             {
                 chkHook, chkShowWindowOnStart, chkStartApplicationWhenWindowsStarts, chkAutoStart,
@@ -2554,8 +2290,6 @@ namespace KlangHub
                 t.AutoSize = false;
                 t.Height = 38;
                 t.Margin = new Padding(0);
-                // Dock=Top reverses the order, so a line added AFTER a toggle ends up ABOVE it: only add one
-                // once a visible row is already stacked, never before the first one.
                 if (t.Visible && seenVisible) stack.Controls.Add(new UserControls.HairLine());
                 stack.Controls.Add(t);
                 if (t.Visible) seenVisible = true;
@@ -2565,7 +2299,6 @@ namespace KlangHub
             return card;
         }
 
-        /// <summary>The quiet closing row: reset action left, help link, version and signature below.</summary>
         private Panel BuildSettingsFooter()
         {
             var footer = new Panel
@@ -2609,13 +2342,11 @@ namespace KlangHub
             lblVersion.Tag = "keep-fg";
             footer.Controls.Add(lblVersion);
 
-            // A small, discreet brand signature - not legally required (see docs/THIRD-PARTY-LICENSES.md and
-            // README.md for the formal MIT attribution to the original author), just a quiet personal line.
             var credit = new Label
             {
                 Name = "lblCredit",
                 Text = Properties.Strings.Label_Credit_Text,
-                UseMnemonic = false,   // otherwise "Neo & Trinity" loses its ampersand to an accelerator
+                UseMnemonic = false,
                 AutoSize = true,
                 Location = new Point(0, 96),
                 Font = new Font(Classes.Theme.Small.FontFamily, 8f, FontStyle.Italic),
@@ -2627,9 +2358,6 @@ namespace KlangHub
             return footer;
         }
 
-        // The stock TabControl was replaced by an owner-drawn strip over plain panel pages (see
-        // UserControls/ConsoleTabStrip): its native body frame is what drew the light hairline around the whole
-        // window, and owner-draw could never reach it. The strip is created here and docked above the page host.
         private UserControls.ConsoleTabStrip? tabStrip;
         private UserControls.PillButton? btnGroupRooms;
 
@@ -2643,16 +2371,12 @@ namespace KlangHub
             tabStrip.AddTab(tabPageMain, Properties.Strings.Tab_Main_Text);
             tabStrip.AddTab(tabPageOptions, Properties.Strings.Tab_Options_Text);
             tabStrip.AddTab(tabPageLog, Properties.Strings.Tab_Log_Text);
-            Controls.Add(tabStrip);            // index 1 => docks Top first, the Fill page host keeps the rest
+            Controls.Add(tabStrip);
             tabStrip.SetTabShown(tabPageLog, chkLogDeviceCommunication?.Checked ?? false);
 
-            if (txtLog != null) Classes.DwmChrome.UseDarkScrollbars(txtLog); // dark scrollbar instead of a light native one
+            if (txtLog != null) Classes.DwmChrome.UseDarkScrollbars(txtLog);
         }
 
-        /// <summary>Re-applies every caption this code owns after a language change (the designer-bound
-        /// texts are handled by ApplyLocalization itself).</summary>
-        /// <summary>Restores Ctrl+Tab / Ctrl+Shift+Tab page switching, which came with the stock TabControl
-        /// and had to be re-implemented alongside the owner-drawn strip.</summary>
         protected override bool ProcessCmdKey(ref Message msg, Keys keyData)
         {
             if (tabStrip != null && (keyData & Keys.Control) == Keys.Control && (keyData & Keys.KeyCode) == Keys.Tab)
@@ -2676,9 +2400,6 @@ namespace KlangHub
             tabStrip.SetTabText(tabPageLog, Properties.Strings.Tab_Log_Text);
         }
 
-        // Replaces the old Lauter/Leiser/Alle-stumm buttons with a single master-volume fader (per the approved
-        // UI concept): dragging it sets every visible card to that absolute level (each card still enforces its
-        // own per-speaker maximum-volume cap); the mute icon replays the existing all-devices mute toggle.
         private void SetupMasterVolumeFader()
         {
             if (pnlVolumeAllButtons == null || pnlVolumeAllButtons.Controls.ContainsKey("masterVolume"))
@@ -2688,7 +2409,6 @@ namespace KlangHub
             btnVolumeDown.Visible = false;
             btnVolumeMute.Visible = false;
 
-            // right-aligned toolbar cluster: [Erneut suchen] [master fader] reading right-to-left
             pnlVolumeAllButtons.Dock = DockStyle.Right;
             pnlVolumeAllButtons.FlowDirection = FlowDirection.RightToLeft;
             pnlVolumeAllButtons.WrapContents = false;
@@ -2712,37 +2432,25 @@ namespace KlangHub
             master.VolumeDragged += t => { foreach (Control c in pnlDevices.Controls) if (c is UserControls.DeviceControl dc) dc.ApplyVolumeAbsolute(t); };
             master.MuteClicked += () => devices?.VolumeMute();
             pnlVolumeAllButtons.Controls.Add(master);
-            pnlVolumeAllButtons.Controls.SetChildIndex(btnScan, 0);  // right-to-left: first child sits rightmost
+            pnlVolumeAllButtons.Controls.SetChildIndex(btnScan, 0);
             pnlVolumeAllButtons.Controls.SetChildIndex(btnGroupRooms, 1);
             pnlVolumeAllButtons.Controls.SetChildIndex(master, 2);
 
-            // The toolbar has to share one line with the live summary on the left. When the window gets too
-            // narrow for all three, the room toggle steps back first - it is the one control with a home in
-            // the settings too, and hiding it beats letting the fader collide with the text.
             void FitToolbar()
             {
-                // The toggle only steps back when the window is genuinely too narrow for the row; at the
-                // default size it has to be there, otherwise the feature is invisible.
                 bool room = grpVolume.ClientSize.Width > 560;
                 if (btnGroupRooms != null && btnGroupRooms.Visible != room) btnGroupRooms.Visible = room;
 
-                // The summary shares the line with the toolbar and must give way to it: measured against what
-                // the controls on the right actually take, and truncated with an ellipsis rather than sliding
-                // underneath them.
                 int taken = pnlVolumeAllButtons.PreferredSize.Width;
                 int free = Math.Max(140, grpVolume.ClientSize.Width - taken - 30);
                 if (lblRoomSummaryTitle != null) lblRoomSummaryTitle.Width = free;
                 if (lblRoomSummarySubtitle != null) lblRoomSummarySubtitle.Width = free;
-                RefreshRoomSummary();   // the line is chosen for the width it now has
+                RefreshRoomSummary();
             }
             grpVolume.Resize += (s, e) => FitToolbar();
             FitToolbar();
         }
 
-        // The app now wears the same picture the Chromecast puts on the TV (Resources/artwork.png, served
-        // as /artwork.png to the receiver): one continuous, window-anchored backdrop behind everything, laid
-        // under a heavy ink veil so cards, text and meters keep their contrast. Every surface that opts in
-        // paints its own slice of that one image, so the panel seams stay invisible.
         private readonly List<Control> backdropSurfaces = new();
 
         private void EnableBackdrop(Control c)
@@ -2751,19 +2459,11 @@ namespace KlangHub
             SetDoubleBuffered(c);
             c.Paint += (s, e) => Classes.Theme.PaintBackdrop(e.Graphics, c);
             if (c is ScrollableControl sc && sc.AutoScroll)
-                sc.Scroll += (s, e) => sc.Invalidate();   // a scrolled panel blits its old pixels; redraw them
+                sc.Scroll += (s, e) => sc.Invalidate();
             backdropSurfaces.Add(c);
             c.Invalidate();
         }
 
-        /// <summary>
-        /// The backdrop is scaled to the WINDOW, so every surface that draws a slice of it has to repaint when
-        /// the window changes size - otherwise it keeps painting the old scale and the picture tears at the
-        /// seams. That is not only the opted-in containers: the device tiles, room bars, settings cards and
-        /// field wells each paint their own slice too, and none of them resizes when the WINDOW does, so
-        /// nothing would tell them to redraw. (Visible when maximising: the tiles kept rings from the small
-        /// window until some other repaint - a playing tile's timer, a hover - happened to refresh them.)
-        /// </summary>
         private void RepaintBackdrop()
         {
             foreach (var c in backdropSurfaces)
@@ -2785,8 +2485,6 @@ namespace KlangHub
             }
         }
 
-        /// <summary>Turns on double buffering for a stock container (the property is protected), so the
-        /// backdrop does not flicker while the window resizes.</summary>
         private static void SetDoubleBuffered(Control c)
         {
             try
@@ -2795,17 +2493,15 @@ namespace KlangHub
                     System.Reflection.BindingFlags.Instance | System.Reflection.BindingFlags.NonPublic)
                     ?.SetValue(c, true, null);
             }
-            catch { /* best effort - a non-buffered backdrop still draws correctly */ }
+            catch {  }
         }
 
-        // WinForms DropDownList combos ignore BackColor, so owner-draw them for the dark theme.
         private void SetupComboBoxDarkDraw(Control parent)
         {
             foreach (Control c in parent.Controls)
             {
                 if (c is UserControls.DarkComboBox)
                 {
-                    // paints itself (closed field and rows) - a second handler would draw over it
                 }
                 else if (c is ComboBox cb)
                 {
@@ -2824,10 +2520,6 @@ namespace KlangHub
             bool dark = GetDarkMode();
             bool selected = (e.State & DrawItemState.Selected) != 0;
 
-            // This handler paints BOTH the closed field (ComboBoxEdit) and the drop-down rows. They are two
-            // different surfaces: the closed field is the recessed ink-2 well of the settings page, the rows
-            // are a raised list. Painting the field in the list colour is what made every field read as a
-            // light box inside its own well.
             bool isField = (e.State & DrawItemState.ComboBoxEdit) != 0;
             var bounds = isField ? cb.ClientRectangle : e.Bounds;
             var bg = !dark ? (selected && !isField ? SystemColors.Highlight : SystemColors.Window)
@@ -2841,10 +2533,6 @@ namespace KlangHub
                 using (var accent = new SolidBrush(Classes.Theme.Amber))
                     e.Graphics.FillRectangle(accent, bounds.X, bounds.Y, 3, bounds.Height);
 
-            // The closed field shows the control's TEXT, not an item at an index. The index is -1 while the
-            // list is being refilled and for anything typed by hand, and drawing nothing in that case is
-            // what left settings fields blank - the same fault DarkComboBox was fixed for, still living
-            // here in the shared handler.
             string text = isField
                 ? cb.Text ?? string.Empty
                 : e.Index >= 0 && e.Index < cb.Items.Count ? cb.GetItemText(cb.Items[e.Index]) ?? string.Empty : string.Empty;
@@ -2861,9 +2549,6 @@ namespace KlangHub
         private (int total, int playing, int groups, int rooms) CountDevices()
         {
             int total = 0, playing = 0, groups = 0;
-            // Rooms are what the user actually assigned, so they are counted, not assumed: four speakers in
-            // a flat may well be two rooms. The header used to print the DEVICE count under the word
-            // "rooms" - four tiles, three of them in the living room, and it still said "4 Räume".
             var rooms = new HashSet<string>(StringComparer.CurrentCultureIgnoreCase);
             if (pnlDevices != null)
                 foreach (var c in pnlDevices.Controls)
@@ -2878,8 +2563,6 @@ namespace KlangHub
             return (total, playing, groups, rooms.Count);
         }
 
-        // Over-draw the stock GroupBox etched border with Ink (children paint themselves on top) and re-draw the
-        // caption as a quiet uppercase slate label - so the box reads as a clean section, not a 3D frame.
         private void ThemeGroupBoxBorder(GroupBox gb)
         {
             if (gb == null) return;
@@ -2888,7 +2571,6 @@ namespace KlangHub
             {
                 if (!GetDarkMode()) return;
                 var g = e.Graphics;
-                // the backdrop covers the whole box, etched 3D border included - no ink patches needed
                 Classes.Theme.PaintBackdrop(g, gb);
                 if (!string.IsNullOrEmpty(gb.Text))
                 {
@@ -2900,20 +2582,12 @@ namespace KlangHub
             gb.Invalidate();
         }
 
-        /// <summary>
-        /// Sizes the window to the number of device tiles so the first start is already well-proportioned and it
-        /// re-fits when a late speaker appears (some announce ~40 s in). Measures the current non-device chrome at
-        /// runtime, so it needs no hard-coded layout constants, and clamps to the screen's working area.
-        /// </summary>
         public void AutoSizeToDeviceCount()
         {
             if (InvokeRequired) { Invoke(new Action(AutoSizeToDeviceCount)); return; }
             if (pnlDevices == null || WindowState != FormWindowState.Normal) return;
             if (pnlDevices.Width <= 0 || pnlDevices.Height <= 0) return;
 
-            // Measured from a real card, not from two numbers kept in step by hand. Those were last
-            // corrected when the card grew from 152 to 172 pixels; they were also plain pixels, so under
-            // per-monitor DPI the window came out too small on a scaled display.
             int count = 0;
             UserControls.DeviceControl? sample = null;
             int roomBarHeight = 0;
@@ -2924,8 +2598,6 @@ namespace KlangHub
                     count++;
                     sample ??= dc;
                 }
-                // Grouping by room inserts a full-width bar above each group; without counting those the
-                // window came up one bar too short for every room.
                 else if (c is UserControls.RoomBarControl bar && bar.Visible)
                     roomBarHeight += bar.Height + bar.Margin.Vertical;
             }
@@ -2935,10 +2607,10 @@ namespace KlangHub
             int rows = (count + cols - 1) / cols;
             int cellW = sample.Width + sample.Margin.Horizontal;
             int cellH = sample.Height + sample.Margin.Vertical;
-            int needPnlW = cols * cellW + 20;                // + scrollbar / inner padding
+            int needPnlW = cols * cellW + 20;
             int needPnlH = rows * cellH + roomBarHeight + 10;
 
-            int chromeW = ClientSize.Width - pnlDevices.Width;   // everything that isn't the device viewport
+            int chromeW = ClientSize.Width - pnlDevices.Width;
             int chromeH = ClientSize.Height - pnlDevices.Height;
 
             var wa = Screen.FromControl(this).WorkingArea;
@@ -2948,11 +2620,10 @@ namespace KlangHub
             wantH = Math.Max(wantH, 420);
 
             if (Math.Abs(wantW - ClientSize.Width) < 8 && Math.Abs(wantH - ClientSize.Height) < 8)
-                return;   // already about right - avoid thrash
+                return;
 
             ClientSize = new Size(wantW, wantH);
 
-            // keep the window on-screen after growing
             int nx = Math.Max(wa.Left, Math.Min(Left, wa.Right - Width));
             int ny = Math.Max(wa.Top, Math.Min(Top, wa.Bottom - Height));
             if (nx != Left || ny != Top) Location = new Point(nx, ny);

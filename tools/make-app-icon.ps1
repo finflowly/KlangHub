@@ -1,21 +1,11 @@
-﻿# Builds Source/KlangHub/KlangHub.ico - the icon Windows shows in the title bar, the taskbar, the tray
-# and the Task Manager.
-#
-# Why a generator and not a single drawing scaled down: the previous icon was one 256-px artwork
-# (a dark rounded tile with three concentric amber rings) resampled to every smaller size. At 16 and
-# 20 px - the sizes the Task Manager and the tray actually use - the rings blur into each other and
-# the tile goes dark and featureless. Observed exactly that on a real Start menu: "ein Icon ohne Inhalt".
-#
-# So each size is drawn for itself. Small sizes drop the concentric rings and keep one bold amber ring
-# plus a solid centre, thick enough to survive at 16 px; from 48 px up the full three-ring mark returns.
-# Sizes 16/20/24/32/40/48 cover the DPI scalings Windows asks for, which is why 20 and 40 are here.
-#
-# Run from the repository root:  powershell -ExecutionPolicy Bypass -File tools\make-app-icon.ps1
+﻿param(
+    [switch]$StoreIcon,
+    [int]$StoreSize = 512
+)
 
 $ErrorActionPreference = 'Stop'
 Add-Type -AssemblyName System.Drawing
 
-# Theme.cs is the single source of truth for these; keep them in step.
 $Ink    = [System.Drawing.Color]::FromArgb(0x0E, 0x10, 0x14)
 $Amber  = [System.Drawing.Color]::FromArgb(0xE8, 0xB6, 0x5A)
 $Dim    = [System.Drawing.Color]::FromArgb(0xB9, 0x8B, 0x3E)
@@ -40,8 +30,6 @@ function New-IconBitmap([int]$size) {
     $g.PixelOffsetMode = [System.Drawing.Drawing2D.PixelOffsetMode]::HighQuality
     $g.Clear([System.Drawing.Color]::Transparent)
 
-    # The dark tile. At small sizes it takes the whole square with a tighter corner, so no pixels are
-    # spent on a margin that would only shrink the mark further.
     $inset  = if ($size -ge 48) { $size * 0.055 } else { 0.0 }
     $radius = if ($size -ge 48) { $size * 0.22  } else { $size * 0.18 }
     $tile = New-RoundedPath $inset $inset ($size - 2 * $inset) ($size - 2 * $inset) $radius
@@ -52,7 +40,6 @@ function New-IconBitmap([int]$size) {
     $c = $size / 2.0
 
     if ($size -ge 48) {
-        # The full mark: outer ring, mid ring, solid centre - the design as it was conceived.
         $ringW = [Math]::Max(1.0, $size * 0.055)
         $pen = New-Object System.Drawing.Pen $Dim, $ringW
         $r1 = $size * 0.335
@@ -70,8 +57,6 @@ function New-IconBitmap([int]$size) {
         $b.Dispose()
     }
     else {
-        # One ring and a centre. Both are deliberately heavy: at 16 px a hairline ring disappears into
-        # the tile, which is how the old icon ended up looking empty.
         $ringW = [Math]::Max(1.5, $size * 0.115)
         $pen = New-Object System.Drawing.Pen $Amber, $ringW
         $r1 = ($size * 0.30) - ($ringW / 2)
@@ -88,27 +73,33 @@ function New-IconBitmap([int]$size) {
     return $bmp
 }
 
-# A 32-bit BGRA DIB with the AND mask an ICO directory entry expects. Only 128 and 256 px are stored as
-# PNG - those are the sizes where PNG compression is universally understood, and where a raw DIB would
-# cost 64 KB apiece. The small sizes stay DIB: that is what every consumer of them reads, and some read
-# nothing else.
 function ConvertTo-Dib([System.Drawing.Bitmap]$bmp) {
     $w = $bmp.Width; $h = $bmp.Height
     $ms = New-Object System.IO.MemoryStream
     $bw = New-Object System.IO.BinaryWriter $ms
-    $bw.Write([int]40); $bw.Write([int]$w); $bw.Write([int]($h * 2))   # height counts colour + mask
+    $bw.Write([int]40); $bw.Write([int]$w); $bw.Write([int]($h * 2))
     $bw.Write([int16]1); $bw.Write([int16]32); $bw.Write([int]0)
     $bw.Write([int]($w * $h * 4)); $bw.Write([int]0); $bw.Write([int]0); $bw.Write([int]0); $bw.Write([int]0)
-    for ($y = $h - 1; $y -ge 0; $y--) {                                 # DIB rows run bottom-up
+    for ($y = $h - 1; $y -ge 0; $y--) {
         for ($x = 0; $x -lt $w; $x++) {
             $p = $bmp.GetPixel($x, $y)
             $bw.Write([byte]$p.B); $bw.Write([byte]$p.G); $bw.Write([byte]$p.R); $bw.Write([byte]$p.A)
         }
     }
-    $stride = [int](([Math]::Floor(($w + 31) / 32)) * 4)                # AND mask, 1 bpp, 4-byte rows
+    $stride = [int](([Math]::Floor(($w + 31) / 32)) * 4)
     for ($y = 0; $y -lt $h; $y++) { for ($i = 0; $i -lt $stride; $i++) { $bw.Write([byte]0) } }
     $bw.Flush()
-    return ,$ms.ToArray()      # the comma stops PowerShell unrolling the array into loose bytes
+    return ,$ms.ToArray()
+}
+
+if ($StoreIcon) {
+    $bmp = New-IconBitmap $StoreSize
+    $dir = (Resolve-Path (Join-Path $PSScriptRoot '..\receiver\assets')).Path
+    $png = Join-Path $dir "icon-$StoreSize.png"
+    $bmp.Save($png, [System.Drawing.Imaging.ImageFormat]::Png)
+    $bmp.Dispose()
+    "$([System.IO.Path]::GetFullPath($png)) geschrieben: ${StoreSize}x${StoreSize}, $((Get-Item $png).Length) Bytes"
+    return
 }
 
 $sizes = 16, 20, 24, 32, 40, 48, 64, 128, 256

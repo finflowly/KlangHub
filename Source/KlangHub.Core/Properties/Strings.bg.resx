@@ -417,7 +417,7 @@
     <value>ID на приложението</value>
   </data>
   <data name="Label_ReceiverAppIdHint_Text" xml:space="preserve">
-    <value>Празно поле означава стандартния приемник на Google. Собствено ID показва името и цветовете на KlangHub.</value>
+    <value>Оставете празно за стандартния приемник на Google. Собствен ID показва името и цветовете на KlangHub на телевизора. Докато приложението не е публикувано, то се зарежда само на устройства, регистрирани като тестови в конзолата Cast.</value>
   </data>
   <data name="Card_Status_Playing_Text" xml:space="preserve">
     <value>Свири</value>
@@ -433,6 +433,15 @@
   </data>
   <data name="Card_Status_Paused_Text" xml:space="preserve">
     <value>На пауза</value>
+  </data>
+  <data name="Card_Status_ReceiverNotFound_Text" xml:space="preserve">
+    <value>Непознат приемник</value>
+  </data>
+  <data name="Card_Status_ReceiverIdInvalid_Text" xml:space="preserve">
+    <value>Невалиден app ID</value>
+  </data>
+  <data name="Card_Status_ReceiverUnavailable_Text" xml:space="preserve">
+    <value>Приемникът отказа</value>
   </data>
   <data name="Card_Status_Error_Text" xml:space="preserve">
     <value>Недостъпно</value>
@@ -466,6 +475,9 @@
   </data>
   <data name="Card_Pill_Connecting_Text" xml:space="preserve">
     <value>свързва се</value>
+  </data>
+  <data name="Card_Pill_CheckAppId_Text" xml:space="preserve">
+    <value>проверете app id</value>
   </data>
   <data name="Card_Pill_Reconnect_Text" xml:space="preserve">
     <value>свържи отново</value>

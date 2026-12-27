@@ -2,19 +2,8 @@
 
 namespace KlangHub.Core.NowPlaying
 {
-    /// <summary>What a contribution did to what we know.</summary>
-    /// <param name="Changed">Something on the stage would look different now.</param>
-    /// <param name="IsNewTrack">A different piece is playing - the scene may cut.</param>
     public readonly record struct CascadeResult(bool Changed, bool IsNewTrack);
 
-    /// <summary>
-    /// Merges what the sources report into the single best answer to "what is playing".
-    /// <para>
-    /// It knows no file, no WinRT and no clock: contributions go in, the best available truth comes out.
-    /// That is what makes the rules in here testable, and the rules are the product - a listener casting
-    /// from Clementine sees a title at all only because these five decisions are made correctly.
-    /// </para>
-    /// </summary>
     public sealed class NowPlayingCascade
     {
         private FieldValue<string> title;
@@ -26,10 +15,8 @@ namespace KlangHub.Core.NowPlaying
         private FieldValue<int?> sampleRate;
         private FieldValue<int?> bitDepth;
 
-        /// <summary>The best answer anyone has so far.</summary>
         public NowPlayingTrack Current { get; private set; } = new();
 
-        /// <summary>Raised when the merged result actually changed. Never for a repeated poll.</summary>
         public event EventHandler<NowPlayingTrack>? Changed;
 
         public CascadeResult Contribute(MetadataSource source, NowPlayingTrack contribution)
@@ -70,15 +57,6 @@ namespace KlangHub.Core.NowPlaying
             return new CascadeResult(changed, isNewTrack);
         }
 
-        /// <summary>
-        /// Who is allowed to say "a different piece is playing".
-        /// <para>
-        /// Every living source may: they are watching the player. A name guessed from a file may not - it
-        /// is a derivation, and letting it claim a track change is how a tidy "Teardrop" read from the tags
-        /// gets thrown away and replaced by "03 Teardrop" off the disc. A guess may still announce a change
-        /// through the one hard fact it carries: a different file is a different recording.
-        /// </para>
-        /// </summary>
         private bool DecideNewTrack(MetadataSource source, NowPlayingTrack contribution)
         {
             if (Current.IsEmpty)
@@ -92,7 +70,6 @@ namespace KlangHub.Core.NowPlaying
                 new NowPlayingTrack { FilePath = contribution.FilePath });
         }
 
-        /// <summary>Rule 5: a new piece starts from nothing, or the last album hangs off this one.</summary>
         private void Forget()
         {
             title = default;
@@ -118,11 +95,6 @@ namespace KlangHub.Core.NowPlaying
             Accept(ref field, source, value);
         }
 
-        /// <summary>
-        /// Rules 2, 3 and 4 in one place: a blank says nothing and never wins (3); otherwise the value is
-        /// taken when its source is at least as trustworthy as the one that answered before, which lets a
-        /// better source replace a weaker one (2) and lets a source correct itself (4).
-        /// </summary>
         private static void Accept(ref FieldValue<string> field, MetadataSource source, string? value)
         {
             if (string.IsNullOrWhiteSpace(value))
@@ -142,10 +114,6 @@ namespace KlangHub.Core.NowPlaying
                 field = new FieldValue<T?>(value, source);
         }
 
-        /// <summary>
-        /// A value together with where it came from. Carrying the origin is what makes the cascade possible
-        /// at all - without it there is no way to tell an improvement from a regression.
-        /// </summary>
         private readonly record struct FieldValue<T>(T? Value, MetadataSource Source);
     }
 }

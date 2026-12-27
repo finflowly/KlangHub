@@ -417,7 +417,7 @@
     <value>Rakenduse ID</value>
   </data>
   <data name="Label_ReceiverAppIdHint_Text" xml:space="preserve">
-    <value>Tühi väli tähendab Google'i vaikevastuvõtjat. Oma ID näitab teleris KlangHubi nime ja värve.</value>
+    <value>Jäta tühjaks Google'i standardvastuvõtja jaoks. Oma ID näitab teleris KlangHubi nime ja värve. Kuni rakendus on avaldamata, laadib see ainult seadmetes, mis on Casti konsoolis registreeritud testseadmetena.</value>
   </data>
   <data name="Card_Status_Playing_Text" xml:space="preserve">
     <value>Esitab</value>
@@ -433,6 +433,15 @@
   </data>
   <data name="Card_Status_Paused_Text" xml:space="preserve">
     <value>Peatatud</value>
+  </data>
+  <data name="Card_Status_ReceiverNotFound_Text" xml:space="preserve">
+    <value>Tundmatu vastuvõtja</value>
+  </data>
+  <data name="Card_Status_ReceiverIdInvalid_Text" xml:space="preserve">
+    <value>Vigane app ID</value>
+  </data>
+  <data name="Card_Status_ReceiverUnavailable_Text" xml:space="preserve">
+    <value>Vastuvõtjast keelduti</value>
   </data>
   <data name="Card_Status_Error_Text" xml:space="preserve">
     <value>Kättesaamatu</value>
@@ -466,6 +475,9 @@
   </data>
   <data name="Card_Pill_Connecting_Text" xml:space="preserve">
     <value>ühendab</value>
+  </data>
+  <data name="Card_Pill_CheckAppId_Text" xml:space="preserve">
+    <value>kontrolli app id-d</value>
   </data>
   <data name="Card_Pill_Reconnect_Text" xml:space="preserve">
     <value>ühenda uuesti</value>

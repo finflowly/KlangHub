@@ -6,25 +6,8 @@ using KlangHub.Core.NowPlaying;
 
 namespace KlangHub.Platform.NowPlaying
 {
-    /// <summary>
-    /// Watches the title bars of running music players.
-    /// <para>
-    /// Measured on 2026-09-05: Clementine, mid-track, reports nothing at all to Windows' now-playing
-    /// session, while its title bar reads "Aquanote - Nowhere (Speakeasy remix)". Without this source, a
-    /// listener casting from such a player has to set up a helper script before the television knows what
-    /// is on; with it, it simply works.
-    /// </para>
-    /// <para>
-    /// Polled rather than event-driven: a title bar has no change notification that does not involve
-    /// hooking another process, and two seconds is close enough for a screen whose transitions take one.
-    /// </para>
-    /// </summary>
     public sealed class WindowTitleSource : INowPlayingSource
     {
-        /// <summary>
-        /// Players worth looking at, by process name. A deliberately closed list: reading the title of
-        /// every window on the machine would put a browser tab or a document name on the television.
-        /// </summary>
         private static readonly string[] Players =
         {
             "clementine", "foobar2000", "aimp", "musicbee", "winamp", "deadbeef",
@@ -66,8 +49,6 @@ namespace KlangHub.Platform.NowPlaying
                         continue;
 
                     var title = process.MainWindowTitle;
-                    // Only when it actually changed: the same title arriving every two seconds would keep
-                    // the cascade busy for nothing.
                     if (title == lastTitle)
                         return;
 
@@ -82,8 +63,6 @@ namespace KlangHub.Platform.NowPlaying
             }
             catch (Exception ex)
             {
-                // Enumerating processes can fail transiently, and a process can exit between the listing
-                // and the read. Neither is worth a word on screen.
                 log($"now-playing: could not read a player's window title ({ex.Message})");
             }
         }

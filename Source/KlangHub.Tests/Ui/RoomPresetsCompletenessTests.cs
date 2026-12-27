@@ -5,13 +5,6 @@ using Xunit;
 
 namespace KlangHub.Tests.Ui
 {
-    /// <summary>
-    /// Labels() silently falls back to English when a translation does not have exactly the expected number
-    /// of entries - deliberately, because a shifted list would label the kitchen "Bathroom". The catch is
-    /// that the fallback made the existing tests unfalsifiable: a language could lose an entry and every
-    /// test still passed, with users quietly getting English room names. These tests check each shipped
-    /// language on its own terms.
-    /// </summary>
     public class RoomPresetsCompletenessTests
     {
         public static TheoryData<string> Cultures()
@@ -36,8 +29,6 @@ namespace KlangHub.Tests.Ui
                               .Where(p => p.Length > 0)
                               .ToArray();
 
-            // Counted against the resource itself, not against Labels() - Labels() would hand back English
-            // and the assertion would pass while the user saw the wrong language.
             Assert.Equal(RoomPresets.Ids.Length, entries.Length);
             Assert.Equal(entries.Length, entries.Distinct(System.StringComparer.CurrentCultureIgnoreCase).Count());
         }
@@ -54,8 +45,6 @@ namespace KlangHub.Tests.Ui
         [Fact]
         public void A_room_named_in_one_language_keeps_its_icon_in_another()
         {
-            // The point of matching across every shipped language: the app was German when the room was
-            // named, and English when the tile is drawn.
             var german = RoomPresets.Labels(CultureInfo.GetCultureInfo("de"));
             var english = RoomPresets.Labels(CultureInfo.GetCultureInfo("en"));
 

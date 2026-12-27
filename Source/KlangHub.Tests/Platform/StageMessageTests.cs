@@ -1,25 +1,22 @@
-﻿using KlangHub.Communication;
+﻿using System;
+using KlangHub.Communication;
+using KlangHub.Core.Casting;
 using KlangHub.Core.NowPlaying;
 using Xunit;
 
 namespace KlangHub.Tests.Platform
 {
-    /// <summary>
-    /// The messages KlangHub sends to its own receiver over its own namespace. This is the channel that
-    /// lets the television change what it shows while the audio keeps running - the alternative, a fresh
-    /// LOAD per track, means one to three seconds of silence every time a song ends.
-    /// </summary>
     public class StageMessageTests
     {
         private const string Namespace = "urn:x-cast:de.klanghub.stage";
 
+        private const string Token = "tOkEn-for-a-test-0123";
+
         [Fact]
         public void A_track_message_travels_on_our_own_namespace()
         {
-            // The namespace must match the one the receiver registers, character for character; a mismatch
-            // is silent on both ends - the device simply never delivers the message.
             var msg = new ChromeCastMessages().GetStageTrackMessage(
-                StageUpdate.For(new NowPlayingTrack { Title = "Teardrop" }, null, null, true)!, "client-1", "web-1");
+                StageUpdate.For(new NowPlayingTrack { Title = "Teardrop" }, null, null, true)!, "client-1", "web-1", Token);
 
             Assert.Equal(Namespace, msg.Namespace);
         }
@@ -31,7 +28,7 @@ namespace KlangHub.Tests.Platform
                 new NowPlayingTrack { Title = "Teardrop", Artist = "Massive Attack", Album = "Mezzanine" },
                 "Wohnzimmer", "http://host/artwork.png", true)!;
 
-            var payload = new ChromeCastMessages().GetStageTrackMessage(update, "client-1", "web-1").PayloadUtf8;
+            var payload = new ChromeCastMessages().GetStageTrackMessage(update, "client-1", "web-1", Token).PayloadUtf8;
 
             Assert.Contains("\"type\":\"track\"", payload);
             Assert.Contains("\"title\":\"Teardrop\"", payload);
@@ -44,11 +41,9 @@ namespace KlangHub.Tests.Platform
         [Fact]
         public void Fields_we_do_not_know_are_left_out_entirely()
         {
-            // Not sent at all, rather than sent as null or "". The receiver merges what it is given and
-            // keeps the rest; a key that arrives empty would wipe a line it is showing correctly.
             var update = StageUpdate.For(new NowPlayingTrack { Title = "Teardrop" }, null, null, false)!;
 
-            var payload = new ChromeCastMessages().GetStageTrackMessage(update, "client-1", "web-1").PayloadUtf8;
+            var payload = new ChromeCastMessages().GetStageTrackMessage(update, "client-1", "web-1", Token).PayloadUtf8;
 
             Assert.DoesNotContain("artist", payload);
             Assert.DoesNotContain("album", payload);
@@ -58,7 +53,7 @@ namespace KlangHub.Tests.Platform
         [Fact]
         public void A_position_message_is_small_because_it_is_sent_often()
         {
-            var payload = new ChromeCastMessages().GetStagePositionMessage(134.5, 330, "client-1", "web-1").PayloadUtf8;
+            var payload = new ChromeCastMessages().GetStagePositionMessage(134.5, 330, "client-1", "web-1", Token).PayloadUtf8;
 
             Assert.Contains("\"type\":\"position\"", payload);
             Assert.Contains("134.5", payload);
@@ -69,7 +64,7 @@ namespace KlangHub.Tests.Platform
         [Fact]
         public void A_state_message_says_only_whether_it_is_playing()
         {
-            var payload = new ChromeCastMessages().GetStageStateMessage(false, "client-1", "web-1").PayloadUtf8;
+            var payload = new ChromeCastMessages().GetStageStateMessage(false, "client-1", "web-1", Token).PayloadUtf8;
 
             Assert.Contains("\"type\":\"state\"", payload);
             Assert.Contains("\"playing\":false", payload);
@@ -78,12 +73,79 @@ namespace KlangHub.Tests.Platform
         [Fact]
         public void Stage_messages_go_to_the_receiver_application_not_the_platform()
         {
-            // sender-0/receiver-0 is the device's own platform channel; our receiver lives at the transport
-            // id the RECEIVER_STATUS handed back, and a message sent to the platform never reaches it.
-            var msg = new ChromeCastMessages().GetStageStateMessage(true, "client-8123", "web-42");
+            var msg = new ChromeCastMessages().GetStageStateMessage(true, "client-8123", "web-42", Token);
 
             Assert.Equal("client-8123", msg.SourceId);
             Assert.Equal("web-42", msg.DestinationId);
+        }
+
+        [Theory]
+        [InlineData("track")]
+        [InlineData("position")]
+        [InlineData("state")]
+        public void Every_stage_message_carries_the_session_token(string kind)
+        {
+            var messages = new ChromeCastMessages();
+            var payload = kind switch
+            {
+                "track" => messages.GetStageTrackMessage(
+                    StageUpdate.For(new NowPlayingTrack { Title = "Teardrop" }, null, null, true)!,
+                    "client-1", "web-1", Token).PayloadUtf8,
+                "position" => messages.GetStagePositionMessage(12, 330, "client-1", "web-1", Token).PayloadUtf8,
+                _ => messages.GetStageStateMessage(true, "client-1", "web-1", Token).PayloadUtf8
+            };
+
+            Assert.Contains("\"token\":\"" + Token + "\"", payload);
+        }
+
+        [Fact]
+        public void A_stage_message_without_a_token_is_never_built()
+        {
+            var messages = new ChromeCastMessages();
+            var update = StageUpdate.For(new NowPlayingTrack { Title = "Teardrop" }, null, null, true)!;
+
+            Assert.Throws<ArgumentException>(() => messages.GetStageTrackMessage(update, "client-1", "web-1", ""));
+            Assert.Throws<ArgumentException>(() => messages.GetStagePositionMessage(1, 2, "client-1", "web-1", null!));
+            Assert.Throws<ArgumentException>(() => messages.GetStageStateMessage(true, "client-1", "web-1", "  "));
+        }
+
+        [Fact]
+        public void The_load_hands_the_receiver_the_token_it_will_have_to_see()
+        {
+            var meta = new KlangHub.Core.Casting.CastMediaMetadata
+            {
+                Title = "KlangHub",
+                Subtitle = "",
+                Album = "KlangHub",
+                ImageUrl = "http://192.168.1.5:8080/artwork.png",
+                ContentType = "audio/mpeg"
+            };
+
+            var payload = new ChromeCastMessages()
+                .GetLoadMessage("http://192.168.1.5:8080/", "client-1", "web-1", 7, meta, Token).PayloadUtf8;
+
+            Assert.Contains("\"customData\":{\"stageToken\":\"" + Token + "\"}", payload);
+        }
+
+        [Fact]
+        public void A_token_is_unguessable_and_belongs_to_one_session_only()
+        {
+            var first = StageToken.Create();
+            var second = StageToken.Create();
+
+            Assert.NotEqual(first, second);
+            Assert.True(first.Length >= 20, "128 bits, base64url: " + first.Length + " characters is not that");
+            Assert.Matches("^[A-Za-z0-9_-]+$", first);
+        }
+
+        [Fact]
+        public void A_blank_token_is_not_a_token()
+        {
+            Assert.False(StageToken.IsUsable(null));
+            Assert.False(StageToken.IsUsable(""));
+            Assert.False(StageToken.IsUsable("   "));
+            Assert.False(StageToken.IsUsable("short"));
+            Assert.True(StageToken.IsUsable(StageToken.Create()));
         }
     }
 }

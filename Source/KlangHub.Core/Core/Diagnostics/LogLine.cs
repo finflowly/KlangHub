@@ -4,23 +4,8 @@ using System.Text.RegularExpressions;
 
 namespace KlangHub.Core.Diagnostics
 {
-    /// <summary>
-    /// Turns one raw log message into a line somebody else can actually read.
-    ///
-    /// Written for the case that matters: a user we have never met sends us their log because casting
-    /// misbehaved. Three things decide whether that log is worth anything -
-    ///   every line carries the time, so events can be correlated (a stream dying, and an mDNS burst
-    ///     sixteen seconds earlier, only become a story when both are stamped);
-    ///   failures look like failures, not like ordinary chatter;
-    ///   the recurring status reports do not bury everything else.
-    /// The third is why the status messages are summarised: one MEDIA_STATUS is around 1500 characters, of
-    /// which the title, the artwork URL and the media block repeat unchanged every fifteen seconds, per
-    /// device. What actually varies is the player state, the position and the volume.
-    /// </summary>
     public static class LogLine
     {
-        /// <summary>A timestamp several call sites already embed, e.g. "out [08:33:19][192.168.8.198:8009]".
-        /// It is dropped in favour of the one this class puts in front, which has milliseconds.</summary>
         private static readonly Regex EmbeddedTime = new(
             @"^(?<lead>(in|out|ex)?\s*)\[\d{1,2}[:.]\d{2}[:.]\d{2}\]\s*",
             RegexOptions.Compiled | RegexOptions.CultureInvariant);
@@ -32,11 +17,13 @@ namespace KlangHub.Core.Diagnostics
         private static readonly Regex Request = new("\"requestId\":(?<v>\\d+)", RegexOptions.Compiled);
         private static readonly Regex ErrorCode = new("\"detailedErrorCode\":(?<v>\\d+)", RegexOptions.Compiled);
 
+        private static readonly Regex ApplicationId = new("\"appId\":\"(?<v>[^\"]*)\"", RegexOptions.Compiled);
+
         public enum Severity { Info, Warning, Error }
 
         public static string Format(string? message, DateTime now)
         {
-            var text = (message ?? string.Empty).Trim();
+            var text = WithoutSecrets((message ?? string.Empty).Trim());
             text = EmbeddedTime.Replace(text, "${lead}");
 
             var marker = SeverityOf(text) switch
@@ -49,8 +36,34 @@ namespace KlangHub.Core.Diagnostics
             return now.ToString("HH:mm:ss.fff", CultureInfo.InvariantCulture) + marker + Summarise(text);
         }
 
-        /// <summary>What kind of line this is. Only what the text itself proves - a message that merely
-        /// mentions an error state is not itself a failure.</summary>
+        public static string WithoutSecrets(string? message)
+        {
+            var text = message ?? string.Empty;
+            if (text.Length == 0)
+                return text;
+
+            return ApplicationId.Replace(text, match => "\"appId\":\"" + DescribeAppId(match.Groups["v"].Value) + "\"");
+        }
+
+        public static string DescribeAppId(string? appId)
+        {
+            var id = (appId ?? string.Empty).Trim();
+            if (id.Length == 0)
+                return string.Empty;
+
+            if (string.Equals(id, DefaultReceiverAppId, StringComparison.OrdinalIgnoreCase))
+                return DefaultReceiverAppId;
+
+            if (id.StartsWith("<custom, ", StringComparison.Ordinal) && id.EndsWith(">", StringComparison.Ordinal))
+                return id;
+
+            return "<custom, " + id.Length + " chars>";
+        }
+
+        private const string DefaultReceiverAppId = "CC1AD845";
+
+        public static bool IsFailure(string? message) => SeverityOf(message) != Severity.Info;
+
         public static Severity SeverityOf(string? message)
         {
             var text = message ?? string.Empty;
@@ -59,6 +72,10 @@ namespace KlangHub.Core.Diagnostics
 
             if (text.Contains("\"type\":\"ERROR\"", StringComparison.Ordinal)
                 || text.StartsWith("NO AUDIO", StringComparison.Ordinal))
+                return Severity.Error;
+
+            if (text.Contains("\"type\":\"LAUNCH_ERROR\"", StringComparison.Ordinal)
+                || text.Contains("LAUNCH_ERROR", StringComparison.Ordinal) && text.Contains("\"reason\"", StringComparison.Ordinal))
                 return Severity.Error;
 
             if (text.Contains("[ConnectError]", StringComparison.Ordinal)
@@ -70,16 +87,6 @@ namespace KlangHub.Core.Diagnostics
             return Severity.Info;
         }
 
-        /// <summary>
-        /// Collapses the two messages that repeat forever. Everything else - LOAD, LAUNCH, CONNECT, CLOSE,
-        /// a status that names a running application, and every message we write ourselves - is left exactly
-        /// as it was, because those are the ones worth reading in full.
-        /// </summary>
-        /// <summary>
-        /// What a Cast receiver's detailedErrorCode means. Without this the single most important line in a
-        /// failure report - the receiver saying WHY it stopped - is a bare number nobody looks up.
-        /// From the Cast Application Framework error codes.
-        /// </summary>
         public static string? ExplainErrorCode(int code) => code switch
         {
             100 => "the receiver could not identify the problem",
@@ -95,7 +102,6 @@ namespace KlangHub.Core.Diagnostics
 
         public static string Summarise(string message)
         {
-            // An error from the receiver is the most valuable line in the whole log. Spell it out.
             var error = ErrorCode.Match(message);
             if (error.Success && int.TryParse(error.Groups["v"].Value, out var code))
             {
@@ -104,7 +110,7 @@ namespace KlangHub.Core.Diagnostics
             }
 
             if (message.Contains("\"applications\"", StringComparison.Ordinal))
-                return message;      // a receiver status naming the running app is worth its length
+                return message;
 
             if (message.Contains("\"type\":\"MEDIA_STATUS\"", StringComparison.Ordinal))
             {
@@ -128,8 +134,6 @@ namespace KlangHub.Core.Diagnostics
             return message;
         }
 
-        /// <summary>Everything before the JSON - the direction, the endpoint and the state the sender was in.
-        /// That prefix is what a reader navigates by, so it always survives.</summary>
         private static string HeadOf(string message)
         {
             int brace = message.IndexOf('{');

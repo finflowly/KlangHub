@@ -7,12 +7,6 @@ using Xunit;
 
 namespace KlangHub.Tests.Ui
 {
-    /// <summary>
-    /// The room list is one translated string per language whose entries line up with a fixed array of
-    /// identities by POSITION - that is what keeps twenty rooms in twenty-four languages down to one resource
-    /// line each. The price is that a translation with a missing or extra entry would silently shift every
-    /// room by one and label the kitchen "Bathroom", so the counts are pinned here.
-    /// </summary>
     public class RoomPresetsTests
     {
         [Fact]
@@ -36,7 +30,6 @@ namespace KlangHub.Tests.Ui
             foreach (var code in new[] { "de", "fr", "es", "el", "bg", "fi" })
             {
                 var labels = RoomPresets.Labels(CultureInfo.GetCultureInfo(code));
-                // a language whose resource line is missing falls back to English - that is what this catches
                 Assert.False(labels.SequenceEqual(english), $"'{code}' still shows the English room list");
             }
         }
@@ -60,7 +53,6 @@ namespace KlangHub.Tests.Ui
         [Fact]
         public void A_room_keeps_its_identity_across_a_language_change()
         {
-            // named while the app spoke German, still recognised (and still drawn with a sofa) in English
             var previous = Thread.CurrentThread.CurrentUICulture;
             try
             {

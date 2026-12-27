@@ -417,7 +417,7 @@
     <value>ID tal-applikazzjoni</value>
   </data>
   <data name="Label_ReceiverAppIdHint_Text" xml:space="preserve">
-    <value>Ħalli vojt għar-riċevitur standard ta' Google. ID tiegħek turi l-isem u l-kuluri ta' KlangHub fuq it-TV.</value>
+    <value>Ħallih vojt għar-riċevitur standard ta' Google. ID tiegħek turi l-isem u l-kuluri ta' KlangHub fuq it-TV. Sakemm l-applikazzjoni ma tkunx ippubblikata, tinżel biss fuq apparati rreġistrati bħala apparati tat-test fil-konsol Cast.</value>
   </data>
   <data name="Card_Status_Playing_Text" xml:space="preserve">
     <value>Qed idoqq</value>
@@ -433,6 +433,15 @@
   </data>
   <data name="Card_Status_Paused_Text" xml:space="preserve">
     <value>Pawża</value>
+  </data>
+  <data name="Card_Status_ReceiverNotFound_Text" xml:space="preserve">
+    <value>Riċevitur mhux magħruf</value>
+  </data>
+  <data name="Card_Status_ReceiverIdInvalid_Text" xml:space="preserve">
+    <value>App ID mhux validu</value>
+  </data>
+  <data name="Card_Status_ReceiverUnavailable_Text" xml:space="preserve">
+    <value>Riċevitur irrifjutat</value>
   </data>
   <data name="Card_Status_Error_Text" xml:space="preserve">
     <value>Mhux disponibbli</value>
@@ -466,6 +475,9 @@
   </data>
   <data name="Card_Pill_Connecting_Text" xml:space="preserve">
     <value>jikkonnettja</value>
+  </data>
+  <data name="Card_Pill_CheckAppId_Text" xml:space="preserve">
+    <value>iċċekkja l-app id</value>
   </data>
   <data name="Card_Pill_Reconnect_Text" xml:space="preserve">
     <value>erġa' qabbad</value>

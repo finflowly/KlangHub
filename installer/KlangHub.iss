@@ -1,19 +1,9 @@
-﻿; KlangHub setup — Inno Setup script
-;
-; Builds a single installer that carries every European language it can and picks the right one by itself:
-; Inno matches the user's Windows UI language against the [Languages] list below and only asks when it
-; cannot (ShowLanguageDialog=auto). Each language is NAMED after its ISO code, so {language} is exactly the
-; code KlangHub expects — the app is launched with --lang={language} at the end of setup and therefore comes
-; up in the same language the installation just spoke.
-;
-; Build:  "%LOCALAPPDATA%\Programs\Inno Setup 6\ISCC.exe" installer\KlangHub.iss
-; Input:  publish\KlangHub-0.0.1-win-x64  (dotnet publish -c Release -r win-x64 --self-contained true)
-
+﻿
 #define AppName        "KlangHub"
-#define AppVersion     "0.0.1"
+#define AppVersion     "0.0.2"
 #define AppPublisher   "Neo & Trinity"
 #define AppExe         "KlangHub.exe"
-#define SourceDir      "..\publish\KlangHub-0.0.1-win-x64"
+#define SourceDir      "..\publish\KlangHub-0.0.2-win-x64"
 
 [Setup]
 AppId={{7C2F4E11-9A63-4D8B-B0F2-3E5A1C6D8B44}
@@ -21,7 +11,7 @@ AppName={#AppName}
 AppVersion={#AppVersion}
 AppVerName={#AppName} {#AppVersion}
 AppPublisher={#AppPublisher}
-VersionInfoVersion=0.0.1.0
+VersionInfoVersion=0.0.2.0
 DefaultDirName={autopf}\{#AppName}
 DefaultGroupName={#AppName}
 UninstallDisplayIcon={app}\{#AppExe}
@@ -35,38 +25,18 @@ WizardStyle=modern
 WizardSizePercent=120
 DisableProgramGroupPage=yes
 DisableWelcomePage=no
-; The brand artwork - the same picture the app wears and the Chromecast puts on the TV - in the sizes Inno
-; picks from per display scaling.
 WizardImageFile=wizard-large.bmp,wizard-large-125.bmp,wizard-large-150.bmp,wizard-large-200.bmp
 WizardSmallImageFile=wizard-small.bmp,wizard-small-125.bmp,wizard-small-150.bmp,wizard-small-200.bmp
 WizardImageStretch=yes
-; Per-user by default: no UAC prompt, no admin account needed. Anyone who wants it machine-wide can still
-; choose that in the dialog.
-; Per-user install: no UAC prompt, no admin account, and no grey "installation mode" system dialog in
-; front of the branded wizard.
 PrivilegesRequired=lowest
 ArchitecturesAllowed=x64compatible
 ArchitecturesInstallIn64BitMode=x64compatible
-; Setup itself follows Windows without asking - its own language dialog is a bare system window that would
-; break the look before the wizard even appears. The question is asked instead on the wizard's own first
-; page (see [Code]), in the app's palette, and that answer is what KlangHub is started with.
 ShowLanguageDialog=no
 LanguageDetectionMethod=uilanguage
-; A running KlangHub is closed and started again afterwards, without asking. The alternative is the
-; "Preparing to Install" page with its list of applications and two radio buttons - a question whose only
-; sensible answer is yes, in front of somebody who just wants the update. The app cooperates: since the
-; close handler honours CloseReason, the restart manager's request ends the process properly (stopping the
-; Cast sessions) instead of being swallowed by "minimize to tray" and then killed.
 CloseApplications=force
-; NOT restarted by the restart manager: the [Run] entry below already starts KlangHub, and with the
-; language setup just chose. Doing both left two instances running after every upgrade - and the restart
-; manager's copy would carry the OLD command line, so they would not even agree on the language.
 RestartApplications=no
 
 [Languages]
-; The language NAME is the ISO code on purpose - {language} is passed straight to KlangHub as --lang=.
-; Irish (ga) and Maltese (mt) have no Inno translation; those users get an English installer and can switch
-; the app itself to their language in Einstellungen - the app ships all 24 EU languages either way.
 Name: "en"; MessagesFile: "compiler:Default.isl"
 Name: "bg"; MessagesFile: "compiler:Languages\Bulgarian.isl"
 Name: "cs"; MessagesFile: "compiler:Languages\Czech.isl"
@@ -94,20 +64,9 @@ Name: "sv"; MessagesFile: "compiler:Languages\Swedish.isl"
 Name: "desktopicon"; Description: "{cm:CreateDesktopIcon}"; GroupDescription: "{cm:AdditionalIcons}"; Flags: unchecked
 
 [Files]
-; The whole publish tree, including every satellite assembly (one folder per language).
 Source: "{#SourceDir}\*"; DestDir: "{app}"; Flags: ignoreversion recursesubdirs createallsubdirs
-; MIT requires the licence to travel with the software - it is installed as a readable text file rather
-; than shown as a click-through nobody reads.
 Source: "..\LICENSE"; DestDir: "{app}"; DestName: "LICENSE.txt"; Flags: ignoreversion
 Source: "..\docs\THIRD-PARTY-LICENSES.md"; DestDir: "{app}"; Flags: ignoreversion
-; The copyleft licences themselves, not just a link to them: LGPL-2.1 s1, LGPL-3.0 s4 and MPL-1.1 s3.5
-; each ask that a copy of the licence accompany the distribution. FLAKE (FLAC), LAME (MP3) and
-; Ude.NetStandard (encoding detection) are all shipped under one of them.
-;
-; NOT skipifsourcedoesntexist. It was, on both lines above and below - which meant that if the files ever
-; went missing, ISCC would build a perfectly good installer that shipped three LGPL/MPL libraries without
-; the licence texts they require, and say nothing. The whole point of an obligation is that failing it is
-; loud. A missing file must break the build.
 Source: "..\licenses\*"; DestDir: "{app}\licenses"; Flags: ignoreversion
 
 [Icons]
@@ -115,7 +74,6 @@ Name: "{autoprograms}\{#AppName}"; Filename: "{app}\{#AppExe}"
 Name: "{autodesktop}\{#AppName}"; Filename: "{app}\{#AppExe}"; Tasks: desktopicon
 
 [Run]
-; Start in the language setup just used, not in whatever Windows happens to be set to.
 Filename: "{app}\{#AppExe}"; Parameters: "--lang={code:SelectedAppLanguage}"; \
   Description: "{cm:LaunchProgram,{#StringChange(AppName, '&', '&&')}}"; \
   Flags: nowait postinstall skipifsilent
@@ -124,8 +82,6 @@ Filename: "{app}\{#AppExe}"; Parameters: "--lang={code:SelectedAppLanguage}"; \
 Type: filesandordirs; Name: "{localappdata}\{#AppName}"
 
 [CustomMessages]
-; Shown instead of Inno's "Preparing to Install" page when KlangHub is running - one sentence
-; that says what will happen, rather than a list of applications and two radio buttons.
 en.ClosingTitle=KlangHub is running
 en.ClosingText=KlangHub is still running. Setup will close it now, install the update and start it again afterwards.
 de.ClosingTitle=KlangHub läuft noch
@@ -170,7 +126,6 @@ ro.ClosingTitle=KlangHub rulează
 ro.ClosingText=KlangHub rulează încă. Programul de instalare îl va închide acum, va instala actualizarea și îl va porni din nou.
 bg.ClosingTitle=KlangHub работи
 bg.ClosingText=KlangHub все още работи. Инсталацията ще затвори приложението, ще инсталира обновлението и ще го стартира отново.
-; The wizard's own language page. One line per installer language - Inno needs the active language covered.
 en.LangPageTitle=Language
 en.LangPageSubtitle=Which language should KlangHub speak?
 en.LangPageInfo=Choose the language for the app. You can change it any time in Settings.
@@ -238,14 +193,7 @@ bg.LangPageTitle=Език
 bg.LangPageSubtitle=На какъв език да говори KlangHub?
 bg.LangPageInfo=Избери езика на приложението. Можеш да го смениш по всяко време в настройките.
 
-
 [Code]
-{ ------------------------------------------------------------------------------------------------
-  The wizard wears KlangHub's own palette instead of the grey Windows default: deep ink surfaces,
-  ivory text, one amber accent. Inno draws its pages with ordinary VCL controls, so the theme is
-  applied by walking the form once and recolouring every control it owns - including the ones on
-  pages that are created later, which is why ThemeAll runs again on each page change.
-  ------------------------------------------------------------------------------------------------ }
 
 const
   clInk      = $14100E;  { #0E1014 - Pascal colours are $BBGGRR }
@@ -256,11 +204,9 @@ const
   clSlate    = $A69A8A;  { #8A9AA6 }
   clAmber    = $5AB6E8;  { #E8B65A }
 
-{ --- native title bar in the app's colours: the same DWM attributes MainForm sets --- }
 function DwmSetWindowAttribute(hwnd: HWND; attr: Integer; var value: Integer; size: Integer): Integer;
   external 'DwmSetWindowAttribute@dwmapi.dll stdcall delayload';
 
-{ the OS draws scroll bars itself; this is the same call MainForm uses to get the dark ones }
 function SetWindowTheme(hwnd: HWND; SubAppName: WideString; SubIdList: WideString): Integer;
   external 'SetWindowTheme@uxtheme.dll stdcall delayload';
 
@@ -272,8 +218,6 @@ begin
   end;
 end;
 
-{ Turns visual styles off for one control: a themed check box or radio button paints its own caption and
-  ignores Font.Color, which left the licence choices grey-on-ink. }
 procedure PlainTheme(C: TWinControl);
 begin
   try
@@ -296,7 +240,6 @@ begin
     V := clInk;                    { DWMWA_BORDER_COLOR - caption, border and client read as one shell }
     DwmSetWindowAttribute(H, 34, V, SizeOf(V));
   except
-    { older Windows builds simply keep the light caption }
   end;
 end;
 
@@ -337,9 +280,6 @@ begin
   end
   else if C is TRichEditViewer then
   begin
-    { Only the background here: assigning Font.Color re-formats the whole document and wipes out the
-      colours the RTF brought with it (see installer/make-license-rtf.ps1), which left the licence
-      near-black on ink. The text colour comes from the RTF's own colour table. }
     TRichEditViewer(C).Color := clInk2;
     DarkScrollbars(TRichEditViewer(C));
   end
@@ -367,7 +307,6 @@ begin
   end
   else if C is TNewNotebookPage then
     TNewNotebookPage(C).Color := clInk;
-  { the progress bar keeps the system rendering on purpose - a themed one cannot be recoloured reliably }
 end;
 
 procedure ThemeAll(Parent: TWinControl);
@@ -386,7 +325,6 @@ end;
 
 procedure StyleHeadings;
 begin
-  { the page title reads as the app's own display type, the description stays quiet }
   WizardForm.PageNameLabel.Font.Color := clIvory;
   WizardForm.PageNameLabel.Font.Size := 11;
   WizardForm.PageNameLabel.Font.Style := [fsBold];
@@ -399,20 +337,17 @@ begin
   WizardForm.FinishedHeadingLabel.Font.Size := 15;
   WizardForm.FinishedLabel.Font.Color := clSlate;
 
-  { one amber accent, on the line that separates the header from the page }
   WizardForm.Bevel.Visible := False;
   WizardForm.Bevel1.Visible := False;
   WizardForm.MainPanel.Color := clInk2;
   WizardForm.InnerPage.Color := clInk;
 end;
 
-
 var
   LangPage: TWizardPage;
   LangCombo: TNewListBox;
   LangCodes: array[0..23] of String;
 
-{ The 24 official EU languages, each under its own name - a language is only findable under its endonym. }
 procedure BuildLanguageTable;
 begin
   LangCodes[0]  := 'bg'; LangCodes[1]  := 'cs'; LangCodes[2]  := 'da'; LangCodes[3]  := 'de';
@@ -462,7 +397,6 @@ begin
   LangCombo.BorderStyle := bsNone;
   BuildLanguageTable;
 
-  { pre-select what setup itself detected, so the common case is just "Next" }
   Sel := 5; { en }
   for I := 0 to 23 do
     if LangCodes[I] = ActiveLanguage then
@@ -470,7 +404,6 @@ begin
   LangCombo.ItemIndex := Sel;
 end;
 
-// Referenced from [Run] via the code: constant - the language KlangHub is started in.
 function SelectedAppLanguage(Param: String): String;
 begin
   if (LangCombo <> nil) and (LangCombo.ItemIndex >= 0) then
@@ -478,15 +411,6 @@ begin
   else
     Result := ActiveLanguage;
 end;
-
-{ The .NET runtime is not fetched any more, and there is no longer anything to fetch.
-  KlangHub is published with --self-contained true, so every assembly it needs - hostfxr, coreclr,
-  the framework - is installed beside the program. The block that used to stand here detected a
-  machine-wide runtime and, finding none, downloaded some 57 MB from Microsoft into the temporary
-  directory and started it elevated: no checksum, no signature check, and a window between the
-  download finishing and the program starting in which anything running as this user could have
-  swapped the file for one of its own - and had it run as Administrator through a prompt the user had
-  every reason to accept. For a build that never needed the runtime at all. }
 
 function KlangHubIsRunning: Boolean;
 var
@@ -497,18 +421,6 @@ begin
                  '', SW_HIDE, ewWaitUntilTerminated, code) and (code = 0);
 end;
 
-{
-  Closes a running KlangHub before the files are replaced.
-
-  Inno's own restart manager asks the window to close, which a KlangHub set to "minimize to tray"
-  answers by hiding - so the close fails and the user is shown the "Preparing to Install" page: a list
-  of applications, an error icon and two radio buttons, in front of somebody who only wanted the
-  update. This does the job first, and says in one sentence what it is doing.
-
-  Polite first: taskkill without /F posts WM_CLOSE, which ends an ordinary KlangHub properly - stopping
-  its Cast sessions on the way out, so no television is left sitting on the Cast logo. Only an instance
-  that is still there after that is ended the hard way.
-}
 procedure CloseRunningKlangHub;
 var
   code, waited: Integer;
@@ -535,7 +447,6 @@ begin
   begin
     if KlangHubIsRunning then
     begin
-      { Told, not asked: there is only one sensible answer, and the wizard already has a Cancel button. }
       MsgBox(ExpandConstant('{cm:ClosingText}'), mbInformation, MB_OK);
       CloseRunningKlangHub;
     end;
@@ -555,13 +466,9 @@ end;
 
 procedure CurPageChanged(CurPageID: Integer);
 begin
-  { pages build their controls lazily - re-apply so nothing shows up in Windows grey }
   ThemeAll(WizardForm);
   StyleHeadings;
 
-  { The "preparing" page should never appear now that CloseApplications=force does the job silently. If it
-    ever does - a process that will not close - it must at least be readable: its radio buttons and list
-    are created by Inno itself and came out in Windows grey on ink. }
   if CurPageID = wpPreparing then
   begin
     WizardForm.PreparingLabel.Font.Color := clIvory;
@@ -579,7 +486,6 @@ end;
 
 procedure InitializeUninstallProgressForm();
 begin
-  { the uninstaller wears the same colours - anything else would look like a different product }
   UninstallProgressForm.Color := clInk;
   UninstallProgressForm.Font.Color := clIvory;
   ThemeAll(UninstallProgressForm);

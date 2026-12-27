@@ -10,37 +10,18 @@ using System.Text.Json.Serialization;
 
 namespace KlangHub.Application
 {
-    /// <summary>
-    /// Get all device info with:
-    /// http://<ip>:8008/setup/eureka_info?params=version,audio,name,build_info,detail,device_info,net,wifi,setup,settings,opt_in,opencast,multizone,proxy,night_mode_params,user_eq,room_equalizer&options=detail
-    /// </summary>
     public static class DeviceInformation
     {
-        /// <summary>
-        /// One client for the whole program, not one per request.
-        /// <para>
-        /// A new HttpClient was built for every device on every fifteen-second poll and never disposed.
-        /// Each one opens its own connection and leaves it in TIME_WAIT: six speakers came to some
-        /// fourteen hundred sockets an hour, which is the well-worn path to a machine that runs out of
-        /// ports and cannot open any connection at all.
-        /// </para>
-        /// <para>
-        /// MaxResponseContentBufferSize is the other half. The reply is read whole into memory, and it
-        /// comes from a device on the network: without a limit, something that answers on port 8008 and
-        /// never stops answering takes the process's memory with it.
-        /// </para>
-        /// </summary>
         private static readonly HttpClient Http = new HttpClient(new SocketsHttpHandler
         {
-            PooledConnectionLifetime = TimeSpan.FromMinutes(2),   // so a device that moves to a new address is noticed
-            AllowAutoRedirect = false,                            // a setup endpoint has no business redirecting us
+            PooledConnectionLifetime = TimeSpan.FromMinutes(2),
+            AllowAutoRedirect = false,
         })
         {
             Timeout = TimeSpan.FromSeconds(5),
             MaxResponseContentBufferSize = 1024 * 1024,
         };
 
-        /// <summary>The setup endpoint, which both callers below ask for.</summary>
         private static string EurekaUrl(string? ipAddress)
             => $"http://{UrlHost(ipAddress)}:8008/setup/eureka_info?params=version,audio,name,build_info,detail,device_info,net,wifi,setup,settings,opt_in,opencast,multizone,proxy,night_mode_params,user_eq,room_equalizer&options=detail";
 
@@ -59,9 +40,6 @@ namespace KlangHub.Application
                     }
                     else
                     {
-                        // Many Cast targets (TV-integrated Cast, soundbars, third-party devices) do not serve
-                        // Google's :8008 eureka_info setup endpoint, yet are perfectly castable over :8009.
-                        // Don't silently drop them - fall back to adding from the mDNS announcement.
                         logger?.Log($"eureka_info for {discoveredDevice?.IPAddress} returned HTTP {(int)response.StatusCode}; adding via mDNS fallback.");
                         onFailed?.Invoke();
                     }
@@ -74,18 +52,12 @@ namespace KlangHub.Application
             });
         }
 
-        /// <summary>
-        /// Check if the device is on.
-        /// </summary>
-        /// <param name="discoveredDevice"></param>
-        /// <param name="callback"></param>
         public static Action CheckDeviceIsOn(DiscoveredDevice discoveredDevice, Action<DiscoveredDevice> callback, ILogger logger)
         {
             return (async () => {
                 var ipAddress = discoveredDevice.IPAddress;
                 try
                 {
-                    // Check if the device is on.
                     var response = await Http.GetAsync(EurekaUrl(ipAddress));
                     if (response.StatusCode == HttpStatusCode.OK)
                     {
@@ -100,9 +72,6 @@ namespace KlangHub.Application
             });
         }
 
-        /// <summary>Build a URL host from an IP: bracket an IPv6 literal and strip its %zone (a raw IPv6 gave
-        /// the historical "Invalid URI", and a ULA/global scope id makes the HTTP GET fail like the :8009
-        /// connect did). IPv4 is returned unchanged.</summary>
         private static string UrlHost(string? ip)
         {
             var host = Ipv4Recovery.Normalize(ip);

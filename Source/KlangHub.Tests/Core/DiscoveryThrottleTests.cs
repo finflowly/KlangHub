@@ -6,7 +6,7 @@ namespace KlangHub.Tests.Core
 {
     public class DiscoveryThrottleTests
     {
-        private const long T0 = 4_000_000;   // a monotonic tick count, not a wall clock
+        private const long T0 = 4_000_000;
         private const string Soundbar = "b66d62a40abc22dafc6b319c8347d54e";
         private const string Fingerprint = "192.168.8.198:8009|md=Q995GD";
 
@@ -86,9 +86,6 @@ namespace KlangHub.Tests.Core
         [Fact]
         public void A_casting_device_is_throttled_just_like_an_idle_one()
         {
-            // The TXT record's "rs" and "st" change the moment we cast to a speaker. Comparing the whole
-            // record made every announcement look new for exactly the devices that were busy decoding
-            // audio - the ones this class exists to leave alone.
             const string idle = "id=b66d;cd=X;rm=;ve=05;md=Q995GD;fn=Soundbar;ca=199172;st=0;rs=";
             const string casting = "id=b66d;cd=X;rm=;ve=05;md=Q995GD;fn=Soundbar;ca=199172;st=1;rs=Casting: KlangHub";
 

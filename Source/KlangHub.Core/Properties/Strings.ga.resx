@@ -417,7 +417,7 @@
     <value>Aitheantas feidhmchláir</value>
   </data>
   <data name="Label_ReceiverAppIdHint_Text" xml:space="preserve">
-    <value>Fág folamh do ghlacadóir caighdeánach Google. Taispeánann d'aitheantas féin ainm agus dathanna KlangHub.</value>
+    <value>Fág folamh é don ghlacadóir caighdeánach ó Google. Taispeánann do ID féin ainm agus dathanna KlangHub ar an teilifís. Fad is nach bhfuil an feidhmchlár foilsithe, ní lódálann sé ach ar ghléasanna atá cláraithe mar ghléasanna tástála sa chonsól Cast.</value>
   </data>
   <data name="Card_Status_Playing_Text" xml:space="preserve">
     <value>Ag seinm</value>
@@ -433,6 +433,15 @@
   </data>
   <data name="Card_Status_Paused_Text" xml:space="preserve">
     <value>Ar sos</value>
+  </data>
+  <data name="Card_Status_ReceiverNotFound_Text" xml:space="preserve">
+    <value>Glacadóir anaithnid</value>
+  </data>
+  <data name="Card_Status_ReceiverIdInvalid_Text" xml:space="preserve">
+    <value>App ID neamhbhailí</value>
+  </data>
+  <data name="Card_Status_ReceiverUnavailable_Text" xml:space="preserve">
+    <value>Diúltaíodh don ghlacadóir</value>
   </data>
   <data name="Card_Status_Error_Text" xml:space="preserve">
     <value>Dorochtana</value>
@@ -466,6 +475,9 @@
   </data>
   <data name="Card_Pill_Connecting_Text" xml:space="preserve">
     <value>ag nascadh</value>
+  </data>
+  <data name="Card_Pill_CheckAppId_Text" xml:space="preserve">
+    <value>seiceáil app id</value>
   </data>
   <data name="Card_Pill_Reconnect_Text" xml:space="preserve">
     <value>athnasc</value>

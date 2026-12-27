@@ -5,11 +5,6 @@ using Xunit;
 
 namespace KlangHub.Tests.NowPlaying
 {
-    /// <summary>
-    /// Finding a picture for the piece that is playing. The rule from the prompt is absolute: never leave a
-    /// generic placeholder standing while an actual cover exists somewhere - so this looks in the file, then
-    /// beside it, and only gives up when there is genuinely nothing.
-    /// </summary>
     public class CoverHuntTests : IDisposable
     {
         private readonly string folder = Path.Combine(Path.GetTempPath(), "klanghub-cover-" + Guid.NewGuid().ToString("N"));
@@ -18,10 +13,9 @@ namespace KlangHub.Tests.NowPlaying
 
         public void Dispose()
         {
-            try { Directory.Delete(folder, recursive: true); } catch { /* a temp folder that stays is not worth failing a test over */ }
+            try { Directory.Delete(folder, recursive: true); } catch {  }
         }
 
-        /// <summary>The smallest thing that is unmistakably a PNG.</summary>
         private static byte[] TinyPng() => Convert.FromBase64String(
             "iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mP8z8BQDwAEhQGAhKmMIQAAAABJRU5ErkJggg==");
 
@@ -78,8 +72,6 @@ namespace KlangHub.Tests.NowPlaying
         [Fact]
         public void Prefers_the_picture_inside_the_file()
         {
-            // The embedded picture belongs to this track; the one in the folder belongs to the album, and on
-            // a compilation those are not the same thing.
             var audio = WriteWav("song.wav");
             var embedded = TinyPng();
             var track = new ATL.Track(audio);
@@ -95,7 +87,6 @@ namespace KlangHub.Tests.NowPlaying
         [Fact]
         public void Nothing_to_find_means_nothing_returned()
         {
-            // The caller then keeps the branded artwork - a deliberate screen, not a broken one.
             Assert.Null(CoverHunt.Find(WriteWav("song.wav")));
         }
 

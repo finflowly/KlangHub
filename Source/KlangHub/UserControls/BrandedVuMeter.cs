@@ -7,11 +7,6 @@ using KlangHub.Classes;
 
 namespace KlangHub.UserControls
 {
-    /// <summary>
-    /// Branded input-level meter: a vertical segmented amber bar on dark that echoes the hi-fi console look,
-    /// with a falling ivory peak cap. Fed a linear 0..1 peak amplitude (same feed as the old NAudio meter),
-    /// smoothed on a timer so the display rises fast and decays gently.
-    /// </summary>
     public sealed class BrandedVuMeter : Control
     {
         private float amplitude;
@@ -33,7 +28,6 @@ namespace KlangHub.UserControls
         [DefaultValue(0f), DesignerSerializationVisibility(DesignerSerializationVisibility.Hidden)]
         public float Amplitude { get => amplitude; set => amplitude = Math.Clamp(value, 0f, 1f); }
 
-        // kept only so the designer's initializer (ported from the old NAudio VolumeMeter) still compiles
         [DefaultValue(18f), DesignerSerializationVisibility(DesignerSerializationVisibility.Hidden)]
         public float MaxDb { get; set; } = 18f;
         [DefaultValue(-60f), DesignerSerializationVisibility(DesignerSerializationVisibility.Hidden)]

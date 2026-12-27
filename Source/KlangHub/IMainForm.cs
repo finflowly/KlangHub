@@ -57,7 +57,6 @@ namespace KlangHub
         void SetGroupByRoom(bool groupByRoom);
         void SetReceiverAppId(string appId);
 
-        /// <summary>The metadata switches and the now-playing file path, as the user left them.</summary>
         bool GetReadFileTags();
 
         bool GetReadWindowsNowPlaying();

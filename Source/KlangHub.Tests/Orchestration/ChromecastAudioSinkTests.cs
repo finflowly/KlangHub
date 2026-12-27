@@ -1,18 +1,15 @@
 using System.Linq;
-using KlangHub.Application;                 // IDevices
-using KlangHub.Application.Orchestration;   // ChromecastAudioSink
-using KlangHub.Core.Audio;                  // AudioFrame, AudioFormat
-using KlangHub.Core.Diagnostics;            // ILogger
-using KlangHub.Core.Models;                 // SupportedStreamFormat
-using KlangHub.Platform.Audio;              // Mp3Encoder (reference)
+using KlangHub.Application;
+using KlangHub.Application.Orchestration;
+using KlangHub.Core.Audio;
+using KlangHub.Core.Diagnostics;
+using KlangHub.Core.Models;
+using KlangHub.Platform.Audio;
 using NSubstitute;
 using Xunit;
 
 namespace KlangHub.Tests.Orchestration
 {
-    // 2.2b-M2-3: the byte-equivalence check for the audio-sink extraction. The Chromecast encode logic was
-    // moved verbatim out of the Orchestrator into ChromecastAudioSink; these assert the bytes it forwards
-    // to IDevices are identical to the pre-M2 path (WAV passthrough, MP3 == a reference encoder).
     public class ChromecastAudioSinkTests
     {
         private static (ChromecastAudioSink sink, IDevices devices) NewSink()
@@ -44,7 +41,7 @@ namespace KlangHub.Tests.Orchestration
             devices.When(d => d.OnRecordingDataAvailable(Arg.Any<byte[]>(), Arg.Any<AudioFormat>(), Arg.Any<int>(), Arg.Any<SupportedStreamFormat>()))
                    .Do(ci => forwarded = ci.Arg<byte[]>());
 
-            var pcm = new byte[176400];   // 1s @ 44.1k/16/stereo of silence -> guarantees LAME output
+            var pcm = new byte[176400];
             var format = new AudioFormat(44100, 16, 2);
 
             sink.Write(new AudioFrame(pcm, 44100, 16, 2));

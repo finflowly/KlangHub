@@ -4,10 +4,6 @@ using Xunit;
 
 namespace KlangHub.Tests.NowPlaying
 {
-    /// <summary>
-    /// The five merge rules from the spec. Together they are what stands between a listener and the
-    /// "Unknown / empty cover / raw file name" screen the whole stage exists to avoid.
-    /// </summary>
     public class NowPlayingCascadeTests
     {
         [Fact]
@@ -19,8 +15,6 @@ namespace KlangHub.Tests.NowPlaying
         [Fact]
         public void Fields_are_merged_one_by_one_not_track_by_track()
         {
-            // Rule 1. The artist comes from the now-playing file, the album from the tags, and the stage
-            // gets both - neither source has to be complete on its own.
             var cascade = new NowPlayingCascade();
             cascade.Contribute(MetadataSource.NowPlayingFile, new NowPlayingTrack { Title = "Teardrop", Artist = "Massive Attack" });
             cascade.Contribute(MetadataSource.FileTags, new NowPlayingTrack { Title = "Teardrop", Album = "Mezzanine" });
@@ -32,7 +26,6 @@ namespace KlangHub.Tests.NowPlaying
         [Fact]
         public void A_better_source_replaces_a_weaker_one()
         {
-            // Rule 2. The file name guessed "03 Teardrop"; the tags know better.
             var cascade = new NowPlayingCascade();
             cascade.Contribute(MetadataSource.FileName, new NowPlayingTrack { Title = "03 Teardrop" });
             cascade.Contribute(MetadataSource.FileTags, new NowPlayingTrack { Title = "Teardrop" });
@@ -43,7 +36,6 @@ namespace KlangHub.Tests.NowPlaying
         [Fact]
         public void A_weaker_source_never_undoes_a_better_one()
         {
-            // Rule 2, the other way round - and the order sources answer in is not ours to control.
             var cascade = new NowPlayingCascade();
             cascade.Contribute(MetadataSource.FileTags, new NowPlayingTrack { Title = "Teardrop" });
             cascade.Contribute(MetadataSource.FileName, new NowPlayingTrack { Title = "03 Teardrop" });
@@ -54,7 +46,6 @@ namespace KlangHub.Tests.NowPlaying
         [Fact]
         public void An_empty_value_never_overwrites_a_known_one()
         {
-            // Rule 3. This is what stops placeholders from flickering on a four-metre screen.
             var cascade = new NowPlayingCascade();
             cascade.Contribute(MetadataSource.NowPlayingFile, new NowPlayingTrack { Title = "Teardrop", Artist = "Massive Attack" });
             cascade.Contribute(MetadataSource.FileTags, new NowPlayingTrack { Title = "Teardrop", Artist = "   " });
@@ -65,7 +56,6 @@ namespace KlangHub.Tests.NowPlaying
         [Fact]
         public void A_source_may_correct_itself()
         {
-            // Rule 4. Without this a player could never fix its own mistake.
             var cascade = new NowPlayingCascade();
             cascade.Contribute(MetadataSource.SystemMediaControls, new NowPlayingTrack { Title = "Teardrop", Artist = "Massive Atack" });
             cascade.Contribute(MetadataSource.SystemMediaControls, new NowPlayingTrack { Title = "Teardrop", Artist = "Massive Attack" });
@@ -76,7 +66,6 @@ namespace KlangHub.Tests.NowPlaying
         [Fact]
         public void A_new_track_clears_what_was_known_about_the_old_one()
         {
-            // Rule 5. Otherwise the previous album hangs off the new piece.
             var cascade = new NowPlayingCascade();
             cascade.Contribute(MetadataSource.FileTags, new NowPlayingTrack { Title = "Teardrop", Album = "Mezzanine", Artist = "Massive Attack" });
             cascade.Contribute(MetadataSource.SystemMediaControls, new NowPlayingTrack { Title = "Xtal", Artist = "Aphex Twin" });
@@ -89,7 +78,6 @@ namespace KlangHub.Tests.NowPlaying
         [Fact]
         public void Enrichment_keeps_everything_that_was_already_known()
         {
-            // The counterpart to rule 5: this must NOT clear, or the stage loses the album it just learned.
             var cascade = new NowPlayingCascade();
             cascade.Contribute(MetadataSource.FileTags, new NowPlayingTrack { Title = "Teardrop", Album = "Mezzanine" });
             cascade.Contribute(MetadataSource.SystemMediaControls, new NowPlayingTrack { Title = "Teardrop", Artist = "Massive Attack" });
@@ -113,7 +101,6 @@ namespace KlangHub.Tests.NowPlaying
         [Fact]
         public void Stays_quiet_when_nothing_actually_changed()
         {
-            // The sources poll. Re-announcing an unchanged track would reload the receiver over and over.
             var cascade = new NowPlayingCascade();
             cascade.Contribute(MetadataSource.FileTags, new NowPlayingTrack { Title = "Teardrop" });
 
@@ -127,8 +114,6 @@ namespace KlangHub.Tests.NowPlaying
         [Fact]
         public void Reports_whether_the_scene_may_cut()
         {
-            // The consumer needs to tell "same track, now with an artist" from "different piece" - one is a
-            // soft update, the other is a fresh LOAD.
             var cascade = new NowPlayingCascade();
             cascade.Contribute(MetadataSource.FileName, new NowPlayingTrack { Title = "Teardrop" });
 
@@ -139,8 +124,6 @@ namespace KlangHub.Tests.NowPlaying
         [Fact]
         public void A_guessed_name_may_not_claim_a_track_change()
         {
-            // Without this rule a tidy title read from the tags is thrown away and replaced by the raw
-            // "03 Teardrop" off the disc - the exact screen the stage exists to avoid.
             var cascade = new NowPlayingCascade();
             cascade.Contribute(MetadataSource.FileTags, new NowPlayingTrack { Title = "Teardrop", Album = "Mezzanine" });
 
@@ -153,7 +136,6 @@ namespace KlangHub.Tests.NowPlaying
         [Fact]
         public void A_guessed_name_from_a_different_file_is_still_a_track_change()
         {
-            // The one hard fact a guess carries: another file is another recording.
             var cascade = new NowPlayingCascade();
             cascade.Contribute(MetadataSource.FileTags, new NowPlayingTrack { Title = "Teardrop", Album = "Mezzanine", FilePath = @"D:\Musik\03.flac" });
 

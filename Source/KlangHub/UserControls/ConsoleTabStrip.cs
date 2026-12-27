@@ -9,17 +9,6 @@ using KlangHub.Classes;
 
 namespace KlangHub.UserControls
 {
-    /// <summary>
-    /// The console tab strip from the approved UI concept — a flat, borderless band of tabs where the active
-    /// one is a lifted panel carrying a 2-px amber top edge.
-    /// <para>
-    /// It deliberately replaces the stock <see cref="TabControl"/>: that control paints a native 3D body
-    /// frame around its pages which owner-drawing cannot reach (it is the source of the light hairline that
-    /// framed the whole window), and its tab row is themed by the OS. Here the strip is a plain owner-drawn
-    /// control and the pages are ordinary <see cref="Panel"/>s it shows/hides — so nothing native is left to
-    /// bleed through.
-    /// </para>
-    /// </summary>
     public sealed class ConsoleTabStrip : Control
     {
         private sealed class Item
@@ -30,9 +19,9 @@ namespace KlangHub.UserControls
             public Rectangle Bounds { get; set; }
         }
 
-        private const int StripH = 44;   // 10 px breathing room above a 34-px tab
+        private const int StripH = 44;
         private const int TabH = 34;
-        private const int PadX = 18;     // text inset left/right inside a tab
+        private const int PadX = 18;
         private const int MinTabW = 104;
         private const int FirstX = 14;
 
@@ -59,7 +48,6 @@ namespace KlangHub.UserControls
             base.Dispose(disposing);
         }
 
-        /// <summary>Registers a page. The first registered page starts selected; the rest are hidden.</summary>
         public void AddTab(Control page, string text)
         {
             page.Dock = DockStyle.Fill;
@@ -68,7 +56,6 @@ namespace KlangHub.UserControls
             Invalidate();
         }
 
-        /// <summary>Retitles a page's tab (the strings are re-applied on every language change).</summary>
         public void SetTabText(Control page, string text)
         {
             var it = items.FirstOrDefault(i => i.Page == page);
@@ -77,8 +64,6 @@ namespace KlangHub.UserControls
             Invalidate();
         }
 
-        /// <summary>Shows/hides a whole page (used for the optional Protokoll tab). Hiding the selected page
-        /// falls back to the first visible one, so the window is never left blank.</summary>
         public void SetTabShown(Control page, bool shown)
         {
             var it = items.FirstOrDefault(i => i.Page == page);
@@ -95,8 +80,6 @@ namespace KlangHub.UserControls
 
         public Control? SelectedPage => selected >= 0 && selected < items.Count ? items[selected].Page : null;
 
-        /// <summary>Moves the selection to the next/previous VISIBLE tab, wrapping around - the keyboard
-        /// behaviour the stock TabControl gave us for free (Ctrl+Tab / Ctrl+Shift+Tab).</summary>
         public bool StepSelection(int direction)
         {
             int shown = items.Count(i => i.Shown);
@@ -148,8 +131,6 @@ namespace KlangHub.UserControls
                 x += w + 2;
             }
 
-            // The strip's own floor blends into the page: draw the ink-coloured seat under the selected tab so
-            // the tab and the page below read as one surface (the concept's "lifted panel" look).
             using var seat = new SolidBrush(Theme.Ink);
             var sel = selected >= 0 && selected < items.Count ? items[selected].Bounds : Rectangle.Empty;
             if (!sel.IsEmpty) g.FillRectangle(seat, sel.Left, Height - 2, sel.Width, 2);
@@ -157,7 +138,7 @@ namespace KlangHub.UserControls
 
         private void DrawTab(Graphics g, Rectangle r, string text, bool active, bool hover)
         {
-            var face = new RectangleF(r.X, r.Y, r.Width, r.Height + 6); // over-hang; bottom corners clipped away
+            var face = new RectangleF(r.X, r.Y, r.Width, r.Height + 6);
             if (active)
             {
                 using var path = TopRounded(face, 9f);
@@ -177,7 +158,6 @@ namespace KlangHub.UserControls
                 TextFormatFlags.HorizontalCenter | TextFormatFlags.VerticalCenter | TextFormatFlags.NoPrefix);
         }
 
-        /// <summary>A rectangle rounded on the top two corners only — a tab, not a pill.</summary>
         private static GraphicsPath TopRounded(RectangleF r, float radius)
         {
             float d = radius * 2f;

@@ -12,9 +12,6 @@ namespace KlangHub.Discover
         public string Name { get; set; } = null!;
         public string IPAddress { get; set; } = null!;
 
-        /// <summary>All addresses (IPv4 + IPv6) seen for this device across mDNS announcements + eureka, so a
-        /// device discovered over IPv6 can still be matched to its IPv4 stream-connect-back socket. Runtime-only
-        /// (not persisted). <see cref="IPAddress"/> stays the "primary" used for eureka/:8009.</summary>
         [XmlIgnore]
         public List<string> Addresses { get; set; } = new List<string>();
         public int Port { get; set; }
@@ -45,20 +42,11 @@ namespace KlangHub.Discover
             }
         }
 
-        /// <summary>
-        /// The hardware model this endpoint announces in its mDNS TXT record ("md=Google Nest Audio").
-        /// <see cref="Headers"/> holds those tokens as one serialized string, so read up to the next quote or
-        /// separator. Null for groups (their "model" is the literal "Google Cast Group") and when nothing is
-        /// announced - the UI then falls back to a generic subtitle rather than showing a fragment.
-        /// </summary>
         [XmlIgnore]
         public string? ModelName
         {
             get
             {
-                // eureka is the better source when it has been fetched (it names the real product, e.g.
-                // "Harman Kardon Enchant"); the mDNS TXT record is the fallback for groups and for devices
-                // whose eureka_info call has not landed yet.
                 var mf = Eureka?.DeviceInfo?.Manufacturer?.Trim();
                 var md = Eureka?.DeviceInfo?.Model_name?.Trim();
                 if (!string.IsNullOrEmpty(md))

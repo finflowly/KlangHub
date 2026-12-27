@@ -417,7 +417,7 @@
     <value>Applicatie-ID</value>
   </data>
   <data name="Label_ReceiverAppIdHint_Text" xml:space="preserve">
-    <value>Laat leeg voor de standaardontvanger van Google. Een eigen ID toont naam en kleuren van KlangHub op tv.</value>
+    <value>Laat leeg voor Googles standaardontvanger. Een eigen ID toont de naam en kleuren van KlangHub op de tv. Zolang de toepassing niet is gepubliceerd, laadt zij alleen op apparaten die in de Cast-console als testapparaat zijn geregistreerd.</value>
   </data>
   <data name="Card_Status_Playing_Text" xml:space="preserve">
     <value>Speelt af</value>
@@ -433,6 +433,15 @@
   </data>
   <data name="Card_Status_Paused_Text" xml:space="preserve">
     <value>Gepauzeerd</value>
+  </data>
+  <data name="Card_Status_ReceiverNotFound_Text" xml:space="preserve">
+    <value>Ontvanger onbekend</value>
+  </data>
+  <data name="Card_Status_ReceiverIdInvalid_Text" xml:space="preserve">
+    <value>App-ID ongeldig</value>
+  </data>
+  <data name="Card_Status_ReceiverUnavailable_Text" xml:space="preserve">
+    <value>Ontvanger geweigerd</value>
   </data>
   <data name="Card_Status_Error_Text" xml:space="preserve">
     <value>Onbereikbaar</value>
@@ -466,6 +475,9 @@
   </data>
   <data name="Card_Pill_Connecting_Text" xml:space="preserve">
     <value>verbinden</value>
+  </data>
+  <data name="Card_Pill_CheckAppId_Text" xml:space="preserve">
+    <value>app-id controleren</value>
   </data>
   <data name="Card_Pill_Reconnect_Text" xml:space="preserve">
     <value>opnieuw verbinden</value>

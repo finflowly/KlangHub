@@ -6,21 +6,6 @@ using Xunit;
 
 namespace KlangHub.Tests.UserControls
 {
-    /// <summary>
-    /// The amber chevron has to sit on the button that actually opens the list.
-    /// <para>
-    /// It did not. The chevron was centred on a button rectangle the control worked out for itself from a
-    /// fixed width of 30 pixels - which is roughly right for a <c>DropDownList</c>, the shape the settings
-    /// page uses. The room picker in the speaker popup is an <em>editable</em> combo, and Windows draws
-    /// that button seventeen pixels wide. Measured on a 240-pixel field: the OS button runs from 221 to
-    /// 238, the edit control from 3 to 220, and the chevron was painted around 219 - inside the text box,
-    /// two pixels short of the button.
-    /// </para>
-    /// <para>
-    /// So clicking the arrow put the caret in the text and selected the room name, and the list never
-    /// appeared. Nothing was broken about the list: the arrow was simply not the button.
-    /// </para>
-    /// </summary>
     public class DarkComboBoxChevronTests
     {
         [StructLayout(LayoutKind.Sequential)]
@@ -77,8 +62,6 @@ namespace KlangHub.Tests.UserControls
         [Fact]
         public void The_painted_band_covers_the_whole_of_the_native_button()
         {
-            // Whatever the OS paints there is light, and has to be hidden completely - a leftover edge
-            // shows as a stray pale sliver against the dark field.
             var (box, host) = AnEditableCombo();
             using (host)
             {
@@ -94,8 +77,6 @@ namespace KlangHub.Tests.UserControls
         [Fact]
         public void A_closed_list_combo_still_gets_a_sensible_band()
         {
-            // The settings page uses DropDownList, whose button Windows draws differently. The band must
-            // stay on the right-hand side and inside the control either way.
             using var host = new Form { ClientSize = new System.Drawing.Size(300, 80) };
             var box = new DarkComboBox
             {
@@ -115,8 +96,6 @@ namespace KlangHub.Tests.UserControls
         [Fact]
         public void A_combo_without_a_window_yet_still_answers()
         {
-            // OnPaint can run before the handle exists on some layout paths; asking Windows then is not an
-            // option, so there has to be a sane answer without it.
             using var box = new DarkComboBox { Bounds = new System.Drawing.Rectangle(0, 0, 240, 30) };
 
             var band = box.DropDownButtonBounds;

@@ -7,12 +7,6 @@ using KlangHub.Classes;
 
 namespace KlangHub.UserControls
 {
-    /// <summary>
-    /// An owner-drawn toggle switch that <b>is</b> a <see cref="CheckBox"/> — so every existing binding on the
-    /// settings page (Checked, CheckedChanged, Text, Dock, AutoSize) keeps working unchanged; only the look
-    /// changes to a premium amber switch with the label on the left and the switch on the right. Replaces the
-    /// stock Windows check glyph that made the page read as dated.
-    /// </summary>
     public sealed class ToggleSwitch : CheckBox
     {
         private const int SwW = 42, SwH = 22, RowH = 34;
@@ -43,7 +37,6 @@ namespace KlangHub.UserControls
             g.SmoothingMode = SmoothingMode.AntiAlias;
             g.TextRenderingHint = TextRenderingHint.ClearTypeGridFit;
 
-            // owner-paint the ancestor's background (walk up past transparent panels)
             var bg = Theme.Ink;
             for (var p = Parent; p != null; p = p.Parent)
                 if (p.BackColor.A == 255) { bg = p.BackColor; break; }

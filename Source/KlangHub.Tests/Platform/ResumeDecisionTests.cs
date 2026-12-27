@@ -1,14 +1,8 @@
-using KlangHub.Communication;
+﻿using KlangHub.Communication;
 using Xunit;
 
 namespace KlangHub.Tests.Platform
 {
-    /// <summary>
-    /// While the user wants to hear something, the status timer keeps nudging every device back towards
-    /// playing. Which nudge a device gets depends on where it stands - and one state must get no nudge at
-    /// all: a device that is waiting for somebody to approve the launch on its own screen. Asking again
-    /// does not make the person any faster, it only replaces the question they were about to answer.
-    /// </summary>
     public class ResumeDecisionTests
     {
         [Theory]
@@ -46,11 +40,12 @@ namespace KlangHub.Tests.Platform
             Assert.Equal(ResumeAction.None, ResumeDecision.ForState(state));
         }
 
-        /// <summary>
-        /// The Enchant on 2026-09-05: nine LAUNCH requests over five minutes, none of them answered, because
-        /// the device was waiting for a person - not for another request. This is the assertion that stops
-        /// that from happening again.
-        /// </summary>
+        [Fact]
+        public void Stops_asking_a_device_that_has_refused_the_receiver()
+        {
+            Assert.Equal(ResumeAction.None, ResumeDecision.ForState(DeviceState.ReceiverNotAvailable));
+        }
+
         [Fact]
         public void Sends_no_second_launch_while_the_device_waits_for_approval()
         {

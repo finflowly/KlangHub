@@ -4,15 +4,8 @@ using Xunit;
 
 namespace KlangHub.Tests.UserControls
 {
-    /// <summary>
-    /// The room fader accepted a click by its height alone, which made the whole width of the bar behave
-    /// like the fader - including the read-only percent figure on the right, whose x lies past the end of
-    /// the track and therefore clamped to 100 %. One click on a text label, every uncapped speaker in the
-    /// room at full volume. These tests pin the rule on both axes.
-    /// </summary>
     public class RoomBarTrackHitTests
     {
-        // The geometry a 750-px window produces: BarH 54, so the track sits at y 22 with height 10.
         private static readonly Rectangle Track = new(242, 22, 380, 10);
 
         [Fact]
@@ -35,7 +28,6 @@ namespace KlangHub.Tests.UserControls
         [Fact]
         public void The_percent_readout_right_of_the_track_is_not_a_volume_control()
         {
-            // Drawn right-aligned near the bar's right edge - the same height as the track, far past its end.
             Assert.False(RoomBarControl.IsOnTrack(Track, new Point(700, 27)));
         }
 

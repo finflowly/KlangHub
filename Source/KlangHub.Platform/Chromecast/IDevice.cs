@@ -16,10 +16,8 @@ namespace KlangHub.Application
         bool AddStreamingConnection(string remoteAddress, Socket socket, SupportedStreamFormat streamFormat);
         void OnGetStatus();
 
-        /// <summary>Tell this device's stage what is playing. A device without our own receiver ignores it.</summary>
         void SendStageUpdate(KlangHub.Core.NowPlaying.StageUpdate update);
 
-        /// <summary>Tell this device's stage whether the music is running or held.</summary>
         void SendStageState(bool playing);
         void OnRecordingDataAvailable(byte[] dataToSend, AudioFormat format, int reduceLagThreshold, SupportedStreamFormat streamFormat);
         void OnClickPlayPause(object sender, EventArgs e);
@@ -42,9 +40,6 @@ namespace KlangHub.Application
         void OnVolumeUpdate(Volume volume);
         void ResumePlaying();
 
-        /// <summary>Rebuild the session after the connection to this device was lost. Does nothing unless
-        /// the user actually wants playback, and lets only one rebuild run at a time - a loss can be noticed
-        /// from several places at once.</summary>
         void ResumeAfterConnectionLoss();
         DeviceEureka GetEureka();
         void StartTask(Action action);

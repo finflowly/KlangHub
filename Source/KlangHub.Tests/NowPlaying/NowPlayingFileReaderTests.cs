@@ -6,11 +6,6 @@ using Xunit;
 
 namespace KlangHub.Tests.NowPlaying
 {
-    /// <summary>
-    /// Reading the now-playing file off the disc. Whoever writes that file chose their own encoding and
-    /// their own idea of file sharing, and KlangHub gets no say in either - so the reader has to cope with
-    /// all of it and never throw, because the alternative is the stage going blank mid-album.
-    /// </summary>
     public class NowPlayingFileReaderTests : IDisposable
     {
         private readonly string folder = Path.Combine(Path.GetTempPath(), "klanghub-nowplaying-" + Guid.NewGuid().ToString("N"));
@@ -19,7 +14,7 @@ namespace KlangHub.Tests.NowPlaying
 
         public void Dispose()
         {
-            try { Directory.Delete(folder, recursive: true); } catch { /* a temp folder that stays is not worth failing a test over */ }
+            try { Directory.Delete(folder, recursive: true); } catch {  }
         }
 
         private string WriteFile(string name, string content, Encoding encoding)
@@ -54,8 +49,6 @@ namespace KlangHub.Tests.NowPlaying
         [Fact]
         public void Reads_utf16()
         {
-            // What a PowerShell helper writes by default - and a file that would otherwise arrive as
-            // "B\0j\0ö\0r\0k\0" and put line noise on the television.
             var path = WriteFile("np.txt", "Björk - Jóga", new UnicodeEncoding(bigEndian: false, byteOrderMark: true));
 
             var track = NowPlayingFileReader.Read(path);
@@ -67,7 +60,6 @@ namespace KlangHub.Tests.NowPlaying
         [Fact]
         public void A_file_that_is_not_there_says_nothing()
         {
-            // The user pointed at a file their helper has not created yet. That is normal, not an error.
             var track = NowPlayingFileReader.Read(Path.Combine(folder, "does-not-exist.txt"));
 
             Assert.True(track.IsEmpty);
@@ -84,8 +76,6 @@ namespace KlangHub.Tests.NowPlaying
         [Fact]
         public void Reads_a_file_the_writer_still_has_open()
         {
-            // A helper rewriting the file every few seconds holds it open while doing so. Refusing to read
-            // it would mean the stage only updates when the helper happens to be idle.
             var path = WriteFile("np.txt", "Massive Attack - Teardrop", Encoding.UTF8);
 
             using var _ = new FileStream(path, FileMode.Open, FileAccess.ReadWrite, FileShare.ReadWrite);

@@ -4,10 +4,6 @@ using Xunit;
 
 namespace KlangHub.Tests.Platform
 {
-    // Locks the fix for the "3 x Enchant Speaker tiles that light up together" bug: Google TV / TCL TV / the
-    // Enchant all report the placeholder MAC 00:00:00:00:00:00, so the device id must fall through to
-    // IP:port (a real per-device identity) - otherwise all three share one id and their tiles resolve to the
-    // same session.
     public class ChromecastDeviceIdTests
     {
         [Fact]

@@ -7,10 +7,6 @@ using KlangHub.Classes;
 
 namespace KlangHub.UserControls
 {
-    /// <summary>
-    /// A small, themed per-speaker options popup opened from a card's overflow menu. Keeps the extra
-    /// controls (currently the hard maximum-volume cap) out of the main view so the tile stays clean.
-    /// </summary>
     public sealed class SpeakerOptionsPopup : Form
     {
         private readonly string speakerName;
@@ -22,7 +18,6 @@ namespace KlangHub.UserControls
 
         public int MaxVolume => maxVolume;
 
-        /// <summary>The room the user typed (empty string = no room).</summary>
         public string Room => roomBox.Text.Trim();
 
         public SpeakerOptionsPopup(string name, int currentMax, string? currentRoom)
@@ -38,9 +33,6 @@ namespace KlangHub.UserControls
             ClientSize = new Size(280, 224);
             KeyPreview = true;
 
-            // Pick a room or type one: an editable combo does both in one control. The list carries the usual
-            // rooms of a home in the user's own language; anything typed by hand is just as valid, which is
-            // why this is not a closed drop-down.
             roomBox = new DarkComboBox
             {
                 DropDownStyle = ComboBoxStyle.DropDown,
@@ -54,8 +46,6 @@ namespace KlangHub.UserControls
             };
             roomBox.Items.AddRange(RoomPresets.Labels());
 
-            // Hosted in the same drawn well the settings page uses: a combo cannot round or recolour its own
-            // border, so the well draws the shape and the combo is clipped inside it.
             roomFrame = new FieldFrame
             {
                 Bounds = new Rectangle(18, 94, ClientSize.Width - 36, 36),
@@ -65,15 +55,12 @@ namespace KlangHub.UserControls
             Controls.Add(roomFrame);
             FitRoomBox();
             roomFrame.Resize += (s, a) => FitRoomBox();
-            // clip the borderless form to a rounded card so it floats (no dark square corners behind the card)
             using (var rp = Theme.RoundedRect(new RectangleF(0, 0, ClientSize.Width, ClientSize.Height), Theme.RadCard))
                 Region = new Region(rp);
         }
 
         private void FitRoomBox()
         {
-            // one pixel of air on each side: the combo would otherwise sit exactly on the well's hairline
-            // and paint over it, leaving the field looking borderless.
             roomBox.Width = Math.Max(40, roomFrame.ClientSize.Width - 4);
             roomBox.Left = 2;
             roomBox.Top = Math.Max(0, (roomFrame.ClientSize.Height - roomBox.Height) / 2);
@@ -106,15 +93,12 @@ namespace KlangHub.UserControls
             using (var sf = new StringFormat { Trimming = StringTrimming.EllipsisCharacter, FormatFlags = StringFormatFlags.NoWrap })
                 g.DrawString(speakerName, Theme.Name, b, new RectangleF(18, 32, Width - 36, 24), sf);
 
-            // --- room ---
             using (var b = new SolidBrush(Theme.Slate))
                 g.DrawString(KlangHub.Properties.Strings.Popup_Room_Text, Theme.Small, b, 18, 76);
             roomWell = roomFrame.Bounds;
-            // the room's glyph sits next to the field, so the icon the tile will carry is visible while choosing
             RoomPresets.DrawIcon(g, new RectangleF(Width - 46, 68, 26, 26), roomBox.Text,
                                  string.IsNullOrWhiteSpace(roomBox.Text) ? Theme.Slate2 : Theme.Amber);
 
-            // --- maximum volume ---
             using (var b = new SolidBrush(Theme.Slate))
                 g.DrawString(KlangHub.Properties.Strings.Popup_MaxVolume_Text, Theme.Small, b, 18, 146);
             using (var b = new SolidBrush(Theme.Amber))
@@ -123,8 +107,6 @@ namespace KlangHub.UserControls
             sliderRect = new Rectangle(18, 172, Width - 36, 12);
             Theme.DrawAmberSlider(g, sliderRect, maxVolume / 100f, 14f);
 
-            // "Details" sits opposite Done as quiet text, not a second button: it opens a read-only card,
-            // so it should not compete with the one control that commits a change.
             var detailsText = KlangHub.Properties.Strings.Popup_Details_Text;
             var detailsSize = g.MeasureString(detailsText, Theme.Label);
             detailsRect = new Rectangle(18, 194, (int)detailsSize.Width + 2, (int)detailsSize.Height);
@@ -141,8 +123,6 @@ namespace KlangHub.UserControls
         protected override void OnMouseDown(MouseEventArgs e)
         {
             if (doneRect.Contains(e.Location)) { DialogResult = DialogResult.OK; Close(); return; }
-            // Retry, not a second dialog opened from here: the card is what owns the device, so it commits
-            // whatever was changed and then shows the details itself.
             if (detailsRect.Contains(e.Location)) { DialogResult = DialogResult.Retry; Close(); return; }
             if (roomWell.Contains(e.Location)) { roomBox.Focus(); Invalidate(); return; }
             if (e.Y >= sliderRect.Y - 8 && e.Y <= sliderRect.Bottom + 8) { dragging = true; ApplyFromX(e.X); }
@@ -183,12 +163,6 @@ namespace KlangHub.UserControls
             base.OnKeyDown(e);
         }
 
-        /// <summary>
-        /// Clicking away commits the change, the way a lightweight popover should - unless the room list
-        /// is open. That list is a window of its own, and on the way up it can take the activation with
-        /// it; treating that as "the user clicked away" would close the popup at the exact moment they
-        /// were reaching for a room.
-        /// </summary>
         internal bool ShouldCommitOnDeactivate => !roomBox.DroppedDown;
 
         protected override void OnDeactivate(EventArgs e)

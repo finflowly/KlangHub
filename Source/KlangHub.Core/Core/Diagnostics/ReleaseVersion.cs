@@ -2,23 +2,13 @@ using System;
 
 namespace KlangHub.Core.Diagnostics
 {
-    /// <summary>
-    /// Compares the version of a GitHub release tag with the running build.
-    ///
-    /// It used to be a plain string comparison, which is wrong twice over. A conventional "v1.0.0" tag is
-    /// greater than the running "1.0" as text, so the app would have offered the user the build they were
-    /// already running, every start, for ever. And "1.10" sorts BELOW "1.9" as text, so the first release
-    /// past nine would have gone unannounced.
-    /// </summary>
     public static class ReleaseVersion
     {
-        /// <summary>Reads a tag like "v1.2.3", "1.2" or "release-1.2.3" as a version, or null.</summary>
         public static Version? Parse(string? tag)
         {
             if (string.IsNullOrWhiteSpace(tag))
                 return null;
 
-            // Take the first run of digits and dots - that is the version, whatever decorates it.
             int start = -1, end = -1;
             for (int i = 0; i < tag!.Length; i++)
             {
@@ -35,10 +25,6 @@ namespace KlangHub.Core.Diagnostics
             return Version.TryParse(text.Contains('.') ? text : text + ".0", out var version) ? version : null;
         }
 
-        /// <summary>
-        /// True when <paramref name="latestTag"/> really is a later release than <paramref name="current"/>.
-        /// Unparseable input answers false: never nag about a release we cannot even read.
-        /// </summary>
         public static bool IsNewer(string? latestTag, string? current)
         {
             var latest = Parse(latestTag);
@@ -46,8 +32,6 @@ namespace KlangHub.Core.Diagnostics
             if (latest == null || running == null)
                 return false;
 
-            // Compare on the parts that were actually stated: "1.0" and "1.0.0" are the same release, and
-            // Version fills the unstated parts with -1, which would otherwise make them differ.
             int parts = Math.Max(Fields(latestTag!), Fields(current!));
             return Normalise(latest, parts) > Normalise(running, parts);
         }

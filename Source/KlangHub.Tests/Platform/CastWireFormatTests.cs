@@ -7,19 +7,6 @@ using Xunit;
 
 namespace KlangHub.Tests.Platform
 {
-    /// <summary>
-    /// The Cast frame, byte for byte.
-    ///
-    /// The protobuf runtime was replaced (a 2013 Google.ProtocolBuffers.dll for the modern Google.Protobuf)
-    /// and the definition was rewritten from proto2 to proto3. Everything about that is invisible - except
-    /// on the wire, where a single missing field means a Chromecast ignores us. These tests assert the
-    /// actual bytes, so the frame cannot drift without a test failing.
-    ///
-    /// The trap that made this necessary: in plain proto3 a field holding its default value is not written
-    /// at all, and protocol_version (CASTV2_1_0 = 0) and payload_type (STRING = 0) are exactly that. The
-    /// .proto declares every field `optional` to restore explicit presence - and these tests are what says
-    /// so out loud.
-    /// </summary>
     public class CastWireFormatTests
     {
         private static CastMessage Connect()
@@ -30,12 +17,8 @@ namespace KlangHub.Tests.Platform
         {
             var bytes = Connect().ToByteArray();
 
-            // field 1 (protocol_version), varint: tag 0x08 then the value. First field, so first two bytes.
             Assert.Equal(new byte[] { 0x08, 0x00 }, bytes.Take(2).ToArray());
 
-            // For payload_type the only reliable question is whether the parser SEES it - scanning the
-            // bytes for tag 0x28 finds '(' inside a string just as readily. Presence is what proto3 drops
-            // for a default value and what `optional` restores, so presence is what is asserted.
             var reparsed = CastMessage.Parser.ParseFrom(bytes);
             Assert.True(reparsed.HasProtocolVersion, "protocol_version was not written - a plain proto3 translation");
             Assert.True(reparsed.HasPayloadType, "payload_type was not written - a plain proto3 translation");
@@ -45,8 +28,6 @@ namespace KlangHub.Tests.Platform
         [Fact]
         public void A_frame_without_those_two_fields_is_recognisably_different()
         {
-            // Guards the test above: if `optional` were dropped from the .proto, this is the frame we
-            // would be sending - and it must not look like the one we do send.
             var bare = new CastMessage
             {
                 SourceId = "sender-0",
@@ -91,7 +72,6 @@ namespace KlangHub.Tests.Platform
         [Fact]
         public void The_length_prefix_is_four_bytes_big_endian()
         {
-            // Cast frames are length-prefixed on the socket; the prefix is what a receiver reads first.
             var messages = new ChromeCastMessages();
             var message = messages.GetConnectMessage();
             var framed = messages.MessageToByteArray(message);
@@ -108,9 +88,6 @@ namespace KlangHub.Tests.Platform
         [Fact]
         public void A_frame_captured_from_a_real_device_still_parses()
         {
-            // Built by hand in the wire encoding a Chromecast sends, so this test does not simply agree
-            // with our own serializer: version 0, "receiver-0" -> "sender-0", the connection namespace,
-            // payload type STRING, and a CLOSE payload.
             var payload = "{\"type\":\"CLOSE\"}";
             var wire = new System.Collections.Generic.List<byte> { 0x08, 0x00 };
             void Add(int tag, string value)

@@ -7,10 +7,6 @@ using Xunit;
 
 namespace KlangHub.Tests.Platform
 {
-    /// <summary>
-    /// The fixtures are the real TXT records read off this network on 2026-09-04, not invented ones - the
-    /// point of these tests is that the four devices we actually cast to are described correctly.
-    /// </summary>
     public class DeviceFactsTests
     {
         private const string Television =

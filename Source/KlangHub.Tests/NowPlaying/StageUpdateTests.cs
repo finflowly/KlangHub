@@ -4,11 +4,6 @@ using Xunit;
 
 namespace KlangHub.Tests.NowPlaying
 {
-    /// <summary>
-    /// What the television is told over the live channel. Two rules run through all of it: never send a
-    /// field we do not know (the stage keeps what it had rather than blanking), and never state a technical
-    /// fact we cannot back up - an invented "FLAC · 24 Bit" on a quality mark is worse than no mark at all.
-    /// </summary>
     public class StageUpdateTests
     {
         [Fact]
@@ -30,8 +25,6 @@ namespace KlangHub.Tests.NowPlaying
         [Fact]
         public void Says_nothing_about_fields_it_does_not_know()
         {
-            // Null, not "". An empty string would be an instruction to clear a line the stage may already
-            // be showing correctly from an earlier, better source.
             var update = StageUpdate.For(new NowPlayingTrack { Title = "Teardrop" }, null, null, false);
             Assert.NotNull(update);
 
@@ -78,7 +71,6 @@ namespace KlangHub.Tests.NowPlaying
         [InlineData(192000, "192 kHz")]
         public void Writes_sample_rates_the_way_a_listener_reads_them(int hertz, string expected)
         {
-            // "44100 Hz" is a number out of a datasheet; "44,1 kHz" is what is printed on the sleeve.
             var update = StageUpdate.For(
                 new NowPlayingTrack { Title = "Teardrop", SampleRate = hertz }, null, null, false);
             Assert.NotNull(update);
@@ -97,7 +89,6 @@ namespace KlangHub.Tests.NowPlaying
             Assert.NotNull(unknown);
 
             Assert.Equal(330, known!.Duration);
-            // A loopback stream has no end. Sending zero would draw a finished progress line under it.
             Assert.Null(unknown!.Duration);
         }
 

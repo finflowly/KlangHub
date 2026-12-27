@@ -8,30 +8,17 @@ using System.IO;
 
 namespace KlangHub.Classes
 {
-    /// <summary>
-    /// Draws the now-playing artwork the Chromecast puts full-screen on the TV.
-    /// <para>
-    /// It used to be a fixed PNG with an English claim burnt into it, which meant a Spanish or Greek user got
-    /// a Spanish app, a Spanish installer - and an English television. The picture is therefore painted at
-    /// runtime from the same tokens the app itself uses (<see cref="Theme"/>), with the tagline pulled from
-    /// the resources, and cached per culture: one bitmap per language, rendered once.
-    /// </para>
-    /// The embedded PNG remains as a fallback for the (unlikely) case that drawing fails.
-    /// </summary>
     public static class ArtworkRenderer
     {
-        private const int Size = 1280;   // the size the LOAD message announces to the receiver
+        private const int Size = 1280;
 
         private static readonly object gate = new object();
         private static string? cachedCulture;
         private static byte[]? cachedBytes;
 
-        /// <summary>The language the picture is drawn in: the app-wide choice, not whatever culture the
-        /// thread serving the HTTP request happens to carry.</summary>
         public static CultureInfo Culture =>
             CultureInfo.DefaultThreadCurrentUICulture ?? CultureInfo.CurrentUICulture;
 
-        /// <summary>PNG bytes of the artwork for the app's current language (cached).</summary>
         public static byte[] CurrentPng()
         {
             var culture = Culture.TwoLetterISOLanguageName;
@@ -42,7 +29,7 @@ namespace KlangHub.Classes
 
                 var bytes = Render();
                 if (bytes.Length == 0)
-                    return ArtworkImage.EmbeddedBytes;   // fall back to the shipped picture
+                    return ArtworkImage.EmbeddedBytes;
 
                 cachedCulture = culture;
                 cachedBytes = bytes;
@@ -50,7 +37,6 @@ namespace KlangHub.Classes
             }
         }
 
-        /// <summary>Drops the cache after a language change, so the next cast carries the new tagline.</summary>
         public static void Invalidate()
         {
             lock (gate)
@@ -72,8 +58,6 @@ namespace KlangHub.Classes
                     g.InterpolationMode = InterpolationMode.HighQualityBicubic;
 
                     DrawBackdrop(g);
-                    // scale 1 is a 34-px mark, so ~9 puts a 300-px mark in a 1280-px frame: present
-                    // from across the room, still small enough for the rings to read as radiating from it
                     Theme.DrawBrandMark(g, Size * 0.5f, Size * 0.395f, 9f);
                     DrawWordmark(g);
                 }
@@ -94,7 +78,6 @@ namespace KlangHub.Classes
             using (var bg = new LinearGradientBrush(full, Theme.Ink2, Theme.Ink, LinearGradientMode.Vertical))
                 g.FillRectangle(bg, full);
 
-            // the sound rings, radiating from the mark - the brand's one gesture
             float cx = Size * 0.5f, cy = Size * 0.395f;
             for (int i = 1; i <= 11; i++)
             {
@@ -117,9 +100,6 @@ namespace KlangHub.Classes
             if (string.IsNullOrWhiteSpace(tagline))
                 tagline = "ONE MUSIC · EVERY ROOM";
 
-            // The claim is set in tracked capitals. It is a wordmark and reads the same in every language, but
-            // the fitting loop stays: it is what guarantees the line keeps its shape rather than overflowing,
-            // and it is the only thing standing between a future longer claim and a picture that spills.
             var box = new RectangleF(Size * 0.06f, Size * 0.705f, Size * 0.88f, Size * 0.06f);
             float px = Size * 0.032f;
             using (var tb = new SolidBrush(Color.FromArgb(215, Theme.Amber)))

@@ -15,36 +15,16 @@ namespace KlangHub.Classes
         private SupportedStreamFormat streamFormatSelected;
         private bool startBufferSend;
 
-        /// <summary>Head-room the ring buffer always keeps on top of the user's setting.</summary>
         private const double BaseBufferSeconds = 2.0;
 
-        /// <summary>
-        /// How long the first byte may be held back while the start-up buffer fills. The buffer is a cushion
-        /// for the receiver, but a receiver that gets nothing at all gives up and reloads - which is what it
-        /// did for minutes on MP3, where the old byte-based threshold meant waiting for half a minute of
-        /// audio. Whatever has accumulated by this deadline is sent, and the rest simply follows.
-        /// </summary>
         private const double MaxStartupWaitSeconds = 4.0;
 
-        /// <summary>
-        /// The largest cushion that can actually be delivered. StreamingConnection hands a block to a
-        /// fixed-size buffer whose Add is all-or-nothing, so a cushion bigger than that block is not merely
-        /// trimmed - it is dropped entirely, and the receiver starts with nothing at all. That is the
-        /// "spinner goes round, then it reloads" symptom, arrived at from the opposite direction.
-        /// Twelve seconds of stereo 24-bit is 3.5 MB and fits easily; 5.1 at 32-bit would not.
-        /// </summary>
         private const double MaxStartupBytes = KlangHub.Streaming.StreamingConnection.StreamBufferBytes * 0.8;
 
         private const double BufferSizeInBytesDefault = 350000;
         private double BufferSizeInBytes = BufferSizeInBytesDefault;
-        /// <summary>Overwritten from the settings on load; the same value they default to, so the two
-        /// cannot disagree during the moment before that happens.</summary>
         private int ExtraBufferInSeconds = KlangHub.Core.Models.RecommendedDefaults.ExtraBufferSeconds;
 
-        /// <summary>
-        /// Send the startup buffer, a buffer containing the past x seconds.
-        /// </summary>
-        /// <param name="device"></param>
         public void SendStartupBuffer(IDevice device, SupportedStreamFormat streamFormatIn)
         {
             if (device == null)
@@ -53,9 +33,6 @@ namespace KlangHub.Classes
             streamFormatSelected = streamFormatIn;
             SetBufferSize();
 
-            // Wait for the cushion, but never longer than MaxStartupWaitSeconds: hand the receiver what is
-            // there and let the rest stream in behind it. Polling every 100 ms rather than every second keeps
-            // the wait from rounding up to whole seconds on top of that.
             var deadline = DateTime.UtcNow.AddSeconds(MaxStartupWaitSeconds);
             byte[] bufferAlreadySent = GetBufferAlreadySent();
             while (bufferAlreadySent.Length < BufferSizeInBytes && DateTime.UtcNow < deadline)
@@ -68,26 +45,16 @@ namespace KlangHub.Classes
             startBufferSend = true;
         }
 
-        /// <summary>
-        /// Return if the satrt buffer is send.
-        /// </summary>
         public bool IsStartBufferSend()
         {
             return startBufferSend;
         }
 
-        /// <summary>
-        /// Set the extra buffer value.
-        /// </summary>
-        /// <param name="extraBufferInSecondsIn"></param>
         public void SetExtraBufferInSeconds(int extraBufferInSecondsIn)
         {
             ExtraBufferInSeconds = extraBufferInSecondsIn;
         }
 
-        /// <summary>
-        /// Add bytes to the application buffer.
-        /// </summary>
         public void AddToBuffer(byte[] dataToSend, AudioFormat formatIn, int reduceLagThresholdIn, SupportedStreamFormat streamFormatIn)
         {
             waveFormat = formatIn;
@@ -97,27 +64,18 @@ namespace KlangHub.Classes
             SetBufferSize();
         }
 
-        /// <summary>
-        /// Sizes the ring buffer in SECONDS of the selected format, using that format's real byte rate
-        /// (<see cref="StreamRate"/>). The old code used two constants for every format, so "10 seconds"
-        /// meant two seconds of WAV - and thirty-two seconds of MP3 128, which no receiver waits for.
-        /// </summary>
         private void SetBufferSize()
             => BufferSizeInBytes = StartupBufferBytes(waveFormat, streamFormatSelected, ExtraBufferInSeconds);
 
-        /// <summary>Pure, so the floor and the ceiling can be tested without a device.</summary>
         internal static double StartupBufferBytes(AudioFormat format, SupportedStreamFormat streamFormat, int extraSeconds)
         {
             double wanted = StreamRate.BytesForSeconds(format, streamFormat, extraSeconds + BaseBufferSeconds);
             return Math.Clamp(
                 wanted,
-                BufferSizeInBytesDefault / 4,   // a floor, so a tiny format still buffers something
-                MaxStartupBytes);               // a ceiling, so what we build can actually be delivered
+                BufferSizeInBytesDefault / 4,
+                MaxStartupBytes);
         }
 
-        /// <summary>
-        /// Clear the buffer.
-        /// </summary>
         public void ClearBuffer()
         {
             if (applicationBuffer == null)
@@ -127,10 +85,6 @@ namespace KlangHub.Classes
             startBufferSend = false;
         }
 
-        /// <summary>
-        /// Keep an application buffer.
-        /// </summary>
-        /// <param name="dataToSend"></param>
         private void KeepABuffer(byte[] dataToSend)
         {
             if (applicationBuffer == null)
@@ -140,9 +94,6 @@ namespace KlangHub.Classes
             applicationBuffer.Add(dataToSend);
         }
 
-        /// <summary>
-        /// Get the data in the application buffer that's already send to the devices.
-        /// </summary>
         private byte[] GetBufferAlreadySent()
         {
             if (applicationBuffer == null)

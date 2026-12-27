@@ -417,7 +417,7 @@
     <value>Lietotnes ID</value>
   </data>
   <data name="Label_ReceiverAppIdHint_Text" xml:space="preserve">
-    <value>Atstāj tukšu Google standarta uztvērējam. Savs ID rāda KlangHub nosaukumu un krāsas TV ekrānā.</value>
+    <value>Atstājiet tukšu, lai izmantotu Google standarta uztvērēju. Savs ID televizorā rāda KlangHub nosaukumu un krāsas. Kamēr lietotne nav publicēta, tā ielādējas tikai ierīcēs, kas Cast konsolē reģistrētas kā testa ierīces.</value>
   </data>
   <data name="Card_Status_Playing_Text" xml:space="preserve">
     <value>Atskaņo</value>
@@ -433,6 +433,15 @@
   </data>
   <data name="Card_Status_Paused_Text" xml:space="preserve">
     <value>Pauzēts</value>
+  </data>
+  <data name="Card_Status_ReceiverNotFound_Text" xml:space="preserve">
+    <value>Nezināms uztvērējs</value>
+  </data>
+  <data name="Card_Status_ReceiverIdInvalid_Text" xml:space="preserve">
+    <value>Nederīgs app ID</value>
+  </data>
+  <data name="Card_Status_ReceiverUnavailable_Text" xml:space="preserve">
+    <value>Uztvērējs noraidīts</value>
   </data>
   <data name="Card_Status_Error_Text" xml:space="preserve">
     <value>Nav sasniedzams</value>
@@ -466,6 +475,9 @@
   </data>
   <data name="Card_Pill_Connecting_Text" xml:space="preserve">
     <value>savienojas</value>
+  </data>
+  <data name="Card_Pill_CheckAppId_Text" xml:space="preserve">
+    <value>pārbaudiet app id</value>
   </data>
   <data name="Card_Pill_Reconnect_Text" xml:space="preserve">
     <value>savienot vēlreiz</value>

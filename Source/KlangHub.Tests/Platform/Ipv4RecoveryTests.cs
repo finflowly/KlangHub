@@ -6,10 +6,6 @@ using Xunit;
 
 namespace KlangHub.Tests.Platform
 {
-    // Locks IPv4-recovery for a Chromecast device that announces its _googlecast IPv6-only in a scan (the
-    // Harman Kardon Enchant): recover its IPv4 from a prior self-advertised IPv4 (by id=) or from the dual-
-    // stack multi-room group it hosts (the shared IPv6 host donates the IPv4), so it stays reachable
-    // over IPv4 without any IPv6 eureka/TLS path.
     public class Ipv4RecoveryTests
     {
         private const string EnchantIpv6 = "fd1a:89fe:f83b:3dad:81cd:c71c:3d0e:b4c4";
@@ -37,10 +33,8 @@ namespace KlangHub.Tests.Platform
         public void Recovers_ipv4_from_the_hosted_group_via_shared_ipv6_host()
         {
             var r = new Ipv4Recovery();
-            // The multi-room group the Enchant hosts announces IPv4 + the same IPv6 host.
             r.Record("group-id", "192.168.1.154", Addrs("192.168.1.154", EnchantIpv6));
 
-            // The Enchant's own IPv6-only announcement: different id, same IPv6 host, carrying a %zone.
             var ip = r.Recover("enchant-id", EnchantIpv6 + "%8", out var source);
 
             Assert.Equal("192.168.1.154", ip);
@@ -51,12 +45,8 @@ namespace KlangHub.Tests.Platform
         public void Recovers_ipv4_from_a_co_located_airplay_service_via_shared_ipv6_host()
         {
             var r = new Ipv4Recovery();
-            // The cross-service bridge: the Enchant's co-located _airplay/_raop service (a different id space, so
-            // recorded with id=null) advertises its IPv4 together with the same IPv6 host. DiscoverDevices browses
-            // those services purely to feed this correlation.
             r.Record(null, "192.168.1.154", Addrs("192.168.1.154", EnchantIpv6));
 
-            // The Enchant's own _googlecast announcement is IPv6-only -> recover the IPv4 by the shared host.
             var ip = r.Recover("enchant-cast-id", EnchantIpv6 + "%8", out var source);
 
             Assert.Equal("192.168.1.154", ip);
@@ -67,9 +57,8 @@ namespace KlangHub.Tests.Platform
         public void Zone_id_is_ignored_when_matching_the_ipv6_host()
         {
             var r = new Ipv4Recovery();
-            r.Record(null, "192.168.1.154", Addrs("fd1a::1%8"));   // learned with zone %8
+            r.Record(null, "192.168.1.154", Addrs("fd1a::1%8"));
 
-            // looked up with a different zone %5 - still matches (scope normalized).
             Assert.Equal("192.168.1.154", r.Recover(null, "fd1a::1%5", out var source));
             Assert.Equal("group", source);
         }
@@ -88,7 +77,7 @@ namespace KlangHub.Tests.Platform
         public void Record_learns_nothing_from_an_ipv6_only_announcement()
         {
             var r = new Ipv4Recovery();
-            r.Record("enchant-id", null, Addrs("fd1a::1%8"));   // no IPv4 to learn
+            r.Record("enchant-id", null, Addrs("fd1a::1%8"));
 
             Assert.Null(r.Recover("enchant-id", "fd1a::1%8", out _));
         }
@@ -109,14 +98,14 @@ namespace KlangHub.Tests.Platform
             var r = new Ipv4Recovery(TimeSpan.FromSeconds(120), () => clock[0]);
             r.Record("enchant-id", "192.168.1.154", Addrs("fd1a::1"));
 
-            Assert.Equal("192.168.1.154", r.Recover("enchant-id", "fd1a::1%8", out _));   // fresh
-            Assert.Equal("192.168.1.154", r.Recover(null, "fd1a::1%8", out _));           // fresh (host path)
+            Assert.Equal("192.168.1.154", r.Recover("enchant-id", "fd1a::1%8", out _));
+            Assert.Equal("192.168.1.154", r.Recover(null, "fd1a::1%8", out _));
 
-            clock[0] = clock[0].AddSeconds(121);                                          // past the TTL
+            clock[0] = clock[0].AddSeconds(121);
 
-            Assert.Null(r.Recover("enchant-id", "fd1a::1%8", out var s1));                // id path expired
+            Assert.Null(r.Recover("enchant-id", "fd1a::1%8", out var s1));
             Assert.Equal(string.Empty, s1);
-            Assert.Null(r.Recover(null, "fd1a::1%8", out _));                             // host path expired
+            Assert.Null(r.Recover(null, "fd1a::1%8", out _));
         }
     }
 }

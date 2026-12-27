@@ -417,7 +417,7 @@
     <value>Sovellustunnus</value>
   </data>
   <data name="Label_ReceiverAppIdHint_Text" xml:space="preserve">
-    <value>Tyhjä kenttä tarkoittaa Googlen vakiovastaanotinta. Oma tunnus näyttää KlangHubin nimen ja värit.</value>
+    <value>Jätä tyhjäksi, niin käytetään Googlen vakiovastaanotinta. Oma tunnus näyttää KlangHubin nimen ja värit televisiossa. Niin kauan kuin sovellusta ei ole julkaistu, se latautuu vain laitteisiin, jotka on rekisteröity testilaitteiksi Cast-konsolissa.</value>
   </data>
   <data name="Card_Status_Playing_Text" xml:space="preserve">
     <value>Toistaa</value>
@@ -433,6 +433,15 @@
   </data>
   <data name="Card_Status_Paused_Text" xml:space="preserve">
     <value>Tauolla</value>
+  </data>
+  <data name="Card_Status_ReceiverNotFound_Text" xml:space="preserve">
+    <value>Tuntematon vastaanotin</value>
+  </data>
+  <data name="Card_Status_ReceiverIdInvalid_Text" xml:space="preserve">
+    <value>Virheellinen app ID</value>
+  </data>
+  <data name="Card_Status_ReceiverUnavailable_Text" xml:space="preserve">
+    <value>Vastaanotin hylättiin</value>
   </data>
   <data name="Card_Status_Error_Text" xml:space="preserve">
     <value>Ei tavoiteta</value>
@@ -466,6 +475,9 @@
   </data>
   <data name="Card_Pill_Connecting_Text" xml:space="preserve">
     <value>yhdistää</value>
+  </data>
+  <data name="Card_Pill_CheckAppId_Text" xml:space="preserve">
+    <value>tarkista app id</value>
   </data>
   <data name="Card_Pill_Reconnect_Text" xml:space="preserve">
     <value>yhdistä uudelleen</value>

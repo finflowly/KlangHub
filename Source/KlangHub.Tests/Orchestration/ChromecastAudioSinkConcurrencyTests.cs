@@ -1,28 +1,19 @@
 ﻿using System;
 using System.Threading;
 using System.Threading.Tasks;
-using KlangHub.Application;                 // IDevices
-using KlangHub.Application.Orchestration;   // ChromecastAudioSink
-using KlangHub.Core.Audio;                  // AudioFrame, AudioFormat
-using KlangHub.Core.Diagnostics;            // ILogger
-using KlangHub.Core.Models;                 // SupportedStreamFormat
-using KlangHub.Platform.Audio;              // IAudioEncoder
+using KlangHub.Application;
+using KlangHub.Application.Orchestration;
+using KlangHub.Core.Audio;
+using KlangHub.Core.Diagnostics;
+using KlangHub.Core.Models;
+using KlangHub.Platform.Audio;
 using NSubstitute;
 using Xunit;
 
 namespace KlangHub.Tests.Orchestration
 {
-    /// <summary>
-    /// An audio encoder is a state machine: FLAKE's FlakeWriter and LAME both carry a half-filled block
-    /// between calls, and FLAKE reaches into its buffers through unsafe pointers. Entering one from two
-    /// threads at once does not merely produce a broken stream - it writes past array bounds and corrupts
-    /// the GC heap, which is how KlangHub died on 2026-09-05 with an access violation inside coreclr.
-    ///
-    /// The sink is the one place that can guarantee this never happens, because it owns the encoder.
-    /// </summary>
     public class ChromecastAudioSinkConcurrencyTests
     {
-        /// <summary>Records every time it is entered while already inside a call.</summary>
         private sealed class ReentrancyProbeEncoder : IAudioEncoder
         {
             private int inside;
@@ -35,7 +26,6 @@ namespace KlangHub.Tests.Orchestration
                 if (Interlocked.Exchange(ref inside, 1) == 1)
                     Interlocked.Increment(ref Overlaps);
 
-                // Wide enough that two unsynchronised threads reliably overlap.
                 Thread.Sleep(1);
                 Volatile.Write(ref inside, 0);
             }
@@ -71,8 +61,6 @@ namespace KlangHub.Tests.Orchestration
 
             start.Set();
 
-            // With a limit. Task.WaitAll with no timeout turns a deadlock in the code being tested into
-            // a test run that hangs, which says far less than one that fails.
             Assert.True(await WaitForAll(writers), "the writers did not finish - the sink is deadlocked");
 
             Assert.Equal(100, probe.Calls);
@@ -107,14 +95,11 @@ namespace KlangHub.Tests.Orchestration
 
             start.Set();
 
-            // With a limit. Task.WaitAll with no timeout turns a deadlock in the code being tested into
-            // a test run that hangs, which says far less than one that fails.
             Assert.True(await WaitForAll(writers), "the writers did not finish - the sink is deadlocked");
 
             Assert.Equal(1, created);
         }
 
-        /// <summary>All of them finished, or false if they were still going after a generous wait.</summary>
         private static async Task<bool> WaitForAll(Task[] tasks)
         {
             var all = Task.WhenAll(tasks);
@@ -123,7 +108,7 @@ namespace KlangHub.Tests.Orchestration
             if (finished != all)
                 return false;
 
-            await all;   // so a failure inside a writer is reported as itself
+            await all;
             return true;
         }
     }

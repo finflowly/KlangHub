@@ -12,7 +12,6 @@ namespace KlangHub.Application
         void AddStreamingConnection(Socket socket, string httpRequest, SupportedStreamFormat streamFormat);
         void OnGetStatus();
 
-        /// <summary>Tell every device's stage what is playing now.</summary>
         void SendStageUpdate(KlangHub.Core.NowPlaying.StageUpdate update);
         void OnRecordingDataAvailable(byte[] dataToSend, AudioFormat format, int reduceLagThreshold, SupportedStreamFormat streamFormat);
         void OnDeviceAvailable(DiscoveredDevice discoveredDevice);
@@ -24,7 +23,6 @@ namespace KlangHub.Application
         void SetSettings(UserSettings settings);
         void SetCallback(Action<Device> onAddDeviceCallbackIn);
 
-        /// <summary>Forget what discovery has already acted on, so a fresh scan really rescans.</summary>
         void ForgetDiscoveryThrottle();
         void SetRemoveCallback(Action<IDevice> onRemoveDeviceCallbackIn);
         void Dispose();

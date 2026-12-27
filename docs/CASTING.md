@@ -117,9 +117,22 @@ screen shows.
 
 To use it you need a hosted URL and an application id registered in the Cast Developer Console, then
 *Settings → Cast receiver → App ID*. Leaving it empty keeps Google's Default Media Receiver and keeps
-KlangHub fully offline. Registration, the test-device dance and the current status are in
-[`receiver/README.md`](../receiver/README.md) — including the one known weakness that is not fixed
-yet, and why it waits for the first run on real hardware.
+KlangHub fully offline. Registration, the test-device dance and the acceptance checklist for the first
+run on real hardware are in [`receiver/README.md`](../receiver/README.md).
+
+Every message on that namespace carries a **session token**. Cast authenticates no sender: anything on
+the same network can connect to a running receiver and send it messages on a namespace it knows — and
+this one is written down in a public repository. So a fresh random value goes to the device inside the
+`LOAD`, in `media.customData.stageToken`, where nothing else on the network sees it; each later stage
+message quotes it back, and the receiver drops anything that does not. A new value per `LOAD`, so a
+token dies with the session it belonged to. `StageToken` (Core) makes it, `ChromeCastMessages` refuses
+to build a stage message without one, and `fromUs()` in `receiver/index.html` is the check on the
+other end.
+
+The channel is live, not load-time: **every** change the cascade makes — a title arriving, the artist
+following two seconds later, a new piece, play or pause — goes out on it. A fresh `LOAD` per track
+would work too, and is what a naive implementation reaches for, but on a loopback stream it tears the
+connection down and refills the buffer: one to three seconds of silence on every single track.
 
 ## What this path is not
 

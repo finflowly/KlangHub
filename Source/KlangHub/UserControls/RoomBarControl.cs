@@ -9,17 +9,6 @@ using KlangHub.Classes;
 
 namespace KlangHub.UserControls
 {
-    /// <summary>
-    /// The header of one room in the grouped view: its glyph and name, what is playing in it, and a fader
-    /// that moves the whole room at once.
-    /// <para>
-    /// The fader is <b>proportional</b>. A room rarely wants one level - the TV sits at 13 %, the soundbar at
-    /// 11 %, the speaker at 20 % - so the fader scales all of them by the same FACTOR: those three become
-    /// 26/22/40 at double, not one flat number. The mix the user dialled in survives; only its loudness moves.
-    /// Each card still enforces its own hard cap, so a room at 100 % cannot blow the flat apart - the speaker
-    /// capped at 23 % stops at 23 %.
-    /// </para>
-    /// </summary>
     public sealed class RoomBarControl : Control
     {
         private const int BarH = 54;
@@ -27,9 +16,8 @@ namespace KlangHub.UserControls
         private readonly Func<IReadOnlyList<DeviceControl>> members;
         private Rectangle iconRect, muteRect, minusRect, plusRect, trackRect;
         private bool dragging;
-        private int hovered = -1;        // 0 = mute, 1 = minus, 2 = plus
+        private int hovered = -1;
 
-        /// <summary>Raised after this bar changed volumes, so the page can refresh its summary.</summary>
         public event EventHandler? RoomChanged;
 
         public string RoomName { get; }
@@ -49,16 +37,12 @@ namespace KlangHub.UserControls
 
         private IReadOnlyList<DeviceControl> Members => members();
 
-        /// <summary>The room's level: the average of its speakers, which is what the fader shows and what a
-        /// drag moves away from.</summary>
         public int Level
         {
             get => RoomVolume.LevelOf(Members.Select(d => d.VolumePercent).ToArray());
         }
 
         private bool AllMuted => Members.Count > 0 && Members.All(d => d.IsMuted);
-
-        // ---------------- painting ----------------
 
         protected override void OnPaint(PaintEventArgs e)
         {
@@ -78,7 +62,6 @@ namespace KlangHub.UserControls
 
             int padL = 16, padR = Width - 16;
 
-            // ---- glyph + name ----
             iconRect = new Rectangle(padL, (Height - 24) / 2, 24, 24);
             RoomPresets.DrawIcon(g, iconRect, RoomName, accent);
 
@@ -90,7 +73,6 @@ namespace KlangHub.UserControls
             using (var b = new SolidBrush(playing ? Theme.Amber : Theme.Slate))
                 g.DrawString(sub, Theme.Small, b, textX + 1, 30);
 
-            // ---- controls, right to left ----
             int cy = Height / 2;
             int pctW = 42;
             var pct = AllMuted ? Properties.Strings.Card_Muted_Text : Level + "%";
@@ -116,7 +98,6 @@ namespace KlangHub.UserControls
 
         private static string Summary(IReadOnlyList<DeviceControl> list, bool playing)
         {
-            // speakers, not rooms - a room bar counts what stands IN the room
             string count = list.Count == 1
                 ? Properties.Strings.Room_SpeakersOne_Text
                 : string.Format(Properties.Strings.Room_SpeakersMany_Text, list.Count);
@@ -141,8 +122,6 @@ namespace KlangHub.UserControls
             g.DrawLine(pen, cx - 5, cy, cx + 5, cy);
             if (plus) g.DrawLine(pen, cx, cy - 5, cx, cy + 5);
         }
-
-        // ---------------- interaction ----------------
 
         protected override void OnMouseMove(MouseEventArgs e)
         {
@@ -172,10 +151,6 @@ namespace KlangHub.UserControls
             if (minusRect.Contains(e.Location)) { Shift(-1); return; }
             if (plusRect.Contains(e.Location)) { Shift(+1); return; }
 
-            // The X test is not optional. Without it the accepted band was the full width of the bar at
-            // that height, so clicking the read-only percent figure on the right landed past the track's
-            // end, clamped to 1 and drove every uncapped speaker in the room to 100 % - from a text label,
-            // in one click. OnMouseMove already tested both axes; OnMouseDown did not.
             if (TrackHit(e.Location))
             {
                 dragging = true;
@@ -209,21 +184,6 @@ namespace KlangHub.UserControls
             RoomChanged?.Invoke(this, EventArgs.Empty);
         }
 
-        /// <summary>
-        /// Takes the room to <paramref name="target"/> percent by scaling every speaker with the same factor,
-        /// which is what keeps 13/11/20 reading as 13/11/20 one octave up rather than as three identical
-        /// numbers. Two cases cannot be scaled and are handled explicitly: a room that is silent has no ratio
-        /// to preserve (everyone goes to the target), and a speaker at 0 would stay at 0 forever, so it is
-        /// lifted along with the room.
-        /// </summary>
-        /// <summary>
-        /// The mix as it was before the room was pulled to silence, so it can be restored on the way back up.
-        ///
-        /// Arithmetic alone cannot do this: at zero there are no ratios left, so a room dragged to 0 and
-        /// back came up flat - 13/11/20 became 15/15/15 and the balance the owner had set was gone for good.
-        /// The bar remembers it instead, which is where that knowledge belongs; RoomVolume stays a pure
-        /// function of what it is handed.
-        /// </summary>
         private int[]? mixBeforeSilence;
 
         public void SetLevel(int target)
@@ -234,7 +194,6 @@ namespace KlangHub.UserControls
             var current = list.Select(d => d.VolumePercent).ToArray();
             var caps = list.Select(d => d.MaxVolumePercent).ToArray();
 
-            // Coming back up from a silenced room: scale the remembered mix, not the row of zeroes.
             var basis = current;
             if (current.All(v => v <= 0) && target > 0
                 && mixBeforeSilence != null && mixBeforeSilence.Length == current.Length)
@@ -251,15 +210,6 @@ namespace KlangHub.UserControls
             RoomChanged?.Invoke(this, EventArgs.Empty);
         }
 
-        /// <summary>Trims the room by a couple of points - the same proportional move, just smaller.</summary>
-        /// <summary>
-        /// One press of + or -, in the step the room can actually feel.
-        ///
-        /// Every Cast device reports the step it works in and they differ (1 % on the television, 2 % on a
-        /// Google Home, 4 % on the Enchant), so a room takes the COARSEST of its members: with anything
-        /// finer, a press would be swallowed by the device with the largest step and only some of the room
-        /// would move. The level is proportional, so the step scales the whole room in ratio as before.
-        /// </summary>
         private int StepPercent
         {
             get
@@ -271,14 +221,8 @@ namespace KlangHub.UserControls
             }
         }
 
-        /// <summary>The one place that decides whether a point is on the room's fader. Both axes, always.</summary>
         private bool TrackHit(Point p) => IsOnTrack(trackRect, p);
 
-        /// <summary>
-        /// Pure geometry, so the rule can be tested without a window: a point counts as on the fader only
-        /// when it is within reach on BOTH axes. Testing the height alone accepted the whole width of the
-        /// bar, which turned the read-only percent figure into a click-to-maximum control.
-        /// </summary>
         internal static bool IsOnTrack(Rectangle track, Point p)
             => p.Y >= track.Y - 8 && p.Y <= track.Bottom + 8
                && p.X >= track.X - 4 && p.X <= track.Right + 4;

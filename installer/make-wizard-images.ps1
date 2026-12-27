@@ -1,17 +1,14 @@
-﻿# Draws the setup wizard's artwork in the app's own palette and with the complete brand mark - drawn, not
-# cropped, so the logo is never cut by a panel edge. Same tokens as Classes/Theme.cs: ink, amber, ivory.
-Add-Type -AssemblyName System.Drawing
+﻿Add-Type -AssemblyName System.Drawing
 
 $out = "C:\Code\KlangHub\installer"
 New-Item -ItemType Directory -Force -Path $out | Out-Null
 
-$Ink   = [System.Drawing.Color]::FromArgb(14, 16, 20)      # #0E1014
-$Ink2  = [System.Drawing.Color]::FromArgb(11, 13, 17)      # #0B0D11
-$Amber = [System.Drawing.Color]::FromArgb(232, 182, 90)    # #E8B65A
-$Ivory = [System.Drawing.Color]::FromArgb(243, 236, 221)   # #F3ECDD
+$Ink   = [System.Drawing.Color]::FromArgb(14, 16, 20)
+$Ink2  = [System.Drawing.Color]::FromArgb(11, 13, 17)
+$Amber = [System.Drawing.Color]::FromArgb(232, 182, 90)
+$Ivory = [System.Drawing.Color]::FromArgb(243, 236, 221)
 
 function Draw-BrandMark($g, [single]$cx, [single]$cy, [single]$r) {
-  # glow first, then the two rings and the core - the construction from Theme.DrawBrandMark
   $glow = New-Object System.Drawing.Drawing2D.GraphicsPath
   $glow.AddEllipse(($cx - $r * 1.5), ($cy - $r * 1.5), ($r * 3), ($r * 3))
   $pgb = New-Object System.Drawing.Drawing2D.PathGradientBrush($glow)
@@ -32,7 +29,6 @@ function Draw-Background($g, [int]$w, [int]$h) {
   $rect = New-Object System.Drawing.Rectangle(0, 0, $w, $h)
   $bg = New-Object System.Drawing.Drawing2D.LinearGradientBrush($rect, $Ink2, $Ink, 90)
   $g.FillRectangle($bg, $rect); $bg.Dispose()
-  # the quiet ring band the app shows behind its cards
   $cx = $w * 0.5; $cy = $h * 0.34
   for ($i = 1; $i -le 7; $i++) {
     $r = $h * 0.10 * $i
@@ -50,10 +46,8 @@ function Save-Large([int]$w, [int]$h, [string]$path) {
   $g.TextRenderingHint = 'ClearTypeGridFit'
   Draw-Background $g $w $h
 
-  # the complete mark, comfortably inside the panel
   Draw-BrandMark $g ($w * 0.5) ($h * 0.34) ($w * 0.22)
 
-  # wordmark + tagline, sized to the panel so nothing is ever clipped
   $nameFont = New-Object System.Drawing.Font("Segoe UI Semibold", [single]($w * 0.135), [System.Drawing.FontStyle]::Regular, [System.Drawing.GraphicsUnit]::Pixel)
   $tagFont = New-Object System.Drawing.Font("Segoe UI", [single]($w * 0.048), [System.Drawing.FontStyle]::Regular, [System.Drawing.GraphicsUnit]::Pixel)
   $sf = New-Object System.Drawing.StringFormat
@@ -63,7 +57,7 @@ function Save-Large([int]$w, [int]$h, [string]$path) {
   $rName = New-Object System.Drawing.RectangleF(0, ($h * 0.60), $w, ($h * 0.13))
   $rTag = New-Object System.Drawing.RectangleF(0, ($h * 0.695), $w, ($h * 0.08))
   $g.DrawString("KlangHub", $nameFont, $nb, $rName, $sf)
-  $tagline = "LOSSLESS WHOLE-HOME AUDIO"   # plain ASCII: a separator glyph here has been mangled by the .ps1 encoding
+  $tagline = "LOSSLESS WHOLE-HOME AUDIO"
   $g.DrawString($tagline, $tagFont, $tb, $rTag, $sf)
   $nameFont.Dispose(); $tagFont.Dispose(); $nb.Dispose(); $tb.Dispose(); $sf.Dispose()
 
@@ -94,4 +88,3 @@ Save-Small 55 "$out\wizard-small.bmp"
 Save-Small 69 "$out\wizard-small-125.bmp"
 Save-Small 83 "$out\wizard-small-150.bmp"
 Save-Small 110 "$out\wizard-small-200.bmp"
-

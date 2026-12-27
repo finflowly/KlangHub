@@ -6,30 +6,6 @@ using KlangHub.Discover;
 
 namespace KlangHub.Application
 {
-    /// <summary>
-    /// Everything a Cast device can be made to tell us about itself, in one ordered list.
-    ///
-    /// Three sources, verified against all four devices on this network on 2026-09-04:
-    ///   1. the mDNS TXT record  - model, friendly name, capability bits, protocol version, activity.
-    ///      The ONLY place a speaker names its model. Always present.
-    ///   2. eureka_info (:8008)  - firmware revision, language, uptime, update state, network, MAC.
-    ///      Present on all four, but its "device_info" block (manufacturer, product name, hi-res and
-    ///      multiroom capability flags) came back on ONE device out of four. Treated as a bonus.
-    ///   3. DIAL device-desc.xml - manufacturer and model as UPnP. Answered by the television only;
-    ///      the three audio devices return 404, because DIAL exists for TV apps.
-    /// What no source gives, on any device: the room (that lives in Google's Home Graph), the serial number
-    /// printed on the housing, and the list of codecs the device actually decodes. Codecs become readable
-    /// only from inside our own receiver via canDisplayType() - see docs/PLAN-MULTIROOM-SYNC.md.
-    ///
-    /// Values that must be translated are returned as one of these tokens instead of prose:
-    ///   Type          "tv" | "speaker" | "group"
-    ///   HiResAudio,
-    ///   Multiroom,
-    ///   UpdatePending "yes" | "no"
-    ///   Network       "ethernet" or the wifi network name
-    ///   Uptime        seconds, invariant culture
-    /// Everything else is a literal already fit to display.
-    /// </summary>
     public static class DeviceFacts
     {
         public static IReadOnlyList<DeviceFact> For(DiscoveredDevice? device)
@@ -58,16 +34,10 @@ namespace KlangHub.Application
             Add(DeviceFactKind.Model, device.ModelName ?? Txt("md"));
             Add(DeviceFactKind.Manufacturer, info?.Manufacturer);
 
-            // The full revision string ("1.68.cast_20250214_0202_RC06.726811595") says more than the build
-            // number alone, so prefer it and fall back only when it is missing.
             Add(DeviceFactKind.Firmware,
                 eureka?.Cast_build_revision ?? eureka?.BuildInfo?.Cast_build_revision ?? eureka?.Build_version);
             Add(DeviceFactKind.CastProtocol, Txt("ve"));
 
-            // Not read from the device - nothing in the Cast sender protocol asks a receiver what it
-            // decodes. These are the formats the Cast standard requires every receiver to accept, which is
-            // why the view carries a footnote saying exactly that. Measuring the real list needs
-            // canDisplayType() inside our own receiver; see docs/PLAN-MULTIROOM-SYNC.md.
             Add(DeviceFactKind.AudioFormats, "WAV/LPCM · FLAC · MP3 · AAC · Opus · Vorbis");
 
             if (info?.Capabilities != null)
@@ -102,8 +72,6 @@ namespace KlangHub.Application
             return facts;
         }
 
-        /// <summary>Cast devices that will not identify themselves announce an all-zero MAC; showing it would
-        /// look like a real address. Anything else is passed through.</summary>
         private static string? RealMac(string? mac)
             => string.IsNullOrWhiteSpace(mac) || mac!.Replace(":", "").Replace("-", "").TrimStart('0').Length == 0
                 ? null

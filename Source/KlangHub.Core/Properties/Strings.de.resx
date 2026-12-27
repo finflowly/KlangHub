@@ -417,7 +417,7 @@
     <value>Anwendungs-ID</value>
   </data>
   <data name="Label_ReceiverAppIdHint_Text" xml:space="preserve">
-    <value>Leer lassen für Googles Standard-Empfänger. Eine eigene ID zeigt Namen und Farben von KlangHub am TV.</value>
+    <value>Leer lassen für Googles Standard-Empfänger. Eine eigene ID zeigt Namen und Farben von KlangHub am TV. Solange die Anwendung nicht veröffentlicht ist, lädt sie nur auf Geräten, die in der Cast-Konsole als Testgeräte eingetragen sind.</value>
   </data>
   <data name="Card_Status_Playing_Text" xml:space="preserve">
     <value>Wiedergabe</value>
@@ -433,6 +433,15 @@
   </data>
   <data name="Card_Status_Paused_Text" xml:space="preserve">
     <value>Pausiert</value>
+  </data>
+  <data name="Card_Status_ReceiverNotFound_Text" xml:space="preserve">
+    <value>Empfänger unbekannt</value>
+  </data>
+  <data name="Card_Status_ReceiverIdInvalid_Text" xml:space="preserve">
+    <value>App-ID ungültig</value>
+  </data>
+  <data name="Card_Status_ReceiverUnavailable_Text" xml:space="preserve">
+    <value>Empfänger abgelehnt</value>
   </data>
   <data name="Card_Status_Error_Text" xml:space="preserve">
     <value>Nicht erreichbar</value>
@@ -466,6 +475,9 @@
   </data>
   <data name="Card_Pill_Connecting_Text" xml:space="preserve">
     <value>verbindet</value>
+  </data>
+  <data name="Card_Pill_CheckAppId_Text" xml:space="preserve">
+    <value>App-ID prüfen</value>
   </data>
   <data name="Card_Pill_Reconnect_Text" xml:space="preserve">
     <value>erneut verbinden</value>

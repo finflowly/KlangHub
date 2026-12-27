@@ -2,11 +2,6 @@ using KlangHub.Classes;
 
 namespace KlangHub.Platform.Audio
 {
-    /// <summary>
-    /// Thin adapter that exposes the existing LAME-based <see cref="Mp3Stream"/> as an
-    /// <see cref="IAudioEncoder"/>. Wrap, don't rewrite: all encoding logic stays in Mp3Stream;
-    /// this class only confines the NAudio dependency to the Platform layer.
-    /// </summary>
     public sealed class Mp3Encoder : IAudioEncoder
     {
         private readonly Mp3Stream inner;

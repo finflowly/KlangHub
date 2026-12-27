@@ -5,12 +5,6 @@ using Xunit;
 
 namespace KlangHub.Tests.Platform
 {
-    /// <summary>
-    /// The card subtitle shows the hardware a room is built from, read out of the Chromecast mDNS TXT record.
-    /// These pin the parsing down: real records arrive as one flat string of quoted key=value tokens, groups
-    /// must stay unnamed (their "model" is the literal "Google Cast Group"), and anything missing degrades to
-    /// null instead of leaking a fragment onto the card.
-    /// </summary>
     public class ChromecastModelTests
     {
         [Fact]

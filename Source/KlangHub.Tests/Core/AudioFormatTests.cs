@@ -10,8 +10,8 @@ namespace KlangHub.Tests.Core
         {
             var format = new AudioFormat(48000, 24, 2);
 
-            Assert.Equal(6, format.BlockAlign);                 // Channels * BitsPerSample/8 = 2 * 3
-            Assert.Equal(288000, format.AverageBytesPerSecond); // SampleRate * BlockAlign = 48000 * 6
+            Assert.Equal(6, format.BlockAlign);
+            Assert.Equal(288000, format.AverageBytesPerSecond);
         }
 
         [Theory]

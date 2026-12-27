@@ -5,15 +5,13 @@ using System.Collections.Generic;
 using Google.Protobuf;
 using KlangHub.ProtocolBuffer;
 using KlangHub.Communication.Classes;
+using KlangHub.Core.Casting;
 using KlangHub.Core.NowPlaying;
 using KlangHub.Communication.Interfaces;
 using System.Text.Json;
 
 namespace KlangHub.Communication
 {
-    /// <summary>
-    /// Classes used to send messages to a Chromecast device.
-    /// </summary>
     public class ChromeCastMessages : IChromeCastMessages
     {
         private const string namespaceConnect = "urn:x-cast:com.google.cast.tp.connection";
@@ -62,19 +60,8 @@ namespace KlangHub.Communication
             return GetCastMessage(new PayloadMessageBase { type = "CLOSE" }, namespaceConnect, null, null);
         }
 
-        /// <summary>Google's Default Media Receiver - the app every Cast device already has.</summary>
         public const string DefaultReceiverAppId = "CC1AD845";
 
-        /// <summary>
-        /// The receiver application to launch. Empty means Google's default; an eight-character id from the
-        /// Cast Developer Console launches KlangHub's own receiver instead, which is what puts our name and
-        /// our colours on the television (see receiver/README.md).
-        ///
-        /// Read at LAUNCH time, not when this object was made. It used to be copied in at construction,
-        /// which happens when a device is discovered - so a pasted id reached only speakers found after the
-        /// paste. The others kept launching Google's default while the settings field and the diagnostics
-        /// header both claimed otherwise, and a house ended up running two different receivers at once.
-        /// </summary>
         public string ReceiverAppId
         {
             get => receiverAppId ?? CastReceiver.AppId;
@@ -90,8 +77,10 @@ namespace KlangHub.Communication
             return GetCastMessage(message, namespaceReceiver);
         }
 
-        public CastMessage GetLoadMessage(string streamingUrl, string sourceId, string destinationId, int requestId, CastMediaMetadata meta)
+        public CastMessage GetLoadMessage(string streamingUrl, string sourceId, string destinationId, int requestId, CastMediaMetadata meta, string stageToken)
         {
+            RequireToken(stageToken);
+
             var images = new List<Image>();
             if (!string.IsNullOrWhiteSpace(meta.ImageUrl))
                 images.Add(new Image { url = meta.ImageUrl, width = 1280, height = 1280 });
@@ -107,16 +96,9 @@ namespace KlangHub.Communication
                 {
                     contentId = streamingUrl,
                     contentType = meta.ContentType,
-                    // LIVE, not BUFFERED: this is an endless capture of what the PC is playing right now.
-                    // It has no duration, no end and nothing to seek to. Declaring it BUFFERED tells the
-                    // receiver it is looking at a file - so it shows a progress bar that can never fill and
-                    // may try to fetch ranges of something that does not exist. LIVE is what it actually is.
                     streamType = "LIVE",
                     metadata = new Metadata
                     {
-                        // metadataType 3 = MusicTrackMediaMetadata: the Default Media Receiver renders the
-                        // artwork full-screen and overlays title/artist/album — a premium screen, not the
-                        // generic "Default Media Receiver" placeholder.
                         type = 0,
                         metadataType = 3,
                         title = meta.Title,
@@ -124,6 +106,7 @@ namespace KlangHub.Communication
                         albumName = meta.Album,
                         images = images
                     },
+                    customData = new StageHandshake { stageToken = stageToken.Trim() },
                 },
                 requestId = requestId
             };
@@ -165,43 +148,27 @@ namespace KlangHub.Communication
             return GetCastMessage(new MessagePause { type = "STOP", sessionId = sessionId, mediaSessionId = mediaSessionId, requestId = requestId }, namespaceMedia, sourceId, destinationId);
         }
 
-        /// <summary>
-        /// Ends the receiver APPLICATION (sender-0 -> receiver-0), which is what sends a television back to
-        /// whatever it was showing before - its menu, its input, its screensaver. The media STOP above only
-        /// ends playback: the Default Media Receiver stays loaded and the Cast logo sits on the screen until
-        /// the device times out on its own, which is minutes of a bright logo burnt into a dark living room.
-        /// </summary>
         public CastMessage GetQuitApplicationMessage(string sessionId, int requestId)
         {
             var message = new MessageQuitApplication { type = "STOP", sessionId = sessionId, requestId = requestId };
             return GetCastMessage(message, namespaceReceiver);
         }
 
-        /// <summary>
-        /// KlangHub's own channel to KlangHub's own receiver. Must match the namespace the receiver
-        /// registers character for character: a mismatch fails silently on both ends - the device simply
-        /// never delivers the message, with nothing logged anywhere to say so.
-        /// </summary>
         public const string namespaceStage = "urn:x-cast:de.klanghub.stage";
 
-        /// <summary>
-        /// Null fields are dropped rather than written as null, because on the receiving side "absent"
-        /// means "no news, keep what you have" while a null would read as "clear this line".
-        /// </summary>
         private static readonly JsonSerializerOptions stageJson = new()
         {
             DefaultIgnoreCondition = System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull
         };
 
-        /// <summary>
-        /// A new piece, or a correction to the one playing. This is what makes a track change possible
-        /// without a fresh LOAD - and a LOAD on a loopback stream is one to three seconds of silence.
-        /// </summary>
-        public CastMessage GetStageTrackMessage(StageUpdate update, string sourceId, string destinationId)
+        public CastMessage GetStageTrackMessage(StageUpdate update, string sourceId, string destinationId, string stageToken)
         {
+            RequireToken(stageToken);
+
             var message = new MessageStageTrack
             {
                 type = "track",
+                token = stageToken.Trim(),
                 title = update.Title,
                 artist = update.Artist,
                 album = update.Album,
@@ -215,23 +182,29 @@ namespace KlangHub.Communication
             return GetStageMessage(message, sourceId, destinationId);
         }
 
-        public CastMessage GetStagePositionMessage(double position, double? duration, string sourceId, string destinationId)
+        public CastMessage GetStagePositionMessage(double position, double? duration, string sourceId, string destinationId, string stageToken)
         {
-            var message = new MessageStagePosition { type = "position", position = position, duration = duration };
+            RequireToken(stageToken);
+
+            var message = new MessageStagePosition { type = "position", token = stageToken.Trim(), position = position, duration = duration };
             return GetStageMessage(message, sourceId, destinationId);
         }
 
-        public CastMessage GetStageStateMessage(bool playing, string sourceId, string destinationId)
+        public CastMessage GetStageStateMessage(bool playing, string sourceId, string destinationId, string stageToken)
         {
-            var message = new MessageStageState { type = "state", playing = playing };
+            RequireToken(stageToken);
+
+            var message = new MessageStageState { type = "state", token = stageToken.Trim(), playing = playing };
             return GetStageMessage(message, sourceId, destinationId);
         }
 
-        /// <summary>
-        /// Addressed to the receiver application, never to sender-0/receiver-0. That pair is the device's
-        /// own platform channel; our receiver lives at the transport id the RECEIVER_STATUS handed back,
-        /// and a stage message sent to the platform is simply dropped.
-        /// </summary>
+        private static void RequireToken(string? stageToken)
+        {
+            if (!StageToken.IsUsable(stageToken))
+                throw new ArgumentException(
+                    "A stage message needs this session's token; the receiver drops anything else.", nameof(stageToken));
+        }
+
         private CastMessage GetStageMessage(PayloadMessageBase message, string sourceId, string destinationId)
         {
             var json = JsonSerializer.Serialize(message, message.GetType(), stageJson);
@@ -252,10 +225,6 @@ namespace KlangHub.Communication
             if (string.IsNullOrWhiteSpace(destinationId)) destinationId = "receiver-0";
 
             string jsonMessage = JsonSerializer.Serialize(message, message.GetType());
-            // No builder in the modern runtime - the message itself is mutable until it is sent. The two
-            // enum fields are assigned explicitly rather than left at their default, because the .proto
-            // declares every field `optional`: what is assigned is what goes on the wire, and a Cast
-            // receiver requires both of them to be there.
             return new CastMessage
             {
                 ProtocolVersion = CastMessage.Types.ProtocolVersion.Castv210,

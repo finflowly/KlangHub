@@ -13,9 +13,9 @@ namespace KlangHub.Tests.Platform
             var dict = MdnsDiscovery.ParseTxt(txt);
 
             Assert.Equal("Living Room", dict["fn"]);
-            Assert.Equal("1,3", dict["ET"]);              // case-insensitive lookup
+            Assert.Equal("1,3", dict["ET"]);
             Assert.Equal("0x445F8A00", dict["features"]);
-            Assert.Equal("", dict["flag"]);               // bare key -> empty value
+            Assert.Equal("", dict["flag"]);
             Assert.False(dict.ContainsKey("missing"));
         }
 

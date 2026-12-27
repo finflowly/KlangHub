@@ -6,7 +6,7 @@ namespace KlangHub.Tests.Core
 {
     public class ReconnectGateTests
     {
-        private const long T0 = 4_000_000;   // a monotonic tick count, not a wall clock
+        private const long T0 = 4_000_000;
 
         [Fact]
         public void The_first_caller_gets_through()
@@ -26,8 +26,6 @@ namespace KlangHub.Tests.Core
         [Fact]
         public void The_gate_outlasts_a_rebuild_rather_than_expiring_during_one()
         {
-            // A rebuild is 2 s + stop + 2 s + connect/launch/load, around nine seconds. The 15 s status
-            // poll must not slip through in the middle of it and fire a second LAUNCH.
             var gate = new ReconnectGate();
             Assert.True(gate.TryEnter(T0));
             Assert.False(gate.TryEnter(T0 + 9_000));
@@ -76,13 +74,10 @@ namespace KlangHub.Tests.Core
         [Fact]
         public void It_is_immune_to_the_clock_going_backwards()
         {
-            // The end of summer time steps the wall clock back an hour. Against DateTime.Now the gate
-            // latched shut for that hour and a dropped speaker never came back.
             var gate = new ReconnectGate();
             Assert.True(gate.TryEnter(T0));
             gate.Leave();
 
-            // A monotonic count keeps rising regardless of what the calendar does.
             Assert.True(gate.TryEnter(T0 + 100));
         }
     }

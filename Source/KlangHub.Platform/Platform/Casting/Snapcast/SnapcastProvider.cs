@@ -2,11 +2,6 @@ using System;
 
 namespace KlangHub.Platform.Casting.Snapcast
 {
-    /// <summary>
-    /// 2.2b-M3: discovery-only shell for Snapcast. Snapcast is a one-server/N-synced-clients system
-    /// (DeliveryModel.ServerFed): KlangHub feeds one PCM stream into a snapserver and controls its clients
-    /// via JSON-RPC. The control session (<see cref="CreateSession"/>) is implemented in M4; today it throws.
-    /// </summary>
     public sealed class SnapcastProvider : ICastProvider
     {
         private readonly SnapcastDiscovery discovery;

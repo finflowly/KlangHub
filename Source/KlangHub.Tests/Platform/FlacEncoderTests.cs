@@ -14,7 +14,7 @@ namespace KlangHub.Tests.Platform
 {
     public class FlacEncoderTests
     {
-        private static readonly byte[] FlacMagic = { 0x66, 0x4C, 0x61, 0x43 }; // "fLaC"
+        private static readonly byte[] FlacMagic = { 0x66, 0x4C, 0x61, 0x43 };
 
         private static byte[] Pcm16(int channels, int frames, Func<int, short> gen)
         {
@@ -55,9 +55,8 @@ namespace KlangHub.Tests.Platform
             var logger = Substitute.For<ILogger>();
             var enc = new FlacEncoder(new AudioFormat(44100, 16, 2), logger, compressionLevel: 5);
 
-            // ~0.5 s of a quiet ramp so at least one FLAC frame is emitted.
             enc.Encode(Pcm16(2, 22050, i => (short)(i % 2000 - 1000)));
-            enc.Dispose(); // flush the trailing partial block
+            enc.Dispose();
 
             var outBytes = enc.Read();
 
@@ -71,14 +70,13 @@ namespace KlangHub.Tests.Platform
             var logger = Substitute.For<ILogger>();
             var enc = new FlacEncoder(new AudioFormat(48000, 16, 2), logger);
 
-            var pcm = new byte[48000 * 2 * 2]; // 1 s of 16-bit stereo silence
+            var pcm = new byte[48000 * 2 * 2];
             enc.Encode(pcm);
             enc.Dispose();
 
             var flac = enc.Read();
 
             Assert.Equal(FlacMagic, flac.Take(4).ToArray());
-            // Silence must FLAC-compress to a small fraction of the raw PCM — proves real framing, not passthrough.
             Assert.True(flac.Length > 0 && flac.Length < pcm.Length / 4,
                 $"expected real FLAC compression, got {flac.Length} bytes from {pcm.Length} PCM bytes");
         }
@@ -88,24 +86,18 @@ namespace KlangHub.Tests.Platform
         {
             var logger = Substitute.For<ILogger>();
             var format = new AudioFormat(44100, 16, 2);
-            const int frames = 44100; // 1 s
+            const int frames = 44100;
 
-            // deterministic sawtooth so the check is meaningful (non-silent, non-constant)
             var pcm = Pcm16(2, frames, i => (short)(((i * 7) % 4000) - 2000));
 
             byte[] flac;
             using (var enc = new FlacEncoder(format, logger, compressionLevel: 5))
             {
                 enc.Encode(pcm);
-                enc.Dispose();       // flush the trailing block
+                enc.Dispose();
                 flac = enc.Read();
             }
 
-            // The live stream carries STREAMINFO total_samples = 0 (unknown length) — correct for an endless
-            // stream, and how a streaming decoder (Chromecast's Shaka/CAF, which decodes frames as they arrive)
-            // consumes it. FLAKE's *file* reader instead trusts that count and would stop at 0, so we patch in
-            // the real sample count (the 32-bit field at byte offset 22 — exactly where FlakeWriter itself
-            // back-patches it) before decoding, to prove the encoded FRAME DATA is genuinely lossless.
             flac[22] = (byte)((frames >> 24) & 0xFF);
             flac[23] = (byte)((frames >> 16) & 0xFF);
             flac[24] = (byte)((frames >> 8) & 0xFF);
@@ -121,19 +113,17 @@ namespace KlangHub.Tests.Platform
             }
 
             Assert.Equal(pcm.Length, decoded.Count);
-            Assert.Equal(pcm, decoded.ToArray()); // lossless: identical samples out
+            Assert.Equal(pcm, decoded.ToArray());
         }
 
         [Fact]
         public void Encoded_24bit_flac_decodes_losslessly_back_to_the_original_pcm()
         {
-            // 24-bit is the out-of-box default (lossless HiFi, compressed -> no small-speaker OOM). Lock that
-            // FLAKE round-trips 24-bit byte-exact.
             var logger = Substitute.For<ILogger>();
             var format = new AudioFormat(48000, 24, 2);
-            const int frames = 48000; // 1 s
+            const int frames = 48000;
 
-            var pcm = Pcm24(2, frames, i => ((i * 131) % 1600000) - 800000); // 24-bit sawtooth
+            var pcm = Pcm24(2, frames, i => ((i * 131) % 1600000) - 800000);
 
             byte[] flac;
             using (var enc = new FlacEncoder(format, logger, compressionLevel: 5))

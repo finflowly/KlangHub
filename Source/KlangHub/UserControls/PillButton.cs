@@ -8,16 +8,10 @@ using KlangHub.Classes;
 
 namespace KlangHub.UserControls
 {
-    /// <summary>
-    /// The one KlangHub button: a rounded 9-px surface with a hairline border, an ivory semibold label and a
-    /// warm hover lift. It <b>is</b> a <see cref="Button"/>, so Text / Click / Enabled bindings are unchanged;
-    /// only the stock grey Windows chrome goes away.
-    /// </summary>
     public sealed class PillButton : Button
     {
         private bool hover, down;
 
-        /// <summary>Amber-filled emphasis variant (used sparingly — one per view at most).</summary>
         [DesignerSerializationVisibility(DesignerSerializationVisibility.Hidden)]
         public bool Primary { get; set; }
 
@@ -30,7 +24,7 @@ namespace KlangHub.UserControls
             FlatAppearance.BorderSize = 0;
             BackColor = Color.Transparent;
             Cursor = Cursors.Hand;
-            Font = Theme.Button;   // shared, process-lifetime font - no per-instance GDI object to leak
+            Font = Theme.Button;
             Height = 34;
         }
 
@@ -72,7 +66,7 @@ namespace KlangHub.UserControls
                 TextFormatFlags.HorizontalCenter | TextFormatFlags.VerticalCenter | TextFormatFlags.NoPrefix
                 | TextFormatFlags.EndEllipsis);
 
-            if (Focused && ShowFocusCues)   // keyboard navigation only - not on the app's first paint
+            if (Focused && ShowFocusCues)
                 Theme.DrawFocusRing(g, r, Theme.RadControl);
         }
     }

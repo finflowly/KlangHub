@@ -5,9 +5,6 @@ using System.Drawing;
 
 namespace KlangHub.Classes
 {
-    /// <summary>
-    /// Class to keep, save and load the user settings.
-    /// </summary>
     public class UserSettings : ApplicationSettingsBase
     {
         [UserScopedSetting()]
@@ -296,7 +293,6 @@ namespace KlangHub.Classes
             }
         }
 
-        /// <summary>The Cast receiver application id; empty = Google's Default Media Receiver.</summary>
         [UserScopedSetting()]
         public string? ReceiverAppId
         {
@@ -310,7 +306,6 @@ namespace KlangHub.Classes
             }
         }
 
-        /// <summary>Whether the device grid is grouped into rooms.</summary>
         [UserScopedSetting()]
         public bool? GroupByRoom
         {
@@ -363,7 +358,6 @@ namespace KlangHub.Classes
             }
         }
 
-        /// <summary>Read the tags of the played file. Null means yes - the best source there is.</summary>
         [UserScopedSetting()]
         public bool? ReadFileTags
         {
@@ -377,7 +371,6 @@ namespace KlangHub.Classes
             }
         }
 
-        /// <summary>Read Windows' own now-playing session. Null means yes.</summary>
         [UserScopedSetting()]
         public bool? ReadWindowsNowPlaying
         {
@@ -391,11 +384,6 @@ namespace KlangHub.Classes
             }
         }
 
-        /// <summary>
-        /// Path to a now-playing text file a player or a small helper keeps up to date. Empty by default:
-        /// this is the escape hatch for players that publish nothing at all, and it only helps somebody who
-        /// has set such a file up.
-        /// </summary>
         [UserScopedSetting()]
         public string NowPlayingFilePath
         {

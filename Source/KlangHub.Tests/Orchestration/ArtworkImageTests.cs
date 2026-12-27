@@ -12,7 +12,7 @@ namespace KlangHub.Tests.Orchestration
             var bytes = ArtworkImage.Bytes;
 
             Assert.True(bytes.Length > 1000, "expected a real embedded PNG");
-            Assert.Equal(new byte[] { 0x89, 0x50, 0x4E, 0x47 }, bytes.Take(4).ToArray()); // PNG magic
+            Assert.Equal(new byte[] { 0x89, 0x50, 0x4E, 0x47 }, bytes.Take(4).ToArray());
         }
     }
 }

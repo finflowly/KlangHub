@@ -417,7 +417,7 @@
     <value>App-ID</value>
   </data>
   <data name="Label_ReceiverAppIdHint_Text" xml:space="preserve">
-    <value>Lämna tomt för Googles standardmottagare. Ett eget ID visar KlangHubs namn och färger på tv:n.</value>
+    <value>Lämna tomt för Googles standardmottagare. Ett eget ID visar KlangHubs namn och färger på tv:n. Så länge applikationen är opublicerad laddas den bara på enheter som registrerats som testenheter i Cast-konsolen.</value>
   </data>
   <data name="Card_Status_Playing_Text" xml:space="preserve">
     <value>Spelar</value>
@@ -433,6 +433,15 @@
   </data>
   <data name="Card_Status_Paused_Text" xml:space="preserve">
     <value>Pausad</value>
+  </data>
+  <data name="Card_Status_ReceiverNotFound_Text" xml:space="preserve">
+    <value>Okänd mottagare</value>
+  </data>
+  <data name="Card_Status_ReceiverIdInvalid_Text" xml:space="preserve">
+    <value>Ogiltigt app-ID</value>
+  </data>
+  <data name="Card_Status_ReceiverUnavailable_Text" xml:space="preserve">
+    <value>Mottagare nekad</value>
   </data>
   <data name="Card_Status_Error_Text" xml:space="preserve">
     <value>Onåbar</value>
@@ -466,6 +475,9 @@
   </data>
   <data name="Card_Pill_Connecting_Text" xml:space="preserve">
     <value>ansluter</value>
+  </data>
+  <data name="Card_Pill_CheckAppId_Text" xml:space="preserve">
+    <value>kontrollera app-id</value>
   </data>
   <data name="Card_Pill_Reconnect_Text" xml:space="preserve">
     <value>återanslut</value>

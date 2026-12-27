@@ -4,22 +4,13 @@ using KlangHub.Platform.Casting.Shared;
 
 namespace KlangHub.Platform.Casting.AirPlay
 {
-    /// <summary>Rough classification of an AirPlay receiver, for the roadmap log (not modelled per-device).</summary>
     public enum AirPlayReceiverKind
     {
         Unknown,
-        /// <summary>Legacy RAOP, unauthenticated AES (et=1) - streamable without HomeKit pairing.</summary>
         LegacyRaop,
-        /// <summary>AirPlay 2 - transient HomeKit pairing + encrypted RTP required (HomePod, modern Apple TV).</summary>
         AirPlay2,
     }
 
-    /// <summary>
-    /// 2.2b-M3: discovers AirPlay receivers via mDNS (`_airplay._tcp` + `_raop._tcp`) and reports each as a
-    /// neutral <see cref="CastDeviceDescriptor"/>. It also classifies each receiver (legacy RAOP vs AirPlay 2
-    /// pairing-required) and logs it, so we learn what is actually on users' networks before committing to the
-    /// (hard) AirPlay 2 sender. Sessions are deferred (see <see cref="AirPlayProvider"/>).
-    /// </summary>
     public sealed class AirPlayDiscovery : IDeviceDiscovery
     {
         private static readonly string[] ServiceTypes = { "_airplay._tcp", "_raop._tcp" };
@@ -52,8 +43,6 @@ namespace KlangHub.Platform.Casting.AirPlay
             DeviceDiscovered?.Invoke(this, descriptor);
         }
 
-        /// <summary>Map an AirPlay/RAOP announcement to one descriptor: id from the stable deviceid (MAC),
-        /// then pk, then address; a friendly name from the service instance (RAOP's "MAC@Name" -> "Name").</summary>
         internal static CastDeviceDescriptor? ToDescriptor(MdnsService service)
         {
             if (service == null || string.IsNullOrEmpty(service.Address))
@@ -63,8 +52,6 @@ namespace KlangHub.Platform.Casting.AirPlay
             return new CastDeviceDescriptor(id, FriendlyName(service), ProviderId.AirPlay, false);
         }
 
-        /// <summary>Classify by encryption/version TXT keys: srcvers or an encryption type >= 3
-        /// (FairPlay/MFi) => AirPlay 2 pairing; only 0/1 => legacy unauthenticated RAOP.</summary>
         internal static AirPlayReceiverKind Classify(MdnsService service)
         {
             var txt = service.Txt;
@@ -84,7 +71,7 @@ namespace KlangHub.Platform.Casting.AirPlay
         private static string FriendlyName(MdnsService service)
         {
             var instance = service.Instance ?? string.Empty;
-            var at = instance.IndexOf('@');            // RAOP instance is "<MAC>@<name>"
+            var at = instance.IndexOf('@');
             if (at >= 0 && at + 1 < instance.Length)
                 instance = instance.Substring(at + 1);
 

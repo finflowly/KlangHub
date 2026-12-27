@@ -3,12 +3,6 @@ using Xunit;
 
 namespace KlangHub.Tests.NowPlaying
 {
-    /// <summary>
-    /// Reading the now-playing text file a player or a little helper keeps up to date. There is no standard
-    /// for this file - every player and every helper writes it differently - so the parser has to recognise
-    /// the handful of shapes people actually use, and say "I don't know" rather than invent something for
-    /// the rest.
-    /// </summary>
     public class NowPlayingTextTests
     {
         [Fact]
@@ -23,7 +17,6 @@ namespace KlangHub.Tests.NowPlaying
         [Fact]
         public void A_lone_line_without_a_separator_is_a_title()
         {
-            // Claiming an artist here would put a guess on a four-metre screen.
             var track = NowPlayingText.Parse("Teardrop");
 
             Assert.Equal("Teardrop", track.Title);
@@ -33,7 +26,6 @@ namespace KlangHub.Tests.NowPlaying
         [Fact]
         public void Splits_a_single_line_at_the_first_separator_only()
         {
-            // Titles contain dashes. "Sunday Bloody Sunday - Live" must not lose its second half.
             var track = NowPlayingText.Parse("U2 - Sunday Bloody Sunday - Live");
 
             Assert.Equal("U2", track.Artist);
@@ -43,7 +35,6 @@ namespace KlangHub.Tests.NowPlaying
         [Fact]
         public void A_hyphen_without_spaces_is_part_of_the_name()
         {
-            // "Jay-Z" is one word, not an artist called "Jay" playing "Z".
             var track = NowPlayingText.Parse("Jay-Z");
 
             Assert.Equal("Jay-Z", track.Title);
@@ -66,7 +57,6 @@ namespace KlangHub.Tests.NowPlaying
         [InlineData("$artist: Massive Attack\n$title: Teardrop\n$album: Mezzanine")]
         public void Reads_labelled_lines_however_they_are_written(string content)
         {
-            // Helpers write "artist:", "ARTIST=" and VLC-style "$artist" - all of them mean the same thing.
             var track = NowPlayingText.Parse(content);
 
             Assert.Equal("Massive Attack", track.Artist);
@@ -87,7 +77,6 @@ namespace KlangHub.Tests.NowPlaying
         [Fact]
         public void A_file_path_is_worth_having_on_its_own()
         {
-            // The path is the key to the tags and the cover - the richest thing this file can carry.
             var track = NowPlayingText.Parse("file=D:\\Musik\\Massive Attack - Mezzanine\\03 Teardrop.flac");
 
             Assert.Equal("D:\\Musik\\Massive Attack - Mezzanine\\03 Teardrop.flac", track.FilePath);
@@ -105,8 +94,6 @@ namespace KlangHub.Tests.NowPlaying
         [Fact]
         public void An_unfilled_template_is_not_a_track()
         {
-            // A helper that fired before the player told it anything leaves the placeholders standing.
-            // Putting "$artist" on the television would be worse than showing nothing.
             Assert.True(NowPlayingText.Parse("$artist - $title").IsEmpty);
         }
 

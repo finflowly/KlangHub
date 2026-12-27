@@ -10,14 +10,6 @@ using KlangHub.Core.Casting;
 
 namespace KlangHub.UserControls
 {
-    /// <summary>
-    /// Everything a speaker will say about itself, on one card in the app's own hand.
-    ///
-    /// The rows come from the provider (see DeviceFacts on the Chromecast side) and are shown in the order
-    /// they arrive; a fact with no source is simply absent rather than shown as an empty line, so the card
-    /// is honest about how much a given device gives away. Only the audio-format row is not read from the
-    /// device - the Cast sender protocol has no way to ask - and it carries a footnote saying so.
-    /// </summary>
     public sealed class SpeakerDetailsPopup : Form
     {
         private const int Width_ = 460;
@@ -59,8 +51,6 @@ namespace KlangHub.UserControls
 
         private int noteHeight = -1;
 
-        /// <summary>The footnote wraps, so its height depends on the text - measured once against the card's
-        /// text column rather than guessed, otherwise a longer translation runs into the button.</summary>
         private int NoteHeight()
         {
             if (note == null) return 0;
@@ -106,9 +96,6 @@ namespace KlangHub.UserControls
                                  new RectangleF(PadX, y, Width - 2 * PadX, RowHeight));
                 }
 
-                // Label column left, value right. The value gets the wider half because the interesting ones
-                // (a firmware revision, a device id) are long, and it steps down a size when it needs to
-                // rather than being cut off.
                 const int labelWidth = 150;
                 int valueLeft = PadX + labelWidth + 12;
                 int valueWidth = Width - valueLeft - PadX;
@@ -166,8 +153,6 @@ namespace KlangHub.UserControls
             _ => KlangHub.Properties.Strings.Detail_Activity_Text,
         };
 
-        /// <summary>Turns the provider's tokens into the user's language; everything else is already a
-        /// literal (a model name, an address) and is shown as it was announced.</summary>
         private static string ValueOf(DeviceFact fact) => fact.Kind switch
         {
             DeviceFactKind.Type => fact.Value switch
@@ -191,7 +176,6 @@ namespace KlangHub.UserControls
             if (!double.TryParse(seconds, NumberStyles.Float, CultureInfo.InvariantCulture, out var s))
                 return seconds;
             var span = TimeSpan.FromSeconds(s);
-            // A device that was restarted this morning should say "10 h", not "0 d 10 h".
             return span.TotalDays >= 1
                 ? string.Format(CultureInfo.CurrentCulture, KlangHub.Properties.Strings.Detail_UptimeFormat_Text,
                                 (int)span.TotalDays, span.Hours)
@@ -215,7 +199,7 @@ namespace KlangHub.UserControls
 
         protected override void OnDeactivate(EventArgs e)
         {
-            if (Visible) Close();   // clicking away dismisses it, like the options popover
+            if (Visible) Close();
             base.OnDeactivate(e);
         }
     }

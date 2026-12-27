@@ -9,12 +9,6 @@ using KlangHub.Streaming;
 
 namespace KlangHub.Application.Orchestration
 {
-    /// <summary>
-    /// 2.2b-M2: the Chromecast audio delivery, extracted from the Orchestrator behind <see cref="IAudioSink"/>.
-    /// Owns the MP3/WAV encoding + stream-format + lag state and pushes to the Chromecast device registry
-    /// (<see cref="IDevices"/>), which serves the stream over HTTP (DeliveryModel.PullHttp). The encode logic
-    /// is moved verbatim from the Orchestrator, so Chromecast output stays byte-identical.
-    /// </summary>
     public sealed class ChromecastAudioSink : IAudioSink
     {
         private readonly IDevices devices;
@@ -24,21 +18,10 @@ namespace KlangHub.Application.Orchestration
         private int reduceLagThreshold = trbLagMaximumValue;
         private IAudioEncoder? encoder = null;
 
-        /// <summary>
-        /// Guards the encoder. An encoder is a state machine carrying a half-filled block between calls, and
-        /// FLAKE reaches into its buffers through unsafe pointers - entering one from two threads does not
-        /// merely garble the stream, it writes past managed arrays and corrupts the GC heap.
-        ///
-        /// The capture engine is now built so only one thread ever gets here, but this is the layer that can
-        /// PROVE it, and it costs an uncontended lock on a path that runs at most a thousand times a second.
-        /// </summary>
         private readonly object encoderSync = new();
 
-        /// <summary>Test seam: how an encoder is made for a format. Production uses the real encoders.</summary>
         internal Func<SupportedStreamFormat, AudioFormat, IAudioEncoder>? EncoderFactory { get; set; }
-        // volatile: written from the interface thread when the user changes the format, read on the
-        // capture thread for every frame.
-        private volatile SupportedStreamFormat streamFormatSelected = RecommendedDefaults.StreamFormat; // settings override on load
+        private volatile SupportedStreamFormat streamFormatSelected = RecommendedDefaults.StreamFormat;
 
         public ChromecastAudioSink(IDevices devicesIn, ILogger loggerIn)
         {
@@ -46,7 +29,6 @@ namespace KlangHub.Application.Orchestration
             logger = loggerIn;
         }
 
-        /// <summary>The selected stream format (the settings shell persists it).</summary>
         public SupportedStreamFormat StreamFormat => streamFormatSelected;
 
         public void Write(AudioFrame frame)
@@ -57,11 +39,6 @@ namespace KlangHub.Application.Orchestration
             var formatIn = new AudioFormat(frame.SampleRate, frame.BitsPerSample, frame.Channels);
             var dataToSendIn = frame.Data;
 
-            // WAV/LPCM streams pass raw PCM straight through; compressed/lossless-coded formats (MP3, FLAC) run
-            // through their encoder. StreamCodec is the single source of truth for that decision.
-            // Read once and used throughout. It was read separately for the decision, for building the
-            // encoder and for the send, so a format change landing between two of those reads could have
-            // built an encoder for one format and labelled its output as another.
             var format = streamFormatSelected;
 
             if (!StreamCodec.IsWav(format))
@@ -72,8 +49,6 @@ namespace KlangHub.Application.Orchestration
                     {
                         encoder = CreateEncoder(format, formatIn);
                     }
-                    // Tier2-A1: dataToSendIn is already frame.Data (a fresh per-frame array read synchronously
-                    // by the encoder) — the old .ToArray() clone was pure waste.
                     encoder.Encode(dataToSendIn);
                     dataToSendIn = encoder.Read();
                 }
@@ -94,8 +69,6 @@ namespace KlangHub.Application.Orchestration
                 : new Mp3Encoder(formatIn, format, logger);
         }
 
-        /// <summary>A device opened an HTTP connection: either it pulls the audio stream, or it fetches the
-        /// branded now-playing artwork the receiver shows on screen.</summary>
         public void AcceptStreamingConnection(Socket socketIn, string httpRequestIn)
         {
             if (devices == null)
@@ -115,8 +88,6 @@ namespace KlangHub.Application.Orchestration
         {
             try
             {
-                // The real cover of the piece that is playing, when the metadata cascade found one; the
-                // branded picture otherwise. Never a generic placeholder while an actual cover exists.
                 var image = Platform.NowPlaying.CurrentCover.Bytes ?? ArtworkImage.Bytes;
                 socketIn.Send(ArtworkHttp.BuildImageResponse(image));
             }
@@ -142,8 +113,6 @@ namespace KlangHub.Application.Orchestration
                 streamFormatSelected = formatIn;
                 lock (encoderSync)
                 {
-                    // Disposed, not merely dropped. Letting go of an encoder without disposing it left a
-                    // native LAME instance behind on every change of format.
                     encoder?.Dispose();
                     encoder = null;
                 }
@@ -166,9 +135,6 @@ namespace KlangHub.Application.Orchestration
             lock (encoderSync)
             {
                 encoder?.Dispose();
-                // Cleared as well as disposed. ClearEncoder, immediately above, does the clearing
-                // without the disposing; this did the disposing without the clearing, and left the
-                // field pointing at an encoder that had already been torn down.
                 encoder = null;
             }
         }

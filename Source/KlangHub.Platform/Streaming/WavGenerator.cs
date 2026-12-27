@@ -5,26 +5,17 @@ using KlangHub.Platform.Audio;
 
 namespace KlangHub.Streaming
 {
-    /// <summary>
-    /// A class that plays generated wav content.
-    /// </summary>
     public class WavGenerator
     {
         private WaveFormat waveFormat = new WaveFormat(44100, 2);
         private WaveOut? player;
 
-        /// <summary>
-        /// Play (looping) silence, to make sure there always something captured.
-        /// </summary>
         public void PlaySilenceLoop(string deviceName, int sampleRate, int nrOfChannels)
         {
             waveFormat = new WaveFormat(sampleRate, nrOfChannels);
             Play(GenerateSilence(60), deviceName);
         }
 
-        /// <summary>
-        /// Stop playing.
-        /// </summary>
         public void Stop()
         {
             if (player == null)
@@ -33,10 +24,6 @@ namespace KlangHub.Streaming
             player.Stop();
         }
 
-        /// <summary>
-        /// Play a loop stream.
-        /// </summary>
-        /// <param name="stream">the stream to play.</param>
         private void Play(LoopStream stream, string deviceName)
         {
             if (stream == null)
@@ -63,21 +50,11 @@ namespace KlangHub.Streaming
             }
         }
 
-        /// <summary>
-        /// Generate a wav loop stream containing silence.
-        /// </summary>
-        /// <param name="nrSeconds">the length of the wav stream in seconds</param>
-        /// <returns>a loop stream containing 'nrSeconds' of wav silence</returns>
         private LoopStream GenerateSilence(uint nrSeconds)
         {
             return CreateStream(GetSilence(nrSeconds));
         }
 
-        /// <summary>
-        /// Create a byte array with silence wav data.
-        /// </summary>
-        /// <param name="seconds">number of seconds of the wav data</param>
-        /// <returns>'seconds' of wav data in a byte array</returns>
         public byte[] GetSilenceBytes(uint seconds)
         {
             var silence = GetSilence(seconds);
@@ -86,12 +63,8 @@ namespace KlangHub.Streaming
             return result;
         }
 
-        /// <summary>
-        /// Get silence data.
-        /// </summary>
         private WaveDataChunk GetSilence(uint nrSeconds)
         {
-            // Fill the data array with silence samples.
             var data = new WaveDataChunk();
             var numSamples = waveFormat.SampleRate * waveFormat.Channels * nrSeconds;
             data.AudioSamples = new short[numSamples];
@@ -99,42 +72,28 @@ namespace KlangHub.Streaming
             return data;
         }
 
-        /// <summary>
-        /// Generate a wav loop stream containing a 440Hz sine wave.
-        /// </summary>
-        /// <param name="nrSeconds">the length of the wav stream in seconds</param>
-        /// <returns>a loop stream containing 'nrSeconds' of wav sine wave</returns>
         private LoopStream GenerateSineWave(uint nrSeconds)
         {
-            // Fill the data array with sample data
             var data = new WaveDataChunk();
             var numSamples = waveFormat.SampleRate * waveFormat.Channels * nrSeconds;
             data.AudioSamples = new short[numSamples];
-            var amplitude = 32760;  // Max amplitude for 16-bit audio
-            var freq = 440.0f;   // Concert A: 440Hz
-  
-            // The "angle" used in the function, adjusted for the number of channels and sample rate.
-            // This value is like the period of the wave.
+            var amplitude = 32760;
+            var freq = 440.0f;
+
             double t = (Math.PI * 2 * freq) / (waveFormat.SampleRate * waveFormat.Channels);
-  
+
             for (uint i = 0; i < numSamples - waveFormat.Channels; i++)
             {
-                // Fill with a simple sine wave at max amplitude
                 for (int channel = 0; channel < waveFormat.Channels; channel++)
                 {
                     data.AudioSamples[i + channel] = Convert.ToInt16(amplitude * Math.Sin(t * i));
-                }                        
+                }
             }
             data.Length = (uint)(data.AudioSamples.Length * (waveFormat.BitsPerSample / 8));
 
             return CreateStream(data);
         }
 
-        /// <summary>
-        /// Create a loop stream of the wav data.
-        /// </summary>
-        /// <param name="data">wav data</param>
-        /// <returns>a loop stream containing the wav data</returns>
         private LoopStream CreateStream(WaveDataChunk data)
         {
             if (data == null)
@@ -143,11 +102,9 @@ namespace KlangHub.Streaming
             var stream = new MemoryStream();
             var writer = new BinaryWriter(stream);
 
-            // Write the wav header
             var header = new AudioHeader();
             writer.Write(header.GetRiffHeader(waveFormat.ToAudioFormat(), data.Length));
 
-            // Write the data chunk
             foreach (short dataPoint in data.AudioSamples)
             {
                 writer.Write(dataPoint);
@@ -162,9 +119,6 @@ namespace KlangHub.Streaming
             return new LoopStream(stream, waveFormat);
         }
 
-        /// <summary>
-        /// Dispose
-        /// </summary>
         public void Dispose()
         {
             player?.Stop();
@@ -172,9 +126,6 @@ namespace KlangHub.Streaming
         }
     }
 
-    /// <summary>
-    /// A wavestream that's returns the same stream in a loop.
-    /// </summary>
     public class LoopStream : WaveStream
     {
         readonly MemoryStream memoryStream;
@@ -210,7 +161,6 @@ namespace KlangHub.Streaming
 
         public override bool HasData(int count)
         {
-            // Infinite loop
             return true;
         }
 
@@ -242,17 +192,11 @@ namespace KlangHub.Streaming
         }
     }
 
-    /// <summary>
-    /// Class to keep the samples and the size.
-    /// </summary>
     public class WaveDataChunk
     {
         public uint Length;
         public short[] AudioSamples;
 
-        /// <summary>
-        /// Initializes a new data chunk with default values.
-        /// </summary>
         public WaveDataChunk()
         {
             AudioSamples = new short[0];

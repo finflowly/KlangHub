@@ -1,25 +1,13 @@
 ﻿using System;
 using System.Threading;
 using System.Threading.Tasks;
-using KlangHub.Core.Diagnostics;            // ILogger
-using KlangHub.Platform.Audio;              // LoopbackCaptureEngine
+using KlangHub.Core.Diagnostics;
+using KlangHub.Platform.Audio;
 using NSubstitute;
 using Xunit;
 
 namespace KlangHub.Tests.Platform
 {
-    /// <summary>
-    /// The drain loop that hands captured audio to the encoder must exist exactly once per engine.
-    ///
-    /// It used to be started inside TryStartCapture, so every restart - Apply() when the device combo is
-    /// populated, the 15-second device scan, Restart() - added another one, while the old one kept running
-    /// because it only exits when isRecording is false and a restart sets that back to true within
-    /// milliseconds. Two loops then drive the SAME stateful encoder from two threads, and FLAKE's unsafe
-    /// pointer writes go out of bounds: the crash dump of 2026-09-05 shows two EventThread stacks inside
-    /// FlacEncoder.Encode and a GC heap with 21 corrupted objects.
-    ///
-    /// These tests pin the invariant without touching WASAPI.
-    /// </summary>
     public class LoopbackCaptureEngineEventLoopTests
     {
         private static LoopbackCaptureEngine NewEngine()
@@ -61,8 +49,6 @@ namespace KlangHub.Tests.Platform
 
                 start.Set();
 
-                // With a limit: WaitAll on its own turns a deadlock in the engine into a test run that
-                // hangs rather than one that fails, and a hang says far less.
                 var all = Task.WhenAll(callers);
                 Assert.Same(all, await Task.WhenAny(all, Task.Delay(TimeSpan.FromSeconds(10),
                                                                    TestContext.Current.CancellationToken)));
@@ -88,7 +74,6 @@ namespace KlangHub.Tests.Platform
             Assert.Equal(0, WaitForLoops(engine, 0));
         }
 
-        /// <summary>Poll rather than sleep a fixed time: thread start-up is not instantaneous.</summary>
         private static int WaitForLoops(LoopbackCaptureEngine engine, int expected)
         {
             for (int i = 0; i < 200 && engine.ActiveEventLoops != expected; i++)

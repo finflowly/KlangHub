@@ -2,12 +2,6 @@ using System;
 
 namespace KlangHub.Platform.Casting.AirPlay
 {
-    /// <summary>
-    /// 2.2b-M3: discovery-only shell for AirPlay. Streaming needs transient HomeKit pairing (SRP-6a +
-    /// X25519/Ed25519 + ChaCha20) + an ALAC/RTP sender (DeliveryModel.PushRtp, RequiresPairing) - a large,
-    /// dedicated later spike. This sprint only surfaces + classifies receivers; <see cref="CreateSession"/>
-    /// throws.
-    /// </summary>
     public sealed class AirPlayProvider : ICastProvider
     {
         private readonly AirPlayDiscovery discovery;

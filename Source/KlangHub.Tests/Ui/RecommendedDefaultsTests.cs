@@ -6,22 +6,11 @@ using Xunit;
 
 namespace KlangHub.Tests.Ui
 {
-    /// <summary>
-    /// What a fresh installation starts with, and how the settings page says so.
-    /// <para>
-    /// The word "default" used to live inside the translated <em>text</em> of one of the choices, in all
-    /// twenty-four languages. Changing what the default is therefore meant editing twenty-four
-    /// translations, and a label that has to be maintained by hand to stay true is a label that will
-    /// eventually lie. The mark is now derived from the value, so it cannot say the wrong thing.
-    /// </para>
-    /// </summary>
     public class RecommendedDefaultsTests
     {
         [Fact]
         public void A_new_installation_streams_flac()
         {
-            // Lossless, and compressed so it fits down a wireless link that uncompressed 24-bit can
-            // overrun - which is what the receivers reported as a decode error.
             Assert.Equal(SupportedStreamFormat.Flac, RecommendedDefaults.StreamFormat);
         }
 
@@ -61,7 +50,6 @@ namespace KlangHub.Tests.Ui
         [Fact]
         public void A_buffer_entry_still_reads_as_its_number()
         {
-            // The list is read as seconds; whatever is added must not swallow the figure.
             Assert.StartsWith("10", new ComboboxItem(10).ToString());
             Assert.Equal("3", new ComboboxItem(3).ToString());
         }
@@ -87,8 +75,6 @@ namespace KlangHub.Tests.Ui
         [InlineData("ro")] [InlineData("bg")] [InlineData("ga")] [InlineData("mt")]
         public void No_format_label_still_calls_itself_the_default(string culture)
         {
-            // The mark is derived from the value now. A label that also claims it in prose is one edit
-            // away from contradicting the program.
             var suspects = new[] { "default", "Standard", "standaard", "standard", "predefinito",
                                    "por defecto", "padrão", "domyślnie", "oletus", "vaikimisi",
                                    "noklusējums", "numatyta", "προεπιλογή", "výchozí", "predvolené",

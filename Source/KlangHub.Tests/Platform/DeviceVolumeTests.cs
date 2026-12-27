@@ -12,21 +12,6 @@ using Xunit;
 
 namespace KlangHub.Tests.Platform
 {
-    /// <summary>
-    /// What a device does with a volume change, and what it does with the answer.
-    /// <para>
-    /// This is the other half of the SET_VOLUME loop - <see cref="VolumeLevel"/> holds the arithmetic,
-    /// this holds the decisions around it. Two devices were seen reporting <c>0.13999999</c> and
-    /// <c>0.20000005</c> with <c>controlType: "fixed"</c> and being sent another SET_VOLUME each time.
-    /// A fixed-volume device is one that cannot accept the change at all, so nothing it reports back will
-    /// ever match, and <c>controlType</c> was read from the wire and then never looked at anywhere in the
-    /// project.
-    /// </para>
-    /// <para>
-    /// The device's collaborators are replaced through the fields rather than the constructor: it builds
-    /// its own connection, and the point being tested is the volume decision, not the wiring.
-    /// </para>
-    /// </summary>
     public class DeviceVolumeTests
     {
         private static readonly DateTime T0 = new DateTime(2026, 9, 5, 20, 0, 0, DateTimeKind.Utc);
@@ -48,8 +33,6 @@ namespace KlangHub.Tests.Platform
         [Fact]
         public void A_device_whose_volume_is_fixed_is_never_asked_to_change_it()
         {
-            // The whole loop in one test. A television on a fixed output reports its level and cannot
-            // take a new one; asking anyway produced a SET_VOLUME for every status message it sent.
             var (device, sent) = ADevice("fixed", step: 0f, level: 0.14f);
 
             device.VolumeSet(0.5f, T0.AddSeconds(1));
@@ -70,8 +53,6 @@ namespace KlangHub.Tests.Platform
         [Fact]
         public void The_level_sent_is_snapped_to_the_step_the_device_works_in()
         {
-            // Snapped in one rounding. Reaching it by adding 0.02 to itself seven times is what produced
-            // 0.13999999 and started the argument.
             var (device, sent) = ADevice("attenuation", step: 0.02f, level: 0f);
 
             device.VolumeSet(0.138f, T0.AddSeconds(1));
@@ -85,7 +66,6 @@ namespace KlangHub.Tests.Platform
             var (device, _) = ADevice("attenuation", step: 0.02f, level: 0f);
             device.VolumeSet(0.14f, T0.AddSeconds(1));
 
-            // The device answers with what a float can manage.
             VolumeStatus? seen = null;
             device.VolumeChanged += (_, v) => seen = v;
             device.OnVolumeUpdate(
@@ -100,7 +80,6 @@ namespace KlangHub.Tests.Platform
         [Fact]
         public void A_device_that_keeps_disagreeing_is_eventually_believed()
         {
-            // Otherwise the card shows a level the speaker is not at, for as long as it runs.
             var (device, _) = ADevice("attenuation", step: 0.05f, level: 0.2f);
             device.VolumeSet(0.8f, T0.AddSeconds(1));
 
@@ -115,7 +94,6 @@ namespace KlangHub.Tests.Platform
         [Fact]
         public void Volume_up_and_down_move_by_the_step_the_device_reports()
         {
-            // 0.05 was hard-coded, so on a television that moves in 1 % one press jumped five.
             var (device, sent) = ADevice("attenuation", step: 0.01f, level: 0.50f);
 
             device.VolumeUp(T0.AddSeconds(1));
@@ -126,7 +104,6 @@ namespace KlangHub.Tests.Platform
         [Fact]
         public void A_fixed_device_reports_itself_as_fixed_to_the_card()
         {
-            // So the card can grey its slider out instead of offering something that cannot work.
             var (device, _) = ADevice("fixed", step: 0f, level: 0.14f);
 
             VolumeStatus? seen = null;

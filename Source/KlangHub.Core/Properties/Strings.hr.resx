@@ -417,7 +417,7 @@
     <value>ID aplikacije</value>
   </data>
   <data name="Label_ReceiverAppIdHint_Text" xml:space="preserve">
-    <value>Prazno polje znači Googleov standardni prijamnik. Vlastiti ID prikazuje ime i boje KlangHuba na TV-u.</value>
+    <value>Ostavite prazno za Googleov standardni prijamnik. Vlastiti ID prikazuje naziv i boje KlangHuba na TV-u. Dok aplikacija nije objavljena, učitava se samo na uređajima registriranima kao testni uređaji u Cast konzoli.</value>
   </data>
   <data name="Card_Status_Playing_Text" xml:space="preserve">
     <value>Reproducira</value>
@@ -433,6 +433,15 @@
   </data>
   <data name="Card_Status_Paused_Text" xml:space="preserve">
     <value>Pauzirano</value>
+  </data>
+  <data name="Card_Status_ReceiverNotFound_Text" xml:space="preserve">
+    <value>Nepoznat prijamnik</value>
+  </data>
+  <data name="Card_Status_ReceiverIdInvalid_Text" xml:space="preserve">
+    <value>Neispravan app ID</value>
+  </data>
+  <data name="Card_Status_ReceiverUnavailable_Text" xml:space="preserve">
+    <value>Prijamnik odbijen</value>
   </data>
   <data name="Card_Status_Error_Text" xml:space="preserve">
     <value>Nedostupno</value>
@@ -466,6 +475,9 @@
   </data>
   <data name="Card_Pill_Connecting_Text" xml:space="preserve">
     <value>povezivanje</value>
+  </data>
+  <data name="Card_Pill_CheckAppId_Text" xml:space="preserve">
+    <value>provjeri app id</value>
   </data>
   <data name="Card_Pill_Reconnect_Text" xml:space="preserve">
     <value>poveži ponovno</value>

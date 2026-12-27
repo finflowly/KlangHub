@@ -417,7 +417,7 @@
     <value>ID de aplicación</value>
   </data>
   <data name="Label_ReceiverAppIdHint_Text" xml:space="preserve">
-    <value>Déjalo vacío para el receptor estándar de Google. Un ID propio muestra el nombre y los colores de KlangHub.</value>
+    <value>Déjalo vacío para el receptor estándar de Google. Tu propio ID muestra el nombre y los colores de KlangHub en el televisor. Mientras la aplicación no esté publicada, solo se carga en dispositivos registrados como dispositivos de prueba en la consola de Cast.</value>
   </data>
   <data name="Card_Status_Playing_Text" xml:space="preserve">
     <value>Reproduciendo</value>
@@ -433,6 +433,15 @@
   </data>
   <data name="Card_Status_Paused_Text" xml:space="preserve">
     <value>En pausa</value>
+  </data>
+  <data name="Card_Status_ReceiverNotFound_Text" xml:space="preserve">
+    <value>Receptor desconocido</value>
+  </data>
+  <data name="Card_Status_ReceiverIdInvalid_Text" xml:space="preserve">
+    <value>App ID no válido</value>
+  </data>
+  <data name="Card_Status_ReceiverUnavailable_Text" xml:space="preserve">
+    <value>Receptor rechazado</value>
   </data>
   <data name="Card_Status_Error_Text" xml:space="preserve">
     <value>Inaccesible</value>
@@ -466,6 +475,9 @@
   </data>
   <data name="Card_Pill_Connecting_Text" xml:space="preserve">
     <value>conectando</value>
+  </data>
+  <data name="Card_Pill_CheckAppId_Text" xml:space="preserve">
+    <value>revisar el app id</value>
   </data>
   <data name="Card_Pill_Reconnect_Text" xml:space="preserve">
     <value>reconectar</value>

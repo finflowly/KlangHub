@@ -1,15 +1,10 @@
 ﻿<Project Sdk="Microsoft.NET.Sdk">
   <PropertyGroup>
-    <!-- Windows SDK version required for Windows.Media.Control (SMTC): the now-playing session
-         Windows itself keeps, which is how KlangHub learns what an external player is playing. -->
-    <TargetFramework>net10.0-windows10.0.19041.0</TargetFramework>
+        <TargetFramework>net10.0-windows10.0.19041.0</TargetFramework>
     <OutputType>WinExe</OutputType>
     <RootNamespace>KlangHub</RootNamespace>
     <AssemblyName>KlangHub</AssemblyName>
-    <!-- Product and Version are not repeated here: Directory.Build.props sets both for every project.
-         A second copy is a second thing to remember on a release, and the last time these two drifted the
-         installer shipped a program that said 0.0.1 beside two DLLs that said 1.0.0.0. -->
-    <GenerateAssemblyInfo>false</GenerateAssemblyInfo>
+        <GenerateAssemblyInfo>false</GenerateAssemblyInfo>
     <UseWindowsForms>true</UseWindowsForms>
     <ImportWindowsDesktopTargets>true</ImportWindowsDesktopTargets>
   </PropertyGroup>
@@ -31,8 +26,7 @@
     <EmbeddedResource Include="UserControls\Play.png" />
   </ItemGroup>
   <ItemGroup>
-    <!-- Branded full-screen now-playing artwork served to the Chromecast (LOAD metadata image url). -->
-    <EmbeddedResource Include="Resources\artwork.png">
+        <EmbeddedResource Include="Resources\artwork.png">
       <LogicalName>KlangHub.Resources.artwork.png</LogicalName>
     </EmbeddedResource>
   </ItemGroup>
@@ -46,17 +40,12 @@
     <EmbeddedResource Include="UserControls\Stop.png" />
   </ItemGroup>
   <ItemGroup>
-    <!-- net10 bump: Microsoft.CSharp (no `dynamic` usage), Microsoft.VisualBasic (WindowsFormsApplicationBase
-         ships in-box via Microsoft.VisualBasic.Forms under net10.0-windows WinForms), and the legacy
-         System.Memory / System.Numerics.Vectors / System.Runtime.CompilerServices.Unsafe /
-         System.Threading.Tasks.Extensions polyfills are all part of the shared framework now — dropped. -->
-    <PackageReference Include="Microsoft.Windows.Compatibility" Version="10.0.11" />
+        <PackageReference Include="Microsoft.Windows.Compatibility" Version="10.0.11" />
   </ItemGroup>
   <ItemGroup>
     <PackageReference Include="NAudio" Version="3.0.1" />
     <PackageReference Include="NAudio.Lame" Version="2.1.0" />
-    <!-- net10: System.Text.Json is provided in-box by the shared framework (SDK NU1510) — no package ref needed. -->
-    <PackageReference Include="Tmds.MDns" Version="0.9.1" />
+        <PackageReference Include="Tmds.MDns" Version="0.9.1" />
   </ItemGroup>
   <ItemGroup>
     <Content Include="appsettings.json" />

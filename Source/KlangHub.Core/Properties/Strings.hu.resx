@@ -417,7 +417,7 @@
     <value>Alkalmazásazonosító</value>
   </data>
   <data name="Label_ReceiverAppIdHint_Text" xml:space="preserve">
-    <value>Üresen hagyva a Google alapértelmezett vevője fut. Saját azonosítóval a KlangHub neve és színei jelennek meg.</value>
+    <value>Hagyja üresen a Google alapértelmezett vevőjéhez. A saját azonosító a KlangHub nevét és színeit mutatja a tévén. Amíg az alkalmazás nincs közzétéve, csak a Cast konzolban tesztkészülékként regisztrált eszközökön töltődik be.</value>
   </data>
   <data name="Card_Status_Playing_Text" xml:space="preserve">
     <value>Lejátszás</value>
@@ -433,6 +433,15 @@
   </data>
   <data name="Card_Status_Paused_Text" xml:space="preserve">
     <value>Szüneteltetve</value>
+  </data>
+  <data name="Card_Status_ReceiverNotFound_Text" xml:space="preserve">
+    <value>Ismeretlen vevő</value>
+  </data>
+  <data name="Card_Status_ReceiverIdInvalid_Text" xml:space="preserve">
+    <value>Érvénytelen app ID</value>
+  </data>
+  <data name="Card_Status_ReceiverUnavailable_Text" xml:space="preserve">
+    <value>Vevő elutasítva</value>
   </data>
   <data name="Card_Status_Error_Text" xml:space="preserve">
     <value>Nem érhető el</value>
@@ -466,6 +475,9 @@
   </data>
   <data name="Card_Pill_Connecting_Text" xml:space="preserve">
     <value>csatlakozás</value>
+  </data>
+  <data name="Card_Pill_CheckAppId_Text" xml:space="preserve">
+    <value>app id ellenőrzése</value>
   </data>
   <data name="Card_Pill_Reconnect_Text" xml:space="preserve">
     <value>újracsatlakozás</value>

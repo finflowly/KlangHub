@@ -5,12 +5,6 @@ using Xunit;
 
 namespace KlangHub.Tests.NowPlaying
 {
-    /// <summary>
-    /// Reading the tags of the file itself - the most honest source in the cascade, because it is what is
-    /// actually written on the disc rather than what a player decided to say about it. It is also the only
-    /// source that can name the codec, the sample rate and the bit depth, which is what earns the quality
-    /// mark in the corner of the stage.
-    /// </summary>
     public class FileTagReaderTests : IDisposable
     {
         private readonly string folder = Path.Combine(Path.GetTempPath(), "klanghub-tags-" + Guid.NewGuid().ToString("N"));
@@ -19,10 +13,9 @@ namespace KlangHub.Tests.NowPlaying
 
         public void Dispose()
         {
-            try { Directory.Delete(folder, recursive: true); } catch { /* a temp folder that stays is not worth failing a test over */ }
+            try { Directory.Delete(folder, recursive: true); } catch {  }
         }
 
-        /// <summary>A real, playable 16-bit 44.1 kHz WAV of a fraction of a second, with tags written in.</summary>
         private string WriteTaggedWav(string name, string? title, string? artist, string? album)
         {
             var path = Path.Combine(folder, name);
@@ -91,8 +84,6 @@ namespace KlangHub.Tests.NowPlaying
         [Fact]
         public void An_untagged_file_yields_no_invented_title()
         {
-            // ATL falls back to the file name for an untagged file. That guess belongs to the file-name
-            // source and its rank - passing it off as a tag would let it outrank better answers.
             var path = Path.Combine(folder, "03 Teardrop.wav");
             WriteSilentWav(path, 44100, 16, 4410);
 
@@ -108,7 +99,6 @@ namespace KlangHub.Tests.NowPlaying
         [Fact]
         public void Something_that_is_not_audio_says_nothing()
         {
-            // The path came from a now-playing file the user wrote. It may point at anything.
             var path = Path.Combine(folder, "notes.txt");
             File.WriteAllText(path, "this is not a song");
 

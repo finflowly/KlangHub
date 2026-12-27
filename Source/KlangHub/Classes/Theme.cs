@@ -6,39 +6,30 @@ using System.Windows.Forms;
 
 namespace KlangHub.Classes
 {
-    /// <summary>
-    /// The KlangHub visual system — a warm-dark "hi-fi console" palette derived from the brand artwork
-    /// (deep ink + a single warm amber accent). Central tokens + small GDI+ helpers so every owner-drawn
-    /// surface (cards, sliders, meters, faders, popups) stays consistent. Warm-dark is the fixed identity;
-    /// there is no light variant.
-    /// </summary>
     public static class Theme
     {
-        // ---- warm dark palette (exact concept hex) ----
-        public static readonly Color Ink = Color.FromArgb(0x0E, 0x10, 0x14);   // base background
-        public static readonly Color Ink2 = Color.FromArgb(0x0B, 0x0D, 0x11);  // recessed (tracks, inputs)
-        public static readonly Color Surface = Color.FromArgb(0x17, 0x1B, 0x23); // card
-        public static readonly Color Raised = Color.FromArgb(0x20, 0x27, 0x2F);  // hover-lifted surface
-        public static readonly Color Line = Color.FromArgb(0x2A, 0x32, 0x3D);    // border / divider
-        public static readonly Color LineHi = Color.FromArgb(0x3A, 0x45, 0x52);  // hover border
+        public static readonly Color Ink = Color.FromArgb(0x0E, 0x10, 0x14);
+        public static readonly Color Ink2 = Color.FromArgb(0x0B, 0x0D, 0x11);
+        public static readonly Color Surface = Color.FromArgb(0x17, 0x1B, 0x23);
+        public static readonly Color Raised = Color.FromArgb(0x20, 0x27, 0x2F);
+        public static readonly Color Line = Color.FromArgb(0x2A, 0x32, 0x3D);
+        public static readonly Color LineHi = Color.FromArgb(0x3A, 0x45, 0x52);
 
-        public static readonly Color Amber = Color.FromArgb(0xE8, 0xB6, 0x5A);   // the brand accent (exact concept Bernstein)
+        public static readonly Color Amber = Color.FromArgb(0xE8, 0xB6, 0x5A);
         public static readonly Color AmberDim = Color.FromArgb(0xB9, 0x8B, 0x3E);
-        public static readonly Color Ivory = Color.FromArgb(0xF3, 0xEC, 0xDD);   // primary text
-        public static readonly Color Slate = Color.FromArgb(0x8A, 0x9A, 0xA6);   // secondary text
+        public static readonly Color Ivory = Color.FromArgb(0xF3, 0xEC, 0xDD);
+        public static readonly Color Slate = Color.FromArgb(0x8A, 0x9A, 0xA6);
         public static readonly Color Slate2 = Color.FromArgb(0x5E, 0x68, 0x78);
 
-        public static readonly Color Blue = Color.FromArgb(0x4C, 0x9E, 0xBB);    // connected (concept cyan-teal)
-        public static readonly Color Ember = Color.FromArgb(0xE5, 0x73, 0x4D);   // error
+        public static readonly Color Blue = Color.FromArgb(0x4C, 0x9E, 0xBB);
+        public static readonly Color Ember = Color.FromArgb(0xE5, 0x73, 0x4D);
 
-        public static readonly Color MeterOff = Color.FromArgb(0x1E, 0x24, 0x2C); // unlit level-meter segment
+        public static readonly Color MeterOff = Color.FromArgb(0x1E, 0x24, 0x2C);
 
-        // amber at low alpha for pill fills / playing tint
         public static readonly Color AmberSoft = Color.FromArgb(36, 0xE8, 0xB6, 0x5A);
         public static readonly Color AmberTint = Color.FromArgb(16, 0xE8, 0xB6, 0x5A);
-        public static readonly Color OnAmber = Color.FromArgb(0x19, 0x13, 0x08); // warm near-black text/glyph on amber fills
+        public static readonly Color OnAmber = Color.FromArgb(0x19, 0x13, 0x08);
 
-        // ---- layout metrics (8-px grid) ----
         public const int Grid = 8;
         public const int PadCard = 16;
         public const int Gap = 16;
@@ -47,12 +38,8 @@ namespace KlangHub.Classes
         public const float RadPill = 999f;
         public const int HoverLift = 2;
 
-        // ---- fonts (the app's real Segoe UI Variable) ----
-        // Regular families
         private static readonly string DisplayFamily = HasFamily("Segoe UI Variable Display") ? "Segoe UI Variable Display" : "Segoe UI";
         private static readonly string TextFamily = HasFamily("Segoe UI Variable Text") ? "Segoe UI Variable Text" : "Segoe UI";
-        // Semibold named instances (GDI+ has no weight axis, so we select the semibold FAMILY by name and
-        // fall back to a plain-Bold stand-in when it is unavailable).
         private static readonly string DisplaySemiName =
             HasFamily("Segoe UI Variable Display Semibold") ? "Segoe UI Variable Display Semibold"
             : HasFamily("Segoe UI Semibold") ? "Segoe UI Semibold" : DisplayFamily;
@@ -69,16 +56,15 @@ namespace KlangHub.Classes
             return new Font(fam, size, real ? FontStyle.Regular : FontStyle.Bold);
         }
 
-        public static readonly Font Display = Semi(true, 18f);  // app wordmark / big title
-        public static readonly Font Title = Semi(true, 15f);    // section / dialog title
-        public static readonly Font Name = Semi(true, 13f);     // device-card title
+        public static readonly Font Display = Semi(true, 18f);
+        public static readonly Font Title = Semi(true, 15f);
+        public static readonly Font Name = Semi(true, 13f);
         public static readonly Font Body = new Font(TextFamily, 10.5f, FontStyle.Regular);
         public static readonly Font Small = new Font(TextFamily, 9f, FontStyle.Regular);
-        public static readonly Font Label = Semi(false, 8.5f);  // tracked-caps section/status label
-        public static readonly Font Data = new Font(TextFamily, 9.5f, FontStyle.Regular); // numbers (%/time)
-        public static readonly Font Button = new Font(TextFamily, 9.5f, FontStyle.Regular); // pill buttons / tabs
+        public static readonly Font Label = Semi(false, 8.5f);
+        public static readonly Font Data = new Font(TextFamily, 9.5f, FontStyle.Regular);
+        public static readonly Font Button = new Font(TextFamily, 9.5f, FontStyle.Regular);
 
-        // ---- cached brushes/pens for the fixed theme colours (process-lifetime; owner-draw runs per frame) ----
         public static readonly SolidBrush BrushInk = new(Ink);
         public static readonly SolidBrush BrushSurface = new(Surface);
         public static readonly SolidBrush BrushAmber = new(Amber);
@@ -87,11 +73,8 @@ namespace KlangHub.Classes
         public static readonly Pen PenLine = new(Line, 1f);
         public static readonly Pen PenAmber = new(Amber, 1f);
 
-        /// <summary>The currently selected stream format, shown on cards (e.g. "FLAC · 24-bit"). One HTTP
-        /// stream serves all devices, so this is app-global; MainForm updates it on format change.</summary>
         public static string CurrentFormatLabel = "WAV · 16-bit";
 
-        /// <summary>Short pill text for a stream format, e.g. "FLAC · 24-bit" / "WAV · 16-bit" / "MP3 · 320".</summary>
         public static string FormatPillText(KlangHub.Core.Models.SupportedStreamFormat format) => format switch
         {
             KlangHub.Core.Models.SupportedStreamFormat.Flac => "FLAC · 24-bit",
@@ -104,12 +87,9 @@ namespace KlangHub.Classes
             _ => "HiFi",
         };
 
-        // ---- the shared backdrop: the very artwork the Chromecast shows on the TV ----
         private static Image? backdrop;
         private static bool backdropTried;
 
-        /// <summary>The branded now-playing artwork (Resources/artwork.png) - the same image the receiver
-        /// renders full-screen - loaded once. Null when the resource is missing.</summary>
         public static Image? Backdrop
         {
             get
@@ -127,30 +107,13 @@ namespace KlangHub.Classes
             }
         }
 
-        /// <summary>Ink laid over the artwork. High enough that cards, text and meters keep their contrast;
-        /// low enough that the rings and the warm centre glow still read as the app's own sky. The veil is
-        /// graded - denser at the bottom, where the cards and the dense controls live - so the image breathes
-        /// at the top and never fights the content below.</summary>
         public const int BackdropVeilTop = 192;
         public const int BackdropVeilBottom = 230;
 
-        /// <summary>How far past a plain "cover" fit the artwork is blown up. The picture is composed for a TV
-        /// (rings around the centre, wordmark below them); at 1.0 that wordmark lands right across the middle
-        /// of the window and reads as a second, competing logo. Enlarging it and framing the ring band alone
-        /// keeps the brand's own texture and drops the text off-canvas.</summary>
         private const float BackdropZoom = 1.9f;
 
-        /// <summary>Where the artwork's glowing centre sits (fraction of image height). The frame is placed so
-        /// the window stops just short of it: the eye gets the calm concentric ring band, not a bright disc
-        /// parked behind the cards - and the wordmark, further down still, never enters the picture.</summary>
         private const float BackdropCentreFraction = 0.375f;
 
-        /// <summary>
-        /// Paints the shared backdrop into <paramref name="c"/>: ink, then the artwork scaled to COVER the
-        /// whole window and anchored to the window - not to the control - so every panel that calls this
-        /// shows its own slice of one continuous image, then the veil. <paramref name="scrollOffset"/> lets
-        /// an AutoScroll panel cancel its scrolled origin so the backdrop stays put while content moves.
-        /// </summary>
         public static void PaintBackdrop(Graphics g, Control c, Point scrollOffset = default, int blurDivisor = 1,
                                          float veilScale = 1f)
         {
@@ -162,16 +125,14 @@ namespace KlangHub.Classes
             var win = form.ClientSize;
             if (win.Width <= 0 || win.Height <= 0) return;
 
-            // window-relative origin of this control (plus the control's own scroll offset)
             var origin = form.PointToClient(c.PointToScreen(Point.Empty));
             origin.Offset(-scrollOffset.X, -scrollOffset.Y);
 
             float scale = Math.Max(win.Width / (float)img.Width, win.Height / (float)img.Height) * BackdropZoom;
             float w = img.Width * scale, h = img.Height * scale;
             float x = (win.Width - w) / 2f;
-            float top = Math.Max(0f, BackdropCentreFraction - win.Height / h);   // size-independent framing
+            float top = Math.Max(0f, BackdropCentreFraction - win.Height / h);
             float y = -top * h;
-            // never expose a bare edge: the frame always stays inside the (over-sized) image
             y = Math.Min(0f, Math.Max(y, win.Height - h));
             x -= origin.X;
             y -= origin.Y;
@@ -184,9 +145,6 @@ namespace KlangHub.Classes
             }
             else
             {
-                // GDI+ has no gaussian blur, but drawing the slice at a fraction of its size and scaling it
-                // back up with bicubic interpolation IS a blur - cheap, and exactly the frosted look glass
-                // needs behind it. Only this control's slice is resampled, so the cost stays tiny.
                 int bw = Math.Max(1, c.ClientSize.Width / blurDivisor);
                 int bh = Math.Max(1, c.ClientSize.Height / blurDivisor);
                 var small = RentFrostBuffer(bw, bh);
@@ -201,7 +159,6 @@ namespace KlangHub.Classes
             }
             g.InterpolationMode = old;
 
-            // graded veil, computed in WINDOW space so every panel's slice lines up into one gradient
             var veilRect = new RectangleF(-origin.X, -origin.Y, Math.Max(1, win.Width), Math.Max(1, win.Height));
             int vTop = (int)Math.Clamp(BackdropVeilTop * veilScale, 0, 255);
             int vBottom = (int)Math.Clamp(BackdropVeilBottom * veilScale, 0, 255);
@@ -210,22 +167,13 @@ namespace KlangHub.Classes
                 g.FillRectangle(veil, c.ClientRectangle);
         }
 
-        // ---- glass ----
-        /// <summary>How opaque a glass panel's own tint is (0-255). Low enough that the backdrop's rings
-        /// travel through the card, high enough that names, meters and sliders stay perfectly legible.</summary>
         public const int GlassAlpha = 150;
 
-        /// <summary>
-        /// Paints a frosted-glass panel: a translucent tint over whatever is already on the surface, a hairline
-        /// edge, and a bright top-edge highlight - the light catch that makes a pane read as glass rather than
-        /// as flat transparency. Draw the (blurred) backdrop first; this only lays the pane on top.
-        /// </summary>
         public static void FillGlass(Graphics g, RectangleF r, float radius, Color tint, Color edge,
                                      int alpha = GlassAlpha, float edgeWidth = 1.2f)
         {
             using (var path = RoundedRect(r, radius))
             {
-                // vertical grade: light gathers at the top of a pane and falls off towards the bottom
                 using var body = new LinearGradientBrush(
                     new RectangleF(r.X, r.Y - 1, Math.Max(1f, r.Width), Math.Max(1f, r.Height + 2)),
                     Color.FromArgb(Math.Min(255, alpha + 18), tint),
@@ -233,7 +181,6 @@ namespace KlangHub.Classes
                 g.FillPath(body, path);
             }
 
-            // top highlight: a short, bright arc just inside the upper edge
             using (var hl = new GraphicsPath())
             {
                 var inner = new RectangleF(r.X + 1f, r.Y + 1f, r.Width - 2f, r.Height - 2f);
@@ -247,9 +194,6 @@ namespace KlangHub.Classes
             DrawRounded(g, r, radius, edge, edgeWidth);
         }
 
-        // Every glass surface downsamples its slice of the backdrop on each paint (a playing tile repaints
-        // ~11x a second), so the scratch bitmap is kept and grown instead of allocated per frame. UI-thread
-        // only, which is the only thread that paints.
         private static Bitmap? frostBuffer;
 
         private static Bitmap RentFrostBuffer(int w, int h)
@@ -262,10 +206,6 @@ namespace KlangHub.Classes
             return frostBuffer;
         }
 
-        /// <summary>
-        /// A soft drop shadow under a rounded panel - concentric, fading strokes rather than a real gaussian,
-        /// which is what gives a glass pane its float. Draw it before the pane itself.
-        /// </summary>
         public static void DrawSoftShadow(Graphics g, RectangleF r, float radius, float spread = 5f, int alpha = 46)
         {
             var old = g.SmoothingMode;
@@ -282,7 +222,6 @@ namespace KlangHub.Classes
             g.SmoothingMode = old;
         }
 
-        /// <summary>The amber-ring app icon (the brand mark) from the embedded KlangHub.ico.</summary>
         public static Icon? LoadAppIcon()
         {
             try
@@ -293,16 +232,6 @@ namespace KlangHub.Classes
             catch { return null; }
         }
 
-        /// <summary>
-        /// The brand mark at the size the notification area actually draws, rather than the icon's default
-        /// size scaled down by the shell.
-        ///
-        /// KlangHub.ico carries a frame drawn for every size Windows asks for - the small ones are drawn
-        /// with one bold ring instead of three, because three rings at 16 px are a smudge. Handing the tray
-        /// a 32-px frame throws that work away: the shell resamples it and the mark goes back to being an
-        /// indistinct dark square. Asking for SmallIconSize picks the right frame, and follows the user's
-        /// DPI, where a hard-coded 16 would not.
-        /// </summary>
         public static Icon? LoadTrayIcon()
         {
             var icon = LoadAppIcon();
@@ -317,9 +246,6 @@ namespace KlangHub.Classes
             catch { return false; }
         }
 
-        // ================= GDI+ helpers (one source of truth for every owner-drawn surface) =================
-
-        /// <summary>Linear RGBA blend of two colours (t in 0..1).</summary>
         public static Color Blend(Color a, Color b, float t)
         {
             t = Math.Clamp(t, 0f, 1f);
@@ -330,10 +256,8 @@ namespace KlangHub.Classes
                 a.B + (int)((b.B - a.B) * t));
         }
 
-        /// <summary>A rounded-rectangle path for cards, pills and buttons.</summary>
         public static GraphicsPath RoundedRect(RectangleF r, float radius)
         {
-            // clamp radius so it can never exceed half the shortest side (avoids GDI+ arc artefacts on pills)
             radius = Math.Min(radius, Math.Min(r.Width, r.Height) / 2f);
             float d = radius * 2f;
             var p = new GraphicsPath();
@@ -360,8 +284,6 @@ namespace KlangHub.Classes
             g.DrawPath(pen, p);
         }
 
-        /// <summary>A soft amber glow behind a rounded surface — the GDI+ equivalent of a coloured box-shadow.
-        /// Draw this BEFORE the card body so the card sits on top of its own halo.</summary>
         public static void DrawGlow(Graphics g, RectangleF r, float radius, Color color, float spread = 16f, float maxAlpha = 0.34f)
         {
             var old = g.SmoothingMode;
@@ -378,7 +300,6 @@ namespace KlangHub.Classes
             g.SmoothingMode = old;
         }
 
-        /// <summary>A 2-px amber keyboard-focus ring, inset inside the given rounded rect.</summary>
         public static void DrawFocusRing(Graphics g, RectangleF r, float radius)
         {
             var old = g.SmoothingMode;
@@ -390,8 +311,6 @@ namespace KlangHub.Classes
             g.SmoothingMode = old;
         }
 
-        /// <summary>The one KlangHub fader: recessed track + amber-gradient fill to <paramref name="level"/>
-        /// (0..1) + an ivory thumb ringed in amber. Used by the master fader and per-speaker sliders.</summary>
         public static void DrawAmberSlider(Graphics g, RectangleF track, float level, float thumb = 12f)
         {
             var old = g.SmoothingMode;
@@ -416,8 +335,6 @@ namespace KlangHub.Classes
             g.SmoothingMode = old;
         }
 
-        /// <summary>The KlangHub brand mark: concentric amber rings + a glowing centre dot, centred at
-        /// (cx, cy). <paramref name="scale"/> 1 ≈ a 34-px mark.</summary>
         public static void DrawBrandMark(Graphics g, float cx, float cy, float scale = 1f)
         {
             var old = g.SmoothingMode;
@@ -439,7 +356,6 @@ namespace KlangHub.Classes
             g.SmoothingMode = old;
         }
 
-        /// <summary>A hand-vectored speaker glyph (optionally muted) drawn to fit <paramref name="r"/>.</summary>
         public static void DrawSpeakerGlyph(Graphics g, RectangleF r, Color c, bool muted = false)
         {
             var old = g.SmoothingMode;
@@ -465,8 +381,6 @@ namespace KlangHub.Classes
             g.SmoothingMode = old;
         }
 
-        /// <summary>Draws text with manual inter-glyph spacing (GDI+ DrawString has no letter-spacing), used
-        /// for the concept's tracked uppercase section labels. Returns the total drawn width.</summary>
         public static float DrawTrackedLabel(Graphics g, string text, Font font, Color color, float x, float y, float tracking = 2f)
         {
             var oldHint = g.TextRenderingHint;
@@ -484,7 +398,6 @@ namespace KlangHub.Classes
             return cx - tracking - x;
         }
 
-        /// <summary>Measures the width of a tracked label without drawing (for right-alignment / hit-tests).</summary>
         public static float MeasureTrackedLabel(Graphics g, string text, Font font, float tracking = 2f)
         {
             using var sf = new StringFormat(StringFormat.GenericTypographic);

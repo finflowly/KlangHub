@@ -17,9 +17,6 @@ namespace KlangHub.Tests.Platform
         [InlineData(DeviceState.LoadCancelled, PlaybackState.Idle)]
         [InlineData(DeviceState.LaunchingApplication, PlaybackState.Connecting)]
         [InlineData(DeviceState.LaunchedApplication, PlaybackState.Connecting)]
-        // Waiting for someone to allow the launch is neither the "Unknown" that made the tile claim the
-        // device was unreachable, nor the "Connecting" that hides the one thing the listener must be told:
-        // the device is waiting for them.
         [InlineData(DeviceState.AwaitingUserApproval, PlaybackState.AwaitingApproval)]
         [InlineData(DeviceState.LoadingMedia, PlaybackState.Loading)]
         [InlineData(DeviceState.LoadingMediaCheckFirewall, PlaybackState.Loading)]
@@ -29,6 +26,7 @@ namespace KlangHub.Tests.Platform
         [InlineData(DeviceState.ConnectError, PlaybackState.Error)]
         [InlineData(DeviceState.LoadFailed, PlaybackState.Error)]
         [InlineData(DeviceState.InvalidRequest, PlaybackState.Error)]
+        [InlineData(DeviceState.ReceiverNotAvailable, PlaybackState.ReceiverUnavailable)]
         public void Maps_each_device_state_to_the_expected_neutral_state(DeviceState state, PlaybackState expected)
         {
             Assert.Equal(expected, ChromecastStateMapper.ToPlaybackState(state));

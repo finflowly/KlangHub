@@ -36,15 +36,15 @@ namespace KlangHub.Tests.Platform
             var d = AirPlayDiscovery.ToDescriptor(
                 Service("001122334455@Kitchen", "k.local", "192.168.0.10", ("pk", "abcdef")));
 
-            Assert.Equal("abcdef", d!.Id);          // no deviceid -> pk
-            Assert.Equal("Kitchen", d.Name);        // "<MAC>@Kitchen" -> "Kitchen"
+            Assert.Equal("abcdef", d!.Id);
+            Assert.Equal("Kitchen", d.Name);
         }
 
         [Theory]
-        [InlineData("AirPlay2", "366.0", "1")]        // srcvers present -> AirPlay 2
-        [InlineData("AirPlay2", null, "1,3")]         // encryption type 3 (FairPlay) -> AirPlay 2
-        [InlineData("LegacyRaop", null, "1")]         // only AES -> legacy RAOP
-        [InlineData("Unknown", null, null)]           // no signals
+        [InlineData("AirPlay2", "366.0", "1")]
+        [InlineData("AirPlay2", null, "1,3")]
+        [InlineData("LegacyRaop", null, "1")]
+        [InlineData("Unknown", null, null)]
         public void Classify_distinguishes_legacy_raop_from_airplay2(string expected, string? srcvers, string? et)
         {
             var txt = new List<(string, string)>();

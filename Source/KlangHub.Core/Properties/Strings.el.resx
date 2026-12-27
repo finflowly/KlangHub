@@ -417,7 +417,7 @@
     <value>Αναγνωριστικό εφαρμογής</value>
   </data>
   <data name="Label_ReceiverAppIdHint_Text" xml:space="preserve">
-    <value>Άφησέ το κενό για τον προεπιλεγμένο δέκτη της Google. Δικό σου ID δείχνει το όνομα και τα χρώματα του KlangHub.</value>
+    <value>Αφήστε το κενό για τον τυπικό δέκτη της Google. Το δικό σας ID δείχνει το όνομα και τα χρώματα του KlangHub στην τηλεόραση. Όσο η εφαρμογή δεν είναι δημοσιευμένη, φορτώνει μόνο σε συσκευές καταχωρημένες ως συσκευές δοκιμής στην κονσόλα Cast.</value>
   </data>
   <data name="Card_Status_Playing_Text" xml:space="preserve">
     <value>Αναπαραγωγή</value>
@@ -433,6 +433,15 @@
   </data>
   <data name="Card_Status_Paused_Text" xml:space="preserve">
     <value>Σε παύση</value>
+  </data>
+  <data name="Card_Status_ReceiverNotFound_Text" xml:space="preserve">
+    <value>Άγνωστος δέκτης</value>
+  </data>
+  <data name="Card_Status_ReceiverIdInvalid_Text" xml:space="preserve">
+    <value>Μη έγκυρο app ID</value>
+  </data>
+  <data name="Card_Status_ReceiverUnavailable_Text" xml:space="preserve">
+    <value>Ο δέκτης απορρίφθηκε</value>
   </data>
   <data name="Card_Status_Error_Text" xml:space="preserve">
     <value>Μη προσβάσιμο</value>
@@ -466,6 +475,9 @@
   </data>
   <data name="Card_Pill_Connecting_Text" xml:space="preserve">
     <value>σύνδεση</value>
+  </data>
+  <data name="Card_Pill_CheckAppId_Text" xml:space="preserve">
+    <value>ελέγξτε το app id</value>
   </data>
   <data name="Card_Pill_Reconnect_Text" xml:space="preserve">
     <value>επανασύνδεση</value>

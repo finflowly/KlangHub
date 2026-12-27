@@ -29,11 +29,6 @@ namespace KlangHub.Streaming
             return string.Format($"http://{ip}:{port}/");
         }
 
-        /// <summary>
-        /// Start listening for new streaming connections.
-        /// </summary>
-        /// <param name="ipAddress"></param>
-        /// <param name="onConnectCallbackIn"></param>
         public void StartListening(IPAddress ipAddress, Action<Socket, string> onConnectCallbackIn, ILogger loggerIn)
         {
             if (ipAddress == null || onConnectCallbackIn == null)
@@ -70,9 +65,6 @@ namespace KlangHub.Streaming
             }
         }
 
-        /// <summary>
-        /// Stop listening.
-        /// </summary>
         public void StopListening()
         {
             try
@@ -84,10 +76,6 @@ namespace KlangHub.Streaming
             }
         }
 
-        /// <summary>
-        /// Accept the connection.
-        /// </summary>
-        /// <param name="asyncResult"></param>
         private void AcceptCallback(IAsyncResult asyncResult)
         {
             if (asyncResult == null || asyncResult.AsyncState == null)
@@ -110,9 +98,6 @@ namespace KlangHub.Streaming
             }
         }
 
-        /// <summary>
-        /// Read incoming bytes.
-        /// </summary>
         private void ReadCallback(IAsyncResult asyncResult)
         {
             if (asyncResult == null || asyncResult.AsyncState == null || onConnectCallback == null)
@@ -133,7 +118,6 @@ namespace KlangHub.Streaming
                     }
                     else
                     {
-                        // Not all data received. Get more.  
                         handlerSocket.BeginReceive(state.buffer, 0, StateObject.bufferSize, 0, new AsyncCallback(ReadCallback), state);
                     }
                 }
@@ -144,17 +128,11 @@ namespace KlangHub.Streaming
             }
         }
 
-        /// <summary>
-        /// Dispose.
-        /// </summary>
         public void Dispose()
         {
             Dispose(true);
         }
 
-        /// <summary>
-        /// Dispose.
-        /// </summary>
         protected virtual void Dispose(bool cleanupAll)
         {
             allDone?.Dispose();

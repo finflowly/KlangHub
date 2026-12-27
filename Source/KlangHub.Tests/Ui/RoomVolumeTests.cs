@@ -5,10 +5,6 @@ using Xunit;
 
 namespace KlangHub.Tests.Ui
 {
-    /// <summary>
-    /// The room fader's arithmetic. Tested here rather than on real speakers: this code decides how loud a
-    /// living room gets, and a wrong factor is something you hear before you see it.
-    /// </summary>
     public class RoomVolumeTests
     {
         private static readonly int[] NoCaps = { 100, 100, 100 };
@@ -16,22 +12,20 @@ namespace KlangHub.Tests.Ui
         [Fact]
         public void Scales_the_mix_instead_of_flattening_it()
         {
-            // the user's own example: TV 13, soundbar 11, speaker 20 - the room reads 15
             int[] volumes = { 13, 11, 20 };
             Assert.Equal(15, RoomVolume.LevelOf(volumes));
 
             var doubled = RoomVolume.Scale(volumes, NoCaps, 30);
 
-            // every speaker doubled; the ratios between them survive
             Assert.Equal(new[] { 26, 22, 40 }, doubled);
-            Assert.Equal(29, RoomVolume.LevelOf(doubled));   // rounding keeps it within a point of the target
+            Assert.Equal(29, RoomVolume.LevelOf(doubled));
         }
 
         [Fact]
         public void Turning_a_room_down_keeps_the_same_shape()
         {
             int[] volumes = { 40, 20, 10 };
-            var quieter = RoomVolume.Scale(volumes, NoCaps, 12);   // room was ~23, so roughly half
+            var quieter = RoomVolume.Scale(volumes, NoCaps, 12);
 
             Assert.True(quieter[0] > quieter[1] && quieter[1] > quieter[2]);
             Assert.All(quieter, v => Assert.InRange(v, 0, 40));
@@ -40,7 +34,6 @@ namespace KlangHub.Tests.Ui
         [Fact]
         public void A_capped_speaker_stops_at_its_cap()
         {
-            // the bathroom speaker is capped at 23 %: a room pushed to 100 % must not get past it
             int[] volumes = { 20, 20 };
             int[] caps = { 100, 23 };
 
@@ -53,7 +46,6 @@ namespace KlangHub.Tests.Ui
         [Fact]
         public void A_silent_room_simply_moves_to_the_target()
         {
-            // nothing to scale from - without this the room could never come back up
             var lifted = RoomVolume.Scale(new[] { 0, 0, 0 }, NoCaps, 18);
             Assert.Equal(new[] { 18, 18, 18 }, lifted);
         }
@@ -62,8 +54,8 @@ namespace KlangHub.Tests.Ui
         public void A_single_silent_speaker_joins_the_room_rather_than_staying_at_zero()
         {
             var raised = RoomVolume.Scale(new[] { 20, 0 }, new[] { 100, 100 }, 30);
-            Assert.Equal(60, raised[0]);   // 20 scaled by the room's factor (room was 10, target 30)
-            Assert.Equal(30, raised[1]);   // was silent, joins at the room's level
+            Assert.Equal(60, raised[0]);
+            Assert.Equal(30, raised[1]);
         }
 
         [Fact]

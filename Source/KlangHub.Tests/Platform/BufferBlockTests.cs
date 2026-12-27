@@ -3,10 +3,6 @@ using Xunit;
 
 namespace KlangHub.Tests.Platform
 {
-    /// <summary>
-    /// A full buffer used to swallow audio without a word. For FLAC and MP3 that is not a click, it is a
-    /// broken bitstream and a receiver that stops - so the loss has to be countable.
-    /// </summary>
     public class BufferBlockTests
     {
         private static BufferBlock Small() => new() { Data = new byte[10] };
@@ -28,7 +24,7 @@ namespace KlangHub.Tests.Platform
 
             Assert.False(buffer.Add(new byte[5], 5));
             Assert.Equal(5, buffer.DroppedBytes);
-            Assert.Equal(8, buffer.Used);      // what was already there stays intact
+            Assert.Equal(8, buffer.Used);
         }
 
         [Fact]
@@ -64,7 +60,6 @@ namespace KlangHub.Tests.Platform
         [Fact]
         public void A_span_from_the_capture_callback_is_copied_in_the_same_way()
         {
-            // NAudio 3 hands the WASAPI buffer over as a span that is only valid inside the callback.
             var buffer = Small();
             var packet = new byte[] { 1, 2, 3, 4 };
 
@@ -72,7 +67,6 @@ namespace KlangHub.Tests.Platform
             Assert.Equal(4, buffer.Used);
             Assert.Equal(new byte[] { 1, 2, 3, 4 }, buffer.Data[..4]);
 
-            // and the copy is a copy: the caller's memory going away must not matter
             packet[0] = 99;
             Assert.Equal(1, buffer.Data[0]);
         }

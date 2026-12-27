@@ -1,9 +1,3 @@
-# Renders the Styled Media Receiver artwork in KlangHub's own palette (same tokens as Classes/Theme.cs).
-# Four assets, all served from GitHub Pages next to the CSS:
-#   background.png  - behind the receiver while media plays
-#   splash.png      - the idle screen
-#   logo.png        - shown while the receiver launches (transparent)
-#   watermark.png   - small mark kept on screen during playback (transparent)
 Add-Type -AssemblyName System.Drawing
 
 $out = "C:\Code\KlangHub\receiver\assets"
@@ -40,7 +34,6 @@ function Draw-Rings($g, [int]$w, [int]$h, [single]$cx, [single]$cy, [single]$ste
   }
 }
 
-# --- background: quiet, dark, nothing that fights the receiver's own text -------------------------
 function Save-Background([string]$path, [bool]$withWordmark) {
   $w = 1920; $h = 1080
   $bmp = New-Object System.Drawing.Bitmap($w, $h)
@@ -52,7 +45,6 @@ function Save-Background([string]$path, [bool]$withWordmark) {
   $bg = New-Object System.Drawing.Drawing2D.LinearGradientBrush($rect, $Ink2, $Ink, 90)
   $g.FillRectangle($bg, $rect); $bg.Dispose()
 
-  # the ring band sits off-centre so the receiver's metadata (lower left) stays on calm ground
   Draw-Rings $g $w $h ($w * 0.72) ($h * 0.34) ($h * 0.085) 11
   Draw-BrandMark $g ($w * 0.72) ($h * 0.34) ($h * 0.055) 70
 
@@ -72,7 +64,6 @@ function Save-Background([string]$path, [bool]$withWordmark) {
   Write-Output "SAVED $path ${w}x${h}"
 }
 
-# --- logo: shown while the receiver launches, on transparency ------------------------------------
 function Save-Logo([string]$path) {
   $w = 900; $h = 520
   $bmp = New-Object System.Drawing.Bitmap($w, $h)
@@ -98,7 +89,6 @@ function Save-Logo([string]$path) {
   Write-Output "SAVED $path ${w}x${h}"
 }
 
-# --- watermark: the mark alone, discreet, for the corner during playback --------------------------
 function Save-Watermark([string]$path) {
   $s = 260
   $bmp = New-Object System.Drawing.Bitmap($s, $s)

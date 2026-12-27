@@ -6,12 +6,6 @@ using KlangHub.Classes;
 
 namespace KlangHub.UserControls
 {
-    /// <summary>
-    /// The header's master-volume fader (replaces the old Up/Down/Mute buttons, per the approved UI concept):
-    /// a compact rounded pill with a mute icon, a track + thumb, and a live percentage. Dragging sets every
-    /// visible device card to that absolute level in one motion (each card still enforces its own per-speaker
-    /// maximum-volume hard cap). The mute icon replays the existing all-devices mute toggle unchanged.
-    /// </summary>
     public sealed class MasterVolumeControl : Control
     {
         private float level = 0.5f;

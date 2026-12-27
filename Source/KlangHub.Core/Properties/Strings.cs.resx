@@ -417,7 +417,7 @@
     <value>ID aplikace</value>
   </data>
   <data name="Label_ReceiverAppIdHint_Text" xml:space="preserve">
-    <value>Prázdné pole znamená standardní přijímač Google. Vlastní ID ukáže na TV název a barvy KlangHubu.</value>
+    <value>Ponechte prázdné pro standardní přijímač Google. Vlastní ID zobrazí na televizoru název a barvy KlangHub. Dokud aplikace není publikována, načte se jen na zařízeních registrovaných jako testovací v konzoli Cast.</value>
   </data>
   <data name="Card_Status_Playing_Text" xml:space="preserve">
     <value>Přehrává</value>
@@ -433,6 +433,15 @@
   </data>
   <data name="Card_Status_Paused_Text" xml:space="preserve">
     <value>Pozastaveno</value>
+  </data>
+  <data name="Card_Status_ReceiverNotFound_Text" xml:space="preserve">
+    <value>Neznámý přijímač</value>
+  </data>
+  <data name="Card_Status_ReceiverIdInvalid_Text" xml:space="preserve">
+    <value>Neplatné app ID</value>
+  </data>
+  <data name="Card_Status_ReceiverUnavailable_Text" xml:space="preserve">
+    <value>Přijímač odmítnut</value>
   </data>
   <data name="Card_Status_Error_Text" xml:space="preserve">
     <value>Nedostupné</value>
@@ -466,6 +475,9 @@
   </data>
   <data name="Card_Pill_Connecting_Text" xml:space="preserve">
     <value>připojuje se</value>
+  </data>
+  <data name="Card_Pill_CheckAppId_Text" xml:space="preserve">
+    <value>zkontrolovat app id</value>
   </data>
   <data name="Card_Pill_Reconnect_Text" xml:space="preserve">
     <value>připojit znovu</value>

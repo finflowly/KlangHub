@@ -6,7 +6,7 @@ namespace KlangHub.Tests.Core
     public class ReleaseVersionTests
     {
         [Theory]
-        [InlineData("v1.0.0", "1.0")]      // the conventional tag for the build we are running
+        [InlineData("v1.0.0", "1.0")]
         [InlineData("1.0", "1.0")]
         [InlineData("v1.0", "1.0.0")]
         [InlineData("1.0.0.0", "1.0")]
@@ -19,7 +19,7 @@ namespace KlangHub.Tests.Core
         [InlineData("v1.1", "1.0")]
         [InlineData("v1.0.1", "1.0")]
         [InlineData("v2.0", "1.9")]
-        [InlineData("v1.10", "1.9")]       // text comparison got this one backwards
+        [InlineData("v1.10", "1.9")]
         public void A_later_release_is_recognised(string tag, string current)
         {
             Assert.True(ReleaseVersion.IsNewer(tag, current), tag + " vs " + current);

@@ -12,13 +12,11 @@ namespace KlangHub.Rest
 {
     public static class RestApiHandler
     {
-        // Bodies and framing are built in RestPayload, which escapes what it is given and counts the
-        // length in bytes. Both used to happen here, by concatenation, and both were wrong for it.
         private static readonly string errorBadRequest = RestPayload.Error("400 Bad Request", "1");
         private static readonly string errorNotSupported = RestPayload.Error("400 Bad Request", "2", "Action not supported");
         private static readonly string errorDeviceNotFound = RestPayload.Error("404 Not Found", "3", "Device not found");
         private static readonly string errorWrongVolume = RestPayload.Error("400 Bad Request", "3", "Volume should be an integer between 0 and 100 (/volume/<device>/<volume>)");
-        
+
         public static void Process(Socket socket, string request, IDevices devices, ILogger logger, Action restartRecording,
             Func<IDevice, IPlaybackSession> resolveSession)
         {
@@ -70,7 +68,6 @@ namespace KlangHub.Rest
 
         private static string List(IDevices devices)
         {
-            // The friendly name is whatever the device announced over mDNS: data, not syntax.
             return RestPayload.DeviceList(devices.GetDeviceList().Select(device => new RestDevice(
                 device.GetFriendlyName(),
                 device.GetDeviceState().ToString(),
@@ -82,9 +79,6 @@ namespace KlangHub.Rest
 
         private static string ToggleMute(string action, IDevices devices, Func<IDevice, IPlaybackSession> resolveSession)
         {
-            // 2.2b-4.4f: SetMuted(!Volume.Muted) mirrors device.VolumeMute()'s toggle. Accepted edge (as in
-            // DeviceControl 4.4b): before the first volume update Volume.Muted defaults to false, so this
-            // sends unmute->mute where the old VolumeMute() no-op'd on a null volumeSetting.
             if (string.IsNullOrEmpty(action.Replace("/", "")))
             {
                 foreach (var device in devices.GetDeviceList())
@@ -161,16 +155,12 @@ namespace KlangHub.Rest
             return RestPayload.Done("/start" + action);
         }
 
-        // 2.2b-4.4f: route one device's control action through the neutral session, with fallbacks.
-        //   resolveSession == null -> no provider composed: use the legacy direct device path.
-        //   session == null        -> device left the registry: skip (no-op), matching the old
-        //                             disposed-device guard; keeps broadcast fan-out best-effort.
         private static void Control(IDevice device, Func<IDevice, IPlaybackSession> resolveSession,
             Func<IPlaybackSession, Task> viaSession, Action<IDevice> viaDevice)
         {
             if (resolveSession == null) { viaDevice(device); return; }
             var session = resolveSession(device);
-            if (session != null) _ = viaSession(session);   // 2.2b-M2: fire-and-forget (Chromecast completes synchronously)
+            if (session != null) _ = viaSession(session);
         }
 
         private static IDevice? GetDevice(IDevices devices, string action)
