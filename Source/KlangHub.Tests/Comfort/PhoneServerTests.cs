@@ -91,6 +91,31 @@ namespace KlangHub.Tests.Comfort
         }
 
         [Fact]
+        public void Guessing_from_many_addresses_changes_the_code_and_rests_for_everybody()
+        {
+            var time = new DateTime(2026, 1, 1);
+            var shared = new PhonePairing(Path.Combine(Path.GetTempPath(), Guid.NewGuid().ToString("N"), "phones.json"), () => time);
+            var told = 0;
+            shared.CodeChanged += () => told++;
+            shared.KeepOpen();
+            var code = shared.Code;
+
+            for (var i = 0; i < 19; i++)
+                shared.Pair("wrong", $"192.0.2.{i}");
+            Assert.Equal((code, 0), (shared.Code, told));
+
+            shared.Pair("wrong", "192.0.2.19");
+            Assert.NotEqual(code, shared.Code);
+            Assert.Equal(1, told);
+            Assert.Null(shared.Pair(code, "192.0.2.50"));
+            Assert.Null(shared.Pair(shared.Code, "192.0.2.50"));
+
+            time = time.AddSeconds(31);
+            Assert.Null(shared.Pair(code, "192.0.2.51"));
+            Assert.NotNull(shared.Pair(shared.Code, "192.0.2.50"));
+        }
+
+        [Fact]
         public void One_guest_who_guesses_does_not_lock_out_the_phone_of_the_owner()
         {
             for (var i = 0; i < 5; i++)

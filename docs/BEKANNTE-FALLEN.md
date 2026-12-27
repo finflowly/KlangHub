@@ -37,6 +37,15 @@ spielen aus einem Kindprozess, und `IncludeTargetProcessTree` folgt nur nach unt
 Wohnzimmer. KlangHub schickt stattdessen Stille in Echtzeit. Sie muss echt fließen: Ohne Daten brechen die
 Lautsprecher die Verbindung ab. Alle 15 Sekunden wird nach der App gesehen.
 
+**Ein Ersatzausgang ist nur geliehen.** Verschwindet der gewählte Ausgang, nimmt die Aufnahme den
+Windows-Standard, nie ein Mikrofon. Ist der gewählte Ausgang wieder da, muss sie zurückwechseln, sonst bleibt
+sie unbemerkt am falschen Gerät. Höchstens fünf Rückwechsel, damit ein flackernder Ausgang keine Schleife
+auslöst. (`CaptureOrderTests`)
+
+**Die Sperre beim Handy-Code braucht zwei Grenzen.** Nur je Adresse gezählt, kann ein Gerät mit vielen Adressen
+weiterraten. Nur gemeinsam gezählt, sperrt ein Gast alle aus. Deshalb: fünf Versuche je Adresse mit wachsender
+Pause, und nach zwanzig falschen Codes insgesamt ein neuer Code und dreißig Sekunden Ruhe. (`PhoneServerTests`)
+
 **Der PC als Raum darf nie auf dem Gerät spielen, das aufgenommen wird.** Das wäre eine Rückkopplung.
 `ComfortService.PcRoomIsCaptured` sperrt genau diesen Fall; bei der Aufnahme einer einzelnen App ist jeder
 Ausgang erlaubt.

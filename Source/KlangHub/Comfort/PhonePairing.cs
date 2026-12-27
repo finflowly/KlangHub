@@ -10,6 +10,8 @@ namespace KlangHub.Comfort
     public sealed class PhonePairing
     {
         private const int TriesPerPause = 5;
+        private const int TriesPerCode = 20;
+        private static readonly TimeSpan RestAfterGuessing = TimeSpan.FromSeconds(30);
         private static readonly TimeSpan StaysOpen = TimeSpan.FromMinutes(1);
 
         private readonly string file;
@@ -25,6 +27,8 @@ namespace KlangHub.Comfort
 
         private readonly Dictionary<string, Guesses> guesses = new();
         private DateTime openUntil = DateTime.MinValue;
+        private DateTime restingUntil = DateTime.MinValue;
+        private int wrongForThisCode;
 
         public PhonePairing(string fileIn, Func<DateTime>? nowIn = null)
         {
@@ -53,7 +57,7 @@ namespace KlangHub.Comfort
             var changed = false;
             lock (gate)
             {
-                if (now() >= openUntil)
+                if (now() >= openUntil || now() < restingUntil)
                     return null;
 
                 if (!guesses.TryGetValue(from, out var caller))
@@ -69,14 +73,26 @@ namespace KlangHub.Comfort
                     Save();
                     changed = true;
                 }
-                else if (++caller.Wrong >= TriesPerPause)
+                else
                 {
-                    caller.Wrong = 0;
-                    caller.ClosedUntil = now() + TimeSpan.FromMinutes(Math.Min(60, 1 << Math.Min(caller.Pauses++, 6)));
+                    if (++caller.Wrong >= TriesPerPause)
+                    {
+                        caller.Wrong = 0;
+                        caller.ClosedUntil = now() + TimeSpan.FromMinutes(Math.Min(60, 1 << Math.Min(caller.Pauses++, 6)));
+                    }
+
+                    if (++wrongForThisCode >= TriesPerCode)
+                    {
+                        restingUntil = now() + RestAfterGuessing;
+                        changed = true;
+                    }
                 }
 
                 if (changed)
+                {
                     Code = NewCode();
+                    wrongForThisCode = 0;
+                }
             }
 
             if (changed)
