@@ -693,7 +693,7 @@ namespace KlangHub
         private AudioCaptureSettings BuildCaptureSettings()
         {
             var selected = cmbRecordingDevice?.SelectedItem as AudioCaptureDevice;
-            return new AudioCaptureSettings((selected?.Id)!, GetSelectedStreamFormat(), GetConvertMultiChannelToStereo());
+            return new AudioCaptureSettings((selected?.Id)!, GetSelectedStreamFormat(), GetConvertMultiChannelToStereo(), applicationLogic.OnlyThisApp);
         }
 
         private void PlaySilence()

@@ -671,7 +671,7 @@
     <value>Scènes</value>
   </data>
   <data name="Comfort_SceneHint_Text" xml:space="preserve">
-    <value>Une scène retient les pièces actives et leur volume. Ctrl+Alt+1 à 9 la lance.</value>
+    <value>Une scène retient les pièces actives et leur volume. Ctrl+Alt+F1 à F9 la lance.</value>
   </data>
   <data name="Comfort_SceneSave_Text" xml:space="preserve">
     <value>Enregistrer la lecture actuelle comme scène</value>

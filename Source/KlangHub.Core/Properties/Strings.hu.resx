@@ -613,7 +613,7 @@
     <value>Jelenetek</value>
   </data>
   <data name="Comfort_SceneHint_Text" xml:space="preserve">
-    <value>A jelenet megjegyzi, mely szobák szólnak és milyen hangosan. Ctrl+Alt+1–9 indítja.</value>
+    <value>A jelenet megjegyzi, mely szobák szólnak és milyen hangosan. Ctrl+Alt+F1–F9 indítja.</value>
   </data>
   <data name="Comfort_SceneSave_Text" xml:space="preserve">
     <value>A most szóló felállás mentése jelenetként</value>

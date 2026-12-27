@@ -613,7 +613,7 @@
     <value>Xeni</value>
   </data>
   <data name="Comfort_SceneHint_Text" xml:space="preserve">
-    <value>Xena tiftakar liema kmamar qed idoqqu u kemm hu għoli l-volum. Ctrl+Alt+1 sa 9 tibdiha.</value>
+    <value>Xena tiftakar liema kmamar qed idoqqu u kemm hu għoli l-volum. Ctrl+Alt+F1 sa F9 tibdiha.</value>
   </data>
   <data name="Comfort_SceneSave_Text" xml:space="preserve">
     <value>Issejvja dak li qed idoqq issa bħala xena</value>

@@ -613,7 +613,7 @@
     <value>Сцени</value>
   </data>
   <data name="Comfort_SceneHint_Text" xml:space="preserve">
-    <value>Сцената помни кои стаи свирят и колко силно. Стартира се с Ctrl+Alt+1 до 9.</value>
+    <value>Сцената помни кои стаи свирят и колко силно. Стартира се с Ctrl+Alt+F1 до F9.</value>
   </data>
   <data name="Comfort_SceneSave_Text" xml:space="preserve">
     <value>Запази свиреното сега като сцена</value>

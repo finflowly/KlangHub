@@ -613,7 +613,7 @@
     <value>Tilanteet</value>
   </data>
   <data name="Comfort_SceneHint_Text" xml:space="preserve">
-    <value>Tilanne muistaa, mitkä huoneet soivat ja kuinka lujaa. Ctrl+Alt+1–9 käynnistää sen.</value>
+    <value>Tilanne muistaa, mitkä huoneet soivat ja kuinka lujaa. Ctrl+Alt+F1–F9 käynnistää sen.</value>
   </data>
   <data name="Comfort_SceneSave_Text" xml:space="preserve">
     <value>Tallenna nyt soiva tilanteeksi</value>

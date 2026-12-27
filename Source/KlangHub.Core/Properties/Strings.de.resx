@@ -613,7 +613,7 @@
     <value>Szenen</value>
   </data>
   <data name="Comfort_SceneHint_Text" xml:space="preserve">
-    <value>Eine Szene merkt sich, welche Räume spielen und wie laut. Strg+Alt+1 bis 9 startet sie.</value>
+    <value>Eine Szene merkt sich, welche Räume spielen und wie laut. Strg+Alt+F1 bis F9 startet sie.</value>
   </data>
   <data name="Comfort_SceneSave_Text" xml:space="preserve">
     <value>Was gerade spielt, als Szene sichern</value>

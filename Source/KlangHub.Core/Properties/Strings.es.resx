@@ -613,7 +613,7 @@
     <value>Escenas</value>
   </data>
   <data name="Comfort_SceneHint_Text" xml:space="preserve">
-    <value>Una escena recuerda qué habitaciones suenan y a qué volumen. Ctrl+Alt+1 a 9 la inicia.</value>
+    <value>Una escena recuerda qué habitaciones suenan y a qué volumen. Ctrl+Alt+F1 a F9 la inicia.</value>
   </data>
   <data name="Comfort_SceneSave_Text" xml:space="preserve">
     <value>Guardar lo que suena ahora como escena</value>

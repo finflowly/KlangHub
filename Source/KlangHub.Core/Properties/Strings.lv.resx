@@ -613,7 +613,7 @@
     <value>Ainas</value>
   </data>
   <data name="Comfort_SceneHint_Text" xml:space="preserve">
-    <value>Aina atceras, kuras telpas skan un cik skaļi. To palaiž Ctrl+Alt+1 līdz 9.</value>
+    <value>Aina atceras, kuras telpas skan un cik skaļi. To palaiž Ctrl+Alt+F1 līdz F9.</value>
   </data>
   <data name="Comfort_SceneSave_Text" xml:space="preserve">
     <value>Saglabāt pašreiz skanošo kā ainu</value>

@@ -613,7 +613,7 @@
     <value>Scener</value>
   </data>
   <data name="Comfort_SceneHint_Text" xml:space="preserve">
-    <value>En scen minns vilka rum som spelar och hur högt. Ctrl+Alt+1 till 9 startar den.</value>
+    <value>En scen minns vilka rum som spelar och hur högt. Ctrl+Alt+F1 till F9 startar den.</value>
   </data>
   <data name="Comfort_SceneSave_Text" xml:space="preserve">
     <value>Spara det som spelas nu som scen</value>

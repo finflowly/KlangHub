@@ -16,10 +16,11 @@ namespace KlangHub.Rest
         private static readonly string errorForbidden = RestPayload.Error("403 Forbidden", "4", "Web pages may not control the speakers");
         private static readonly string errorNotSupported = RestPayload.Error("400 Bad Request", "2", "Action not supported");
         private static readonly string errorDeviceNotFound = RestPayload.Error("404 Not Found", "3", "Device not found");
+        private static readonly string errorSceneNotFound = RestPayload.Error("404 Not Found", "5", "Scene not found");
         private static readonly string errorWrongVolume = RestPayload.Error("400 Bad Request", "3", "Volume should be an integer between 0 and 100 (/volume/<device>/<volume>)");
 
         public static void Process(Socket socket, string request, IDevices devices, ILogger logger, Action restartRecording,
-            Func<IDevice, IPlaybackSession> resolveSession)
+            Func<IDevice, IPlaybackSession> resolveSession, KlangHub.Comfort.IRoomsRemote? remote = null)
         {
             if (request == null || socket == null)
                 return;
@@ -54,6 +55,13 @@ namespace KlangHub.Rest
                     response = ToggleMute(action.Replace("/togglemute", ""), devices, resolveSession);
                 else if (action.StartsWith("/list"))
                     response = List(devices);
+                else if (action.StartsWith("/scene/") && remote != null)
+                    response = remote.StartScene(action["/scene/".Length..]) ? RestPayload.Done(action) : errorSceneNotFound;
+                else if (action.StartsWith("/sleep/") && remote != null && int.TryParse(action["/sleep/".Length..], out var minutes) && minutes is >= 0 and <= 600)
+                {
+                    remote.Sleep(minutes);
+                    response = RestPayload.Done(action);
+                }
                 else if (action.StartsWith("/restartrecording"))
                     response = RestartRecording(restartRecording);
                 else
@@ -120,6 +128,7 @@ namespace KlangHub.Rest
             if (level < 0 || level > 100)
                 return errorWrongVolume;
 
+            level = Math.Min(level, Classes.SpeakerPrefs.GetMaxVolume(device.GetDeviceId()));
             Control(device, resolveSession, s => s.SetVolume(level / 100.0f), d => d.VolumeSet(level / 100.0f));
 
             return RestPayload.Done("/volume" + action);

@@ -613,7 +613,7 @@
     <value>Sceny</value>
   </data>
   <data name="Comfort_SceneHint_Text" xml:space="preserve">
-    <value>Scena pamięta, które pokoje grają i jak głośno. Uruchamia ją Ctrl+Alt+1 do 9.</value>
+    <value>Scena pamięta, które pokoje grają i jak głośno. Uruchamia ją Ctrl+Alt+F1 do F9.</value>
   </data>
   <data name="Comfort_SceneSave_Text" xml:space="preserve">
     <value>Zapisz to, co teraz gra, jako scenę</value>

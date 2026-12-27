@@ -671,7 +671,7 @@
     <value>Scenes</value>
   </data>
   <data name="Comfort_SceneHint_Text" xml:space="preserve">
-    <value>A scene remembers which rooms play and how loud. Ctrl+Alt+1 to 9 starts it.</value>
+    <value>A scene remembers which rooms play and how loud. Ctrl+Alt+F1 to F9 starts it.</value>
   </data>
   <data name="Comfort_SceneSave_Text" xml:space="preserve">
     <value>Save what is playing now as a scene</value>
