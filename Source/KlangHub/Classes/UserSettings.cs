@@ -28,6 +28,13 @@ namespace KlangHub.Classes
         }
 
         [UserScopedSetting()]
+        public bool? FollowSound
+        {
+            get => (bool?)this[nameof(FollowSound)];
+            set => this[nameof(FollowSound)] = value;
+        }
+
+        [UserScopedSetting()]
         public string? OnlyThisApp
         {
             get => (string?)this[nameof(OnlyThisApp)];

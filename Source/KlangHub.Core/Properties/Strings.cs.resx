@@ -107,9 +107,6 @@
   <data name="Check_AutomaticallyStart_Text" xml:space="preserve">
     <value>Po spuštění rovnou hrát</value>
   </data>
-  <data name="Check_KeyboardShortcuts_Text" xml:space="preserve">
-    <value>Zkratky: Hlasitěji = Ctrl+Alt+U · Tišeji = Ctrl+Alt+D · Ticho = Ctrl+Alt+M</value>
-  </data>
   <data name="Check_LogDeviceCommunication_Text" xml:space="preserve">
     <value>Zaznamenávat protokol</value>
   </data>
@@ -326,12 +323,6 @@
   <data name="Label_Credit_Text" xml:space="preserve">
     <value>Developed in the Matrix by Neo &amp; Trinity · 2026</value>
   </data>
-  <data name="Label_Section_Sound_Text" xml:space="preserve">
-    <value>Zvukový profil a připojení</value>
-  </data>
-  <data name="Label_Section_Behavior_Text" xml:space="preserve">
-    <value>Chování a pohodlí</value>
-  </data>
   <data name="Label_RoomSummarySubtitle_Text" xml:space="preserve">
     <value>{0} · streamuje do celého domu</value>
   </data>
@@ -413,9 +404,6 @@
   <data name="Button_GroupRooms_Text" xml:space="preserve">
     <value>Podle pokoje</value>
   </data>
-  <data name="Label_Section_Receiver_Text" xml:space="preserve">
-    <value>Přijímač Cast</value>
-  </data>
   <data name="Label_ReceiverAppId_Text" xml:space="preserve">
     <value>ID aplikace</value>
   </data>
@@ -454,9 +442,6 @@
   </data>
   <data name="Card_Status_AwaitingApproval_Text" xml:space="preserve">
     <value>Potvrďte na zařízení</value>
-  </data>
-  <data name="Label_Section_NowPlaying_Text" xml:space="preserve">
-    <value>Co právě hraje</value>
   </data>
   <data name="Check_ReadFileTags_Text" xml:space="preserve">
     <value>Číst názvy z hudebního souboru</value>
@@ -689,5 +674,41 @@
   </data>
   <data name="Phone_Offline_Text" xml:space="preserve">
     <value>KlangHub není dostupný.</value>
+  </data>
+  <data name="Section_Tv_Text" xml:space="preserve">
+    <value>Názvy a televize</value>
+  </data>
+  <data name="Section_Control_Text" xml:space="preserve">
+    <value>Ovládání</value>
+  </data>
+  <data name="Source_Auto_Text" xml:space="preserve">
+    <value>Automaticky</value>
+  </data>
+  <data name="Source_AutoHint_Text" xml:space="preserve">
+    <value>Použije výstup, na kterém právě hraje zvuk.</value>
+  </data>
+  <data name="Source_Default_Text" xml:space="preserve">
+    <value>výchozí ve Windows</value>
+  </data>
+  <data name="Source_Sound_Text" xml:space="preserve">
+    <value>zvuk přítomen</value>
+  </data>
+  <data name="Source_Silent_Text" xml:space="preserve">
+    <value>ticho</value>
+  </data>
+  <data name="Source_Live_Text" xml:space="preserve">
+    <value>přenáší se</value>
+  </data>
+  <data name="Source_Input_Text" xml:space="preserve">
+    <value>vstup</value>
+  </data>
+  <data name="Keys_Title_Text" xml:space="preserve">
+    <value>Zkratky</value>
+  </data>
+  <data name="Keys_Hint_Text" xml:space="preserve">
+    <value>Hlasitěji Ctrl+Alt+U, Tišeji Ctrl+Alt+D, Ticho Ctrl+Alt+M</value>
+  </data>
+  <data name="Section_Sound_Text" xml:space="preserve">
+    <value>Zvuk</value>
   </data>
 </root>

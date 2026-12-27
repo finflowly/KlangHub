@@ -107,9 +107,6 @@
   <data name="Check_AutomaticallyStart_Text" xml:space="preserve">
     <value>Sākt atskaņot pēc palaišanas</value>
   </data>
-  <data name="Check_KeyboardShortcuts_Text" xml:space="preserve">
-    <value>Īsinājumtaustiņi: Skaļāk = Ctrl+Alt+U · Klusāk = Ctrl+Alt+D · Apklusināt = Ctrl+Alt+M</value>
-  </data>
   <data name="Check_LogDeviceCommunication_Text" xml:space="preserve">
     <value>Ierakstīt ierīču žurnālu</value>
   </data>
@@ -326,12 +323,6 @@
   <data name="Label_Credit_Text" xml:space="preserve">
     <value>Developed in the Matrix by Neo &amp; Trinity · 2026</value>
   </data>
-  <data name="Label_Section_Sound_Text" xml:space="preserve">
-    <value>Skaņas profils un savienojums</value>
-  </data>
-  <data name="Label_Section_Behavior_Text" xml:space="preserve">
-    <value>Uzvedība un ērtības</value>
-  </data>
   <data name="Label_RoomSummarySubtitle_Text" xml:space="preserve">
     <value>{0} · straumē uz visām mājām</value>
   </data>
@@ -413,9 +404,6 @@
   <data name="Button_GroupRooms_Text" xml:space="preserve">
     <value>Pa telpām</value>
   </data>
-  <data name="Label_Section_Receiver_Text" xml:space="preserve">
-    <value>Cast uztvērējs</value>
-  </data>
   <data name="Label_ReceiverAppId_Text" xml:space="preserve">
     <value>Lietotnes ID</value>
   </data>
@@ -454,9 +442,6 @@
   </data>
   <data name="Card_Status_AwaitingApproval_Text" xml:space="preserve">
     <value>Apstipriniet ierīcē</value>
-  </data>
-  <data name="Label_Section_NowPlaying_Text" xml:space="preserve">
-    <value>Kas tiek atskaņots</value>
   </data>
   <data name="Check_ReadFileTags_Text" xml:space="preserve">
     <value>Lasīt nosaukumus no mūzikas faila</value>
@@ -689,5 +674,41 @@
   </data>
   <data name="Phone_Offline_Text" xml:space="preserve">
     <value>KlangHub nav sasniedzams.</value>
+  </data>
+  <data name="Section_Tv_Text" xml:space="preserve">
+    <value>Nosaukumi un televizors</value>
+  </data>
+  <data name="Section_Control_Text" xml:space="preserve">
+    <value>Vadība</value>
+  </data>
+  <data name="Source_Auto_Text" xml:space="preserve">
+    <value>Automātiski</value>
+  </data>
+  <data name="Source_AutoHint_Text" xml:space="preserve">
+    <value>Izmanto izeju, kurā pašlaik ir skaņa.</value>
+  </data>
+  <data name="Source_Default_Text" xml:space="preserve">
+    <value>Windows noklusējums</value>
+  </data>
+  <data name="Source_Sound_Text" xml:space="preserve">
+    <value>ir skaņa</value>
+  </data>
+  <data name="Source_Silent_Text" xml:space="preserve">
+    <value>kluss</value>
+  </data>
+  <data name="Source_Live_Text" xml:space="preserve">
+    <value>tiek pārraidīts</value>
+  </data>
+  <data name="Source_Input_Text" xml:space="preserve">
+    <value>ieeja</value>
+  </data>
+  <data name="Keys_Title_Text" xml:space="preserve">
+    <value>Īsinājumtaustiņi</value>
+  </data>
+  <data name="Keys_Hint_Text" xml:space="preserve">
+    <value>Skaļāk Ctrl+Alt+U, Klusāk Ctrl+Alt+D, Apklusināt Ctrl+Alt+M</value>
+  </data>
+  <data name="Section_Sound_Text" xml:space="preserve">
+    <value>Skaņa</value>
   </data>
 </root>

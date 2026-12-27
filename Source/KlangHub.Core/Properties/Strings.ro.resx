@@ -107,9 +107,6 @@
   <data name="Check_AutomaticallyStart_Text" xml:space="preserve">
     <value>Pornește redarea la lansare</value>
   </data>
-  <data name="Check_KeyboardShortcuts_Text" xml:space="preserve">
-    <value>Scurtături: Mai tare = Ctrl+Alt+U · Mai încet = Ctrl+Alt+D · Mut = Ctrl+Alt+M</value>
-  </data>
   <data name="Check_LogDeviceCommunication_Text" xml:space="preserve">
     <value>Jurnal de dispozitive</value>
   </data>
@@ -326,12 +323,6 @@
   <data name="Label_Credit_Text" xml:space="preserve">
     <value>Developed in the Matrix by Neo &amp; Trinity · 2026</value>
   </data>
-  <data name="Label_Section_Sound_Text" xml:space="preserve">
-    <value>Profil de sunet și conexiune</value>
-  </data>
-  <data name="Label_Section_Behavior_Text" xml:space="preserve">
-    <value>Comportament și confort</value>
-  </data>
   <data name="Label_RoomSummarySubtitle_Text" xml:space="preserve">
     <value>{0} · transmite în toată casa</value>
   </data>
@@ -413,9 +404,6 @@
   <data name="Button_GroupRooms_Text" xml:space="preserve">
     <value>Pe camere</value>
   </data>
-  <data name="Label_Section_Receiver_Text" xml:space="preserve">
-    <value>Receptor Cast</value>
-  </data>
   <data name="Label_ReceiverAppId_Text" xml:space="preserve">
     <value>ID aplicație</value>
   </data>
@@ -454,9 +442,6 @@
   </data>
   <data name="Card_Status_AwaitingApproval_Text" xml:space="preserve">
     <value>Confirmați pe dispozitiv</value>
-  </data>
-  <data name="Label_Section_NowPlaying_Text" xml:space="preserve">
-    <value>Ce se aude</value>
   </data>
   <data name="Check_ReadFileTags_Text" xml:space="preserve">
     <value>Citește titlurile din fișierul muzical</value>
@@ -689,5 +674,41 @@
   </data>
   <data name="Phone_Offline_Text" xml:space="preserve">
     <value>KlangHub nu poate fi accesat.</value>
+  </data>
+  <data name="Section_Tv_Text" xml:space="preserve">
+    <value>Titluri și televizor</value>
+  </data>
+  <data name="Section_Control_Text" xml:space="preserve">
+    <value>Control</value>
+  </data>
+  <data name="Source_Auto_Text" xml:space="preserve">
+    <value>Automat</value>
+  </data>
+  <data name="Source_AutoHint_Text" xml:space="preserve">
+    <value>Folosește ieșirea pe care se aude ceva acum.</value>
+  </data>
+  <data name="Source_Default_Text" xml:space="preserve">
+    <value>implicită în Windows</value>
+  </data>
+  <data name="Source_Sound_Text" xml:space="preserve">
+    <value>există sunet</value>
+  </data>
+  <data name="Source_Silent_Text" xml:space="preserve">
+    <value>liniște</value>
+  </data>
+  <data name="Source_Live_Text" xml:space="preserve">
+    <value>se transmite</value>
+  </data>
+  <data name="Source_Input_Text" xml:space="preserve">
+    <value>intrare</value>
+  </data>
+  <data name="Keys_Title_Text" xml:space="preserve">
+    <value>Scurtături</value>
+  </data>
+  <data name="Keys_Hint_Text" xml:space="preserve">
+    <value>Mai tare Ctrl+Alt+U, Mai încet Ctrl+Alt+D, Mut Ctrl+Alt+M</value>
+  </data>
+  <data name="Section_Sound_Text" xml:space="preserve">
+    <value>Sunet</value>
   </data>
 </root>

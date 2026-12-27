@@ -21,6 +21,14 @@ namespace KlangHub.Comfort
         Action<bool> AllowPhones,
         Action ScenesChanged);
 
+    public enum ComfortPart
+    {
+        Scenes,
+        Source,
+        Rooms,
+        Phone,
+    }
+
     public sealed class ComfortPanel : UserControl
     {
         private sealed record Choice(string? Value, string Text)
@@ -28,9 +36,10 @@ namespace KlangHub.Comfort
             public override string ToString() => Text;
         }
 
+        private readonly ComfortPart part;
         private readonly ComfortService service;
         private readonly ComfortChoices choices;
-        private readonly FlowLayoutPanel page = new() { Dock = DockStyle.Fill, FlowDirection = FlowDirection.TopDown, WrapContents = false, AutoScroll = true };
+        private readonly FlowLayoutPanel page = new() { Dock = DockStyle.Fill, FlowDirection = FlowDirection.TopDown, WrapContents = false, BackColor = Color.Transparent, Tag = "backdrop" };
         private readonly FlowLayoutPanel sceneList = Stack();
         private readonly Label sceneNote = Note(string.Empty);
         private readonly FlowLayoutPanel sleepRow = Row();
@@ -38,32 +47,48 @@ namespace KlangHub.Comfort
         private readonly System.Windows.Forms.Timer refresh = new() { Interval = 1000 };
         private int? sleepShown = -1;
 
-        public ComfortPanel(ComfortService serviceIn, ComfortChoices choicesIn)
+        public ComfortPanel(ComfortPart partIn, ComfortService serviceIn, ComfortChoices choicesIn)
         {
+            part = partIn;
             service = serviceIn;
             choices = choicesIn;
-            BackColor = Theme.Ink;
+            BackColor = part == ComfortPart.Scenes ? Theme.Ink : Theme.Surface;
+            page.AutoScroll = part == ComfortPart.Scenes;
             ForeColor = Theme.Ivory;
             Font = Theme.Body;
             Controls.Add(page);
             page.HandleCreated += (s, e) => DwmChrome.UseDarkScrollbars(page);
 
+            if (part == ComfortPart.Scenes)
+                AddScenes();
+            else if (part == ComfortPart.Source)
+                Section(Properties.Strings.Comfort_Source_Text, Framed(SourceBox()), Note(Properties.Strings.Comfort_SourceHint_Text));
+            else if (part == ComfortPart.Rooms)
+                Section(Properties.Strings.Comfort_PcRoom_Text, Framed(PcRoomBox()), Note(Properties.Strings.Comfort_PcRoomHint_Text), ClickSwitch());
+            else
+                Section(Properties.Strings.Comfort_Phone_Text, PhoneSwitch(), phoneNote,
+                    Button(Properties.Strings.Comfort_PhoneForget_Text, service.Pairing.ForgetAll));
+
+            sceneNote.Visible = false;
+            phoneNote.Visible = false;
+            page.SizeChanged += (s, e) => FitWidths();
+            refresh.Tick += (s, e) => Refill();
+            Refill();
+            refresh.Start();
+        }
+
+        private void Refill()
+        {
+            if (part == ComfortPart.Scenes) ShowSleep();
+            if (part == ComfortPart.Phone) ShowPhone();
+        }
+
+        private void AddScenes()
+        {
             Section(Properties.Strings.Comfort_Scenes_Text, Note(Properties.Strings.Comfort_SceneHint_Text), sceneList,
                 Button(Properties.Strings.Comfort_SceneSave_Text, SaveScene, primary: true), sceneNote);
             Section(Properties.Strings.Comfort_Sleep_Text, sleepRow);
-            Section(Properties.Strings.Comfort_Source_Text, Framed(SourceBox()), Note(Properties.Strings.Comfort_SourceHint_Text));
-            Section(Properties.Strings.Comfort_PcRoom_Text, Framed(PcRoomBox()), Note(Properties.Strings.Comfort_PcRoomHint_Text));
-            Section(Properties.Strings.Popup_Delay_Text, ClickSwitch());
-            Section(Properties.Strings.Comfort_Phone_Text, PhoneSwitch(), phoneNote,
-                Button(Properties.Strings.Comfort_PhoneForget_Text, service.Pairing.ForgetAll));
-
-            sceneNote.Visible = false;
             FillScenes();
-            ShowSleep();
-            ShowPhone();
-            page.SizeChanged += (s, e) => FitWidths();
-            refresh.Tick += (s, e) => { ShowSleep(); ShowPhone(); };
-            refresh.Start();
         }
 
         protected override void Dispose(bool disposing)
@@ -71,7 +96,7 @@ namespace KlangHub.Comfort
             if (disposing)
             {
                 refresh.Dispose();
-                service.Clicks = false;
+                if (part == ComfortPart.Rooms) service.Clicks = false;
             }
 
             base.Dispose(disposing);
@@ -114,6 +139,17 @@ namespace KlangHub.Comfort
 
         private void Section(string title, params Control[] content)
         {
+            if (part != ComfortPart.Scenes)
+            {
+                var plain = Stack();
+                plain.Controls.Add(new Label { Text = title, AutoSize = true, UseMnemonic = false, Font = Ui.Font(this, Face.TextStrong, 14.5f), ForeColor = Theme.Ivory, BackColor = Color.Transparent, Tag = "keep-fg", Margin = new Padding(0, Ui.Px(this, 18), 0, 6) });
+                plain.Controls.AddRange(content);
+                plain.SizeChanged += (s, e) => Height = plain.Height;
+                page.Controls.Add(plain);
+                Height = plain.PreferredSize.Height;
+                return;
+            }
+
             var card = new CardPanel { Caption = title, Margin = new Padding(0, 0, 0, Ui.Px(this, 16)), Padding = new Padding(Ui.Px(this, 24), 0, Ui.Px(this, 24), 0) };
             var block = Stack();
             block.Location = new Point(card.Padding.Left, Ui.Px(this, 56));
@@ -128,11 +164,15 @@ namespace KlangHub.Comfort
         private void FitWidths()
         {
             var outer = Math.Clamp(page.Width - SystemInformation.VerticalScrollBarWidth - Ui.Px(this, 24), Ui.Px(this, 280), Ui.Px(this, 860));
-            foreach (var card in page.Controls.OfType<CardPanel>())
+            foreach (var part in page.Controls.OfType<Control>().Where(c => c is CardPanel or FlowLayoutPanel))
             {
-                card.Width = outer;
-                var width = outer - card.Padding.Horizontal;
-                var block = card.Controls.OfType<FlowLayoutPanel>().Single();
+                var block = part as FlowLayoutPanel ?? part.Controls.OfType<FlowLayoutPanel>().Single();
+                var width = page.Width;
+                if (part is CardPanel card)
+                {
+                    card.Width = outer;
+                    width = outer - card.Padding.Horizontal;
+                }
                 foreach (var toggle in block.Controls.OfType<ToggleSwitch>())
                     toggle.Width = width;
                 foreach (var frame in block.Controls.OfType<FieldFrame>())
@@ -300,11 +340,20 @@ namespace KlangHub.Comfort
         private ToggleSwitch PhoneSwitch() => Switch(Properties.Strings.Comfort_PhoneOn_Text, choices.PhonesAllowed(), on => { choices.AllowPhones(on); ShowPhone(); });
 
         internal static bool CodeCanBeSeen(Control panel)
-            => panel.Visible && panel.FindForm() is { Visible: true, WindowState: not FormWindowState.Minimized };
+        {
+            if (!panel.Visible || panel.FindForm() is not { Visible: true, WindowState: not FormWindowState.Minimized })
+                return false;
+
+            var area = panel.RectangleToScreen(panel.ClientRectangle);
+            for (var around = panel.Parent; around != null; around = around.Parent)
+                if (!around.RectangleToScreen(around.ClientRectangle).Contains(area))
+                    return false;
+            return true;
+        }
 
         private void ShowPhone()
         {
-            if (CodeCanBeSeen(this) && service.PhoneAddress != null)
+            if (CodeCanBeSeen(phoneNote) && service.PhoneAddress != null)
                 service.Pairing.KeepOpen();
 
             var text = service.PhoneAddress == null ? string.Empty : string.Format(CultureInfo.CurrentCulture,

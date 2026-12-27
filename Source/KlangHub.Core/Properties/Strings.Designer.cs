@@ -126,12 +126,6 @@ namespace KlangHub.Properties {
             }
         }
 
-        public static string Check_KeyboardShortcuts_Text {
-            get {
-                return ResourceManager.GetString("Check_KeyboardShortcuts_Text", resourceCulture);
-            }
-        }
-
         public static string Check_LogDeviceCommunication_Text {
             get {
                 return ResourceManager.GetString("Check_LogDeviceCommunication_Text", resourceCulture);
@@ -546,19 +540,99 @@ namespace KlangHub.Properties {
             }
         }
 
-        public static string Label_Section_Sound_Text
+        public static string Section_Sound_Text
         {
             get
             {
-                return ResourceManager.GetString("Label_Section_Sound_Text", resourceCulture);
+                return ResourceManager.GetString("Section_Sound_Text", resourceCulture);
             }
         }
 
-        public static string Label_Section_Behavior_Text
+        public static string Section_Tv_Text
         {
             get
             {
-                return ResourceManager.GetString("Label_Section_Behavior_Text", resourceCulture);
+                return ResourceManager.GetString("Section_Tv_Text", resourceCulture);
+            }
+        }
+
+        public static string Section_Control_Text
+        {
+            get
+            {
+                return ResourceManager.GetString("Section_Control_Text", resourceCulture);
+            }
+        }
+
+        public static string Source_Auto_Text
+        {
+            get
+            {
+                return ResourceManager.GetString("Source_Auto_Text", resourceCulture);
+            }
+        }
+
+        public static string Source_AutoHint_Text
+        {
+            get
+            {
+                return ResourceManager.GetString("Source_AutoHint_Text", resourceCulture);
+            }
+        }
+
+        public static string Source_Default_Text
+        {
+            get
+            {
+                return ResourceManager.GetString("Source_Default_Text", resourceCulture);
+            }
+        }
+
+        public static string Source_Sound_Text
+        {
+            get
+            {
+                return ResourceManager.GetString("Source_Sound_Text", resourceCulture);
+            }
+        }
+
+        public static string Source_Silent_Text
+        {
+            get
+            {
+                return ResourceManager.GetString("Source_Silent_Text", resourceCulture);
+            }
+        }
+
+        public static string Source_Live_Text
+        {
+            get
+            {
+                return ResourceManager.GetString("Source_Live_Text", resourceCulture);
+            }
+        }
+
+        public static string Source_Input_Text
+        {
+            get
+            {
+                return ResourceManager.GetString("Source_Input_Text", resourceCulture);
+            }
+        }
+
+        public static string Keys_Title_Text
+        {
+            get
+            {
+                return ResourceManager.GetString("Keys_Title_Text", resourceCulture);
+            }
+        }
+
+        public static string Keys_Hint_Text
+        {
+            get
+            {
+                return ResourceManager.GetString("Keys_Hint_Text", resourceCulture);
             }
         }
 
@@ -770,14 +844,6 @@ namespace KlangHub.Properties {
             }
         }
 
-        public static string Label_Section_Receiver_Text
-        {
-            get
-            {
-                return ResourceManager.GetString("Label_Section_Receiver_Text", resourceCulture);
-            }
-        }
-
         public static string Label_ReceiverAppId_Text
         {
             get
@@ -879,14 +945,6 @@ namespace KlangHub.Properties {
             get
             {
                 return ResourceManager.GetString("Card_Status_AwaitingApproval_Text", resourceCulture);
-            }
-        }
-
-        public static string Label_Section_NowPlaying_Text
-        {
-            get
-            {
-                return ResourceManager.GetString("Label_Section_NowPlaying_Text", resourceCulture);
             }
         }
 

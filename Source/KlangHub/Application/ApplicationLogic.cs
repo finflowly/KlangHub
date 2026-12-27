@@ -118,10 +118,12 @@ namespace KlangHub.Application
             Comfort.Start();
         }
 
-        public Comfort.ComfortPanel CreateComfortPanel()
+        public string? PcRoomOutput => Comfort.PcRoomDevice;
+
+        public Comfort.ComfortPanel CreateComfortPanel(Comfort.ComfortPart part)
         {
             var settings = settingsService.Settings;
-            return new Comfort.ComfortPanel(Comfort, new Comfort.ComfortChoices(
+            return new Comfort.ComfortPanel(part, Comfort, new Comfort.ComfortChoices(
                 () => OnlyThisApp, app => OnlyThisApp = app, () => Platform.Audio.SoundingApps.Names(logger),
                 device => { settings.PcRoomDeviceId = device; Comfort.PcRoomDevice = device; },
                 () => settings.PhoneControl ?? false,
@@ -258,14 +260,17 @@ namespace KlangHub.Application
                 mainForm.SetStartApplicationWhenWindowsStarts(settings.StartApplicationWhenWindowsStarts ?? false);
                 mainForm.SetFilterDevices(settings.FilterDevices ?? FilterDevicesEnum.ShowAll);
                 if (settings.Size == null || settings.Size.Value.Width < 50 || settings.Size.Value.Height < 50)
+                {
                     settings.Size = defaultSize;
+                    CentreWindow(settings);
+                }
                 mainForm.SetSize(settings.Size.Value);
                 mainForm.SetPosition(
                         Math.Min(Math.Max(settings.Left!.Value, 0), Screen.PrimaryScreen!.Bounds.Width),
                         Math.Min(Math.Max(settings.Top!.Value, 0), Screen.PrimaryScreen.Bounds.Height)
                     );
                 mainForm.SetExtraBufferInSeconds(settings.ExtraBufferInSeconds ?? RecommendedDefaults.ExtraBufferSeconds);
-                mainForm.SetRecordingDeviceID(settings.RecordingDeviceID ?? null);
+                mainForm.SetSource(settings.RecordingDeviceID, settings.FollowSound);
                 mainForm.SetAutoMute(settings.AutoMute ?? false);
                 mainForm.SetMinimizeToTray(settings.MinimizeToTray ?? false);
                 mainForm.SetGroupByRoom(settings.GroupByRoom ?? false);
@@ -310,7 +315,8 @@ namespace KlangHub.Application
             settings.Left = mainForm.GetLeft();
             settings.Top = mainForm.GetTop();
             settings.ExtraBufferInSeconds = mainForm.GetExtraBufferInSeconds();
-            settings.RecordingDeviceID = mainForm.GetRecordingDeviceID();
+            settings.FollowSound = mainForm.GetFollowSound();
+            settings.RecordingDeviceID = mainForm.GetPinnedSource()!;
             settings.AutoMute = mainForm.GetAutoMute();
             settings.MinimizeToTray = mainForm.GetMinimizeToTray();
             settings.GroupByRoom = mainForm.GetGroupByRoom();
@@ -323,6 +329,13 @@ namespace KlangHub.Application
             settings.NowPlayingFilePath = mainForm.GetNowPlayingFilePath();
 
             settingsService.Save();
+        }
+
+        private static void CentreWindow(Classes.UserSettings settings)
+        {
+            var screen = Screen.PrimaryScreen!.WorkingArea;
+            settings.Left = screen.Left + Math.Max(0, (screen.Width - settings.Size!.Value.Width) / 2);
+            settings.Top = screen.Top + Math.Max(0, (screen.Height - settings.Size.Value.Height) / 2);
         }
 
         public void ResetSettings()
@@ -348,10 +361,10 @@ namespace KlangHub.Application
             settings.StartApplicationWhenWindowsStarts = false;
             settings.FilterDevices = FilterDevicesEnum.ShowAll;
             settings.Size = defaultSize;
-            settings.Left = Screen.PrimaryScreen!.Bounds.Width / 2 - settings.Size.Value.Width / 2;
-            settings.Top = Screen.PrimaryScreen.Bounds.Height / 2 - settings.Size.Value.Height / 2;
+            CentreWindow(settings);
             settings.ExtraBufferInSeconds = RecommendedDefaults.ExtraBufferSeconds;
             settings.RecordingDeviceID = null!;
+            settings.FollowSound = true;
             settings.AutoMute = false;
             settings.MinimizeToTray = false;
             settings.GroupByRoom = false;
@@ -376,7 +389,7 @@ namespace KlangHub.Application
             mainForm.SetFilterDevices(settings.FilterDevices.Value);
             mainForm.SetSize(settings.Size.Value);
             mainForm.SetExtraBufferInSeconds(settings.ExtraBufferInSeconds.Value);
-            mainForm.SetRecordingDeviceID(settings.RecordingDeviceID);
+            mainForm.SetSource(null, true);
             mainForm.SetAutoMute(settings.AutoMute.Value);
             mainForm.SetReceiverAppId(settings.ReceiverAppId);
             mainForm.SetNowPlayingSettings(

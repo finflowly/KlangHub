@@ -107,9 +107,6 @@
   <data name="Check_AutomaticallyStart_Text" xml:space="preserve">
     <value>Seinn ag am tosaithe</value>
   </data>
-  <data name="Check_KeyboardShortcuts_Text" xml:space="preserve">
-    <value>Aicearraí: Níos airde = Ctrl+Alt+U · Níos boige = Ctrl+Alt+D · Balbh = Ctrl+Alt+M</value>
-  </data>
   <data name="Check_LogDeviceCommunication_Text" xml:space="preserve">
     <value>Coinnigh loga gléis</value>
   </data>
@@ -326,12 +323,6 @@
   <data name="Label_Credit_Text" xml:space="preserve">
     <value>Developed in the Matrix by Neo &amp; Trinity · 2026</value>
   </data>
-  <data name="Label_Section_Sound_Text" xml:space="preserve">
-    <value>Próifíl fuaime agus nasc</value>
-  </data>
-  <data name="Label_Section_Behavior_Text" xml:space="preserve">
-    <value>Iompar agus compord</value>
-  </data>
   <data name="Label_RoomSummarySubtitle_Text" xml:space="preserve">
     <value>{0} · sruthú ar fud an tí</value>
   </data>
@@ -413,9 +404,6 @@
   <data name="Button_GroupRooms_Text" xml:space="preserve">
     <value>De réir seomra</value>
   </data>
-  <data name="Label_Section_Receiver_Text" xml:space="preserve">
-    <value>Glacadóir Cast</value>
-  </data>
   <data name="Label_ReceiverAppId_Text" xml:space="preserve">
     <value>Aitheantas feidhmchláir</value>
   </data>
@@ -454,9 +442,6 @@
   </data>
   <data name="Card_Status_AwaitingApproval_Text" xml:space="preserve">
     <value>Deimhnigh ar an ngléas</value>
-  </data>
-  <data name="Label_Section_NowPlaying_Text" xml:space="preserve">
-    <value>Cad atá á seinm</value>
   </data>
   <data name="Check_ReadFileTags_Text" xml:space="preserve">
     <value>Léigh teidil ón gcomhad ceoil</value>
@@ -689,5 +674,41 @@
   </data>
   <data name="Phone_Offline_Text" xml:space="preserve">
     <value>Ní féidir KlangHub a bhaint amach.</value>
+  </data>
+  <data name="Section_Tv_Text" xml:space="preserve">
+    <value>Teidil agus teilifís</value>
+  </data>
+  <data name="Section_Control_Text" xml:space="preserve">
+    <value>Rialú</value>
+  </data>
+  <data name="Source_Auto_Text" xml:space="preserve">
+    <value>Uathoibríoch</value>
+  </data>
+  <data name="Source_AutoHint_Text" xml:space="preserve">
+    <value>Úsáideann sé an t-aschur a bhfuil fuaim air anois.</value>
+  </data>
+  <data name="Source_Default_Text" xml:space="preserve">
+    <value>réamhshocrú Windows</value>
+  </data>
+  <data name="Source_Sound_Text" xml:space="preserve">
+    <value>tá fuaim ann</value>
+  </data>
+  <data name="Source_Silent_Text" xml:space="preserve">
+    <value>ciúin</value>
+  </data>
+  <data name="Source_Live_Text" xml:space="preserve">
+    <value>á tharchur</value>
+  </data>
+  <data name="Source_Input_Text" xml:space="preserve">
+    <value>ionchur</value>
+  </data>
+  <data name="Keys_Title_Text" xml:space="preserve">
+    <value>Aicearraí</value>
+  </data>
+  <data name="Keys_Hint_Text" xml:space="preserve">
+    <value>Níos airde Ctrl+Alt+U, Níos boige Ctrl+Alt+D, Balbh Ctrl+Alt+M</value>
+  </data>
+  <data name="Section_Sound_Text" xml:space="preserve">
+    <value>Fuaim</value>
   </data>
 </root>

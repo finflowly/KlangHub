@@ -107,9 +107,6 @@
   <data name="Check_AutomaticallyStart_Text" xml:space="preserve">
     <value>Αναπαραγωγή στην εκκίνηση</value>
   </data>
-  <data name="Check_KeyboardShortcuts_Text" xml:space="preserve">
-    <value>Συντομεύσεις: Πιο δυνατά = Ctrl+Alt+U · Πιο σιγά = Ctrl+Alt+D · Σίγαση = Ctrl+Alt+M</value>
-  </data>
   <data name="Check_LogDeviceCommunication_Text" xml:space="preserve">
     <value>Καταγραφή συσκευών</value>
   </data>
@@ -326,12 +323,6 @@
   <data name="Label_Credit_Text" xml:space="preserve">
     <value>Developed in the Matrix by Neo &amp; Trinity · 2026</value>
   </data>
-  <data name="Label_Section_Sound_Text" xml:space="preserve">
-    <value>Προφίλ ήχου και σύνδεση</value>
-  </data>
-  <data name="Label_Section_Behavior_Text" xml:space="preserve">
-    <value>Συμπεριφορά και άνεση</value>
-  </data>
   <data name="Label_RoomSummarySubtitle_Text" xml:space="preserve">
     <value>{0} · σε όλο το σπίτι</value>
   </data>
@@ -413,9 +404,6 @@
   <data name="Button_GroupRooms_Text" xml:space="preserve">
     <value>Ανά δωμάτιο</value>
   </data>
-  <data name="Label_Section_Receiver_Text" xml:space="preserve">
-    <value>Δέκτης Cast</value>
-  </data>
   <data name="Label_ReceiverAppId_Text" xml:space="preserve">
     <value>Αναγνωριστικό εφαρμογής</value>
   </data>
@@ -454,9 +442,6 @@
   </data>
   <data name="Card_Status_AwaitingApproval_Text" xml:space="preserve">
     <value>Επιβεβαίωση στη συσκευή</value>
-  </data>
-  <data name="Label_Section_NowPlaying_Text" xml:space="preserve">
-    <value>Τι παίζει</value>
   </data>
   <data name="Check_ReadFileTags_Text" xml:space="preserve">
     <value>Ανάγνωση τίτλων από το αρχείο μουσικής</value>
@@ -689,5 +674,41 @@
   </data>
   <data name="Phone_Offline_Text" xml:space="preserve">
     <value>Το KlangHub δεν είναι προσβάσιμο.</value>
+  </data>
+  <data name="Section_Tv_Text" xml:space="preserve">
+    <value>Τίτλοι και τηλεόραση</value>
+  </data>
+  <data name="Section_Control_Text" xml:space="preserve">
+    <value>Χειρισμός</value>
+  </data>
+  <data name="Source_Auto_Text" xml:space="preserve">
+    <value>Αυτόματα</value>
+  </data>
+  <data name="Source_AutoHint_Text" xml:space="preserve">
+    <value>Χρησιμοποιεί την έξοδο όπου υπάρχει ήχος τώρα.</value>
+  </data>
+  <data name="Source_Default_Text" xml:space="preserve">
+    <value>προεπιλογή των Windows</value>
+  </data>
+  <data name="Source_Sound_Text" xml:space="preserve">
+    <value>υπάρχει ήχος</value>
+  </data>
+  <data name="Source_Silent_Text" xml:space="preserve">
+    <value>σιωπή</value>
+  </data>
+  <data name="Source_Live_Text" xml:space="preserve">
+    <value>μεταδίδεται</value>
+  </data>
+  <data name="Source_Input_Text" xml:space="preserve">
+    <value>είσοδος</value>
+  </data>
+  <data name="Keys_Title_Text" xml:space="preserve">
+    <value>Συντομεύσεις</value>
+  </data>
+  <data name="Keys_Hint_Text" xml:space="preserve">
+    <value>Πιο δυνατά Ctrl+Alt+U, Πιο σιγά Ctrl+Alt+D, Σίγαση Ctrl+Alt+M</value>
+  </data>
+  <data name="Section_Sound_Text" xml:space="preserve">
+    <value>Ήχος</value>
   </data>
 </root>

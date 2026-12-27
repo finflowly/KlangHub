@@ -107,9 +107,6 @@
   <data name="Check_AutomaticallyStart_Text" xml:space="preserve">
     <value>Tocar logo ao iniciar</value>
   </data>
-  <data name="Check_KeyboardShortcuts_Text" xml:space="preserve">
-    <value>Atalhos: Mais alto = Ctrl+Alt+U · Mais baixo = Ctrl+Alt+D · Silêncio = Ctrl+Alt+M</value>
-  </data>
   <data name="Check_LogDeviceCommunication_Text" xml:space="preserve">
     <value>Registar os dispositivos</value>
   </data>
@@ -326,12 +323,6 @@
   <data name="Label_Credit_Text" xml:space="preserve">
     <value>Developed in the Matrix by Neo &amp; Trinity · 2026</value>
   </data>
-  <data name="Label_Section_Sound_Text" xml:space="preserve">
-    <value>Perfil de som e ligação</value>
-  </data>
-  <data name="Label_Section_Behavior_Text" xml:space="preserve">
-    <value>Uso e conforto</value>
-  </data>
   <data name="Label_RoomSummarySubtitle_Text" xml:space="preserve">
     <value>{0} · para toda a casa</value>
   </data>
@@ -413,9 +404,6 @@
   <data name="Button_GroupRooms_Text" xml:space="preserve">
     <value>Por divisão</value>
   </data>
-  <data name="Label_Section_Receiver_Text" xml:space="preserve">
-    <value>Recetor Cast</value>
-  </data>
   <data name="Label_ReceiverAppId_Text" xml:space="preserve">
     <value>ID da aplicação</value>
   </data>
@@ -454,9 +442,6 @@
   </data>
   <data name="Card_Status_AwaitingApproval_Text" xml:space="preserve">
     <value>Confirmar no dispositivo</value>
-  </data>
-  <data name="Label_Section_NowPlaying_Text" xml:space="preserve">
-    <value>O que está a tocar</value>
   </data>
   <data name="Check_ReadFileTags_Text" xml:space="preserve">
     <value>Ler os títulos do ficheiro de música</value>
@@ -689,5 +674,41 @@
   </data>
   <data name="Phone_Offline_Text" xml:space="preserve">
     <value>O KlangHub não está acessível.</value>
+  </data>
+  <data name="Section_Tv_Text" xml:space="preserve">
+    <value>Títulos e televisor</value>
+  </data>
+  <data name="Section_Control_Text" xml:space="preserve">
+    <value>Controlo</value>
+  </data>
+  <data name="Source_Auto_Text" xml:space="preserve">
+    <value>Automático</value>
+  </data>
+  <data name="Source_AutoHint_Text" xml:space="preserve">
+    <value>Usa a saída onde há som neste momento.</value>
+  </data>
+  <data name="Source_Default_Text" xml:space="preserve">
+    <value>predefinida do Windows</value>
+  </data>
+  <data name="Source_Sound_Text" xml:space="preserve">
+    <value>com som</value>
+  </data>
+  <data name="Source_Silent_Text" xml:space="preserve">
+    <value>em silêncio</value>
+  </data>
+  <data name="Source_Live_Text" xml:space="preserve">
+    <value>em transmissão</value>
+  </data>
+  <data name="Source_Input_Text" xml:space="preserve">
+    <value>entrada</value>
+  </data>
+  <data name="Keys_Title_Text" xml:space="preserve">
+    <value>Atalhos</value>
+  </data>
+  <data name="Keys_Hint_Text" xml:space="preserve">
+    <value>Mais alto Ctrl+Alt+U, Mais baixo Ctrl+Alt+D, Silêncio Ctrl+Alt+M</value>
+  </data>
+  <data name="Section_Sound_Text" xml:space="preserve">
+    <value>Som</value>
   </data>
 </root>

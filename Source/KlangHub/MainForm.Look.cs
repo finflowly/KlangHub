@@ -102,7 +102,7 @@ namespace KlangHub
             navRail.AddPage(SetupComfortPage(), Properties.Strings.Comfort_Scenes_Text, Glyph.Scenes);
             navRail.AddPage(tabPageOptions, Properties.Strings.Tab_Options_Text, Glyph.Settings);
             navRail.AddPage(tabPageLog, Properties.Strings.Tab_Log_Text, Glyph.Log);
-            navRail.SelectedPageChanged += (s, e) => FillComfortPage();
+            navRail.SelectedPageChanged += (s, e) => FillLazyPages();
             Controls.Add(navRail);
             navRail.SetShown(tabPageLog, chkLogDeviceCommunication?.Checked ?? false);
         }
@@ -115,8 +115,15 @@ namespace KlangHub
             header.Controls.Add(lblComfortTitle);
             tabPageComfort.Controls.Add(header);
             tabControl.Controls.Add(tabPageComfort);
-            VisibleChanged += (s, e) => FillComfortPage();
+            VisibleChanged += (s, e) => FillLazyPages();
+            Resize += (s, e) => WatchOutputs();
             return tabPageComfort;
+        }
+
+        private void FillLazyPages()
+        {
+            FillComfortPage();
+            FillSettingsPage();
         }
 
         private void FillComfortPage()
@@ -126,7 +133,7 @@ namespace KlangHub
                 return;
 
             comfortPanel?.Dispose();
-            comfortPanel = wanted ? applicationLogic?.CreateComfortPanel() : null;
+            comfortPanel = wanted ? applicationLogic?.CreateComfortPanel(Comfort.ComfortPart.Scenes) : null;
             if (comfortPanel == null)
                 return;
 
