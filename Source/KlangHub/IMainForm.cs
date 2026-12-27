@@ -12,6 +12,7 @@ namespace KlangHub
     {
         void Log(string message);
         void ShowNowPlaying(string? title, string? artist, byte[]? cover);
+        void ShowComfort();
         void ToggleFormVisibility(object? sender, EventArgs e);
         void SetKeyboardHooks(bool useShortCuts);
         void ShowLagControl(bool showLag);

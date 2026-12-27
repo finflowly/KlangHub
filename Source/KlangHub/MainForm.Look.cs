@@ -19,7 +19,9 @@ namespace KlangHub
         private NowPlayingStage? stage;
         private NavRail? navRail;
         private SectionList? sectionList;
-        private Label? lblSettingsTitle, lblLogTitle;
+        private Label? lblSettingsTitle, lblLogTitle, lblComfortTitle;
+        private Panel? tabPageComfort;
+        private Comfort.ComfortPanel? comfortPanel;
         private System.Windows.Forms.Timer? waveTimer;
 
         private int RightInset => SystemInformation.VerticalScrollBarWidth + Ui.Px(this, CardGap);
@@ -97,10 +99,49 @@ namespace KlangHub
             tabControl.BackColor = Theme.Ink;
             navRail = new NavRail { Name = "navRail" };
             navRail.AddPage(tabPageMain, Properties.Strings.Tab_Main_Text, Glyph.Rooms);
+            navRail.AddPage(SetupComfortPage(), Properties.Strings.Comfort_Scenes_Text, Glyph.Scenes);
             navRail.AddPage(tabPageOptions, Properties.Strings.Tab_Options_Text, Glyph.Settings);
             navRail.AddPage(tabPageLog, Properties.Strings.Tab_Log_Text, Glyph.Log);
+            navRail.SelectedPageChanged += (s, e) => FillComfortPage();
             Controls.Add(navRail);
             navRail.SetShown(tabPageLog, chkLogDeviceCommunication?.Checked ?? false);
+        }
+
+        private Panel SetupComfortPage()
+        {
+            tabPageComfort = new Panel { Name = "tabPageComfort", BackColor = Theme.Ink, Padding = PagePadding with { Bottom = 0 }, Visible = false };
+            lblComfortTitle = PageTitle(Properties.Strings.Comfort_Title_Text);
+            var header = new Panel { Dock = DockStyle.Top, Height = Ui.Px(this, 60), BackColor = Theme.Ink };
+            header.Controls.Add(lblComfortTitle);
+            tabPageComfort.Controls.Add(header);
+            tabControl.Controls.Add(tabPageComfort);
+            VisibleChanged += (s, e) => FillComfortPage();
+            return tabPageComfort;
+        }
+
+        private void FillComfortPage()
+        {
+            var wanted = Visible && navRail?.SelectedPage == tabPageComfort;
+            if (wanted == (comfortPanel != null) || tabPageComfort == null)
+                return;
+
+            comfortPanel?.Dispose();
+            comfortPanel = wanted ? applicationLogic?.CreateComfortPanel() : null;
+            if (comfortPanel == null)
+                return;
+
+            comfortPanel.Dock = DockStyle.Fill;
+            tabPageComfort.Controls.Add(comfortPanel);
+            comfortPanel.BringToFront();
+        }
+
+        public void ShowComfort()
+        {
+            Show();
+            if (WindowState == FormWindowState.Minimized)
+                WindowState = FormWindowState.Normal;
+            Activate();
+            navRail?.Select(tabPageComfort);
         }
 
         internal static (int Columns, int Width) GridFor(int available, int gap, int min, int max)

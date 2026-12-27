@@ -81,7 +81,6 @@ namespace KlangHub.Application
         public Comfort.ComfortService Comfort { get; }
 
         private Comfort.SceneHotkeys? sceneHotkeys;
-        private Comfort.ComfortWindow? comfortWindow;
 
         public string? OnlyThisApp
         {
@@ -116,18 +115,6 @@ namespace KlangHub.Application
             });
             sceneHotkeys.Offer(Comfort.Scenes.All.Count);
             Comfort.Start();
-        }
-
-        public void ShowComfort()
-        {
-            if (comfortWindow is { IsDisposed: false })
-            {
-                comfortWindow.Activate();
-                return;
-            }
-
-            comfortWindow = new Comfort.ComfortWindow(CreateComfortPanel());
-            comfortWindow.Show();
         }
 
         public Comfort.ComfortPanel CreateComfortPanel()
@@ -450,7 +437,6 @@ namespace KlangHub.Application
         protected virtual void Dispose(bool disposing)
         {
             sceneHotkeys?.Dispose();
-            comfortWindow?.Dispose();
             Comfort?.Dispose();
             devices?.Dispose();
             orchestrator?.StopAndDisposeStreaming();
@@ -585,7 +571,7 @@ namespace KlangHub.Application
                 };
                 menuItem.Click += new EventHandler(CloseApplication);
                 var comfortItem = new ToolStripMenuItem { Text = Properties.Strings.Comfort_Title_Text };
-                comfortItem.Click += (s, e) => ShowComfort();
+                comfortItem.Click += (s, e) => mainForm.ShowComfort();
                 contextMenuStrip.Items.AddRange(new ToolStripMenuItem[] { comfortItem, menuItem });
 
                 notifyIcon = new NotifyIcon();

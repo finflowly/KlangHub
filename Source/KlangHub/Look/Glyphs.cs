@@ -24,6 +24,7 @@ namespace KlangHub.Look
         Cast,
         Plus,
         Minus,
+        Scenes,
     }
 
     public static class Glyphs
@@ -45,6 +46,15 @@ namespace KlangHub.Look
                 case Glyph.Rooms:
                     g.DrawLines(pen, new PointF[] { new(4, 11), new(12, 4.5f), new(20, 11), new(20, 19.5f), new(4, 19.5f), new(4, 11) });
                     g.DrawLines(pen, new PointF[] { new(10, 19.5f), new(10, 14.5f), new(14, 14.5f), new(14, 19.5f) });
+                    break;
+                case Glyph.Scenes:
+                    using (var moon = new GraphicsPath())
+                    {
+                        moon.AddArc(4, 4, 16, 16, 20, 230);
+                        moon.AddArc(9.5f, 1.5f, 13, 13, 215, -190);
+                        moon.CloseFigure();
+                        g.DrawPath(pen, moon);
+                    }
                     break;
                 case Glyph.Settings:
                     g.DrawLine(pen, 4, 7, 13, 7);

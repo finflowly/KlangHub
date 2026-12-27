@@ -26,7 +26,7 @@ namespace KlangHub.Tests.Ui
 
         private sealed class QuietForm : MainForm
         {
-            public QuietForm(ICastProvider provider) : base(Substitute.For<IApplicationLogic>(), Substitute.For<IDevices>(),
+            public QuietForm(ICastProvider provider, IApplicationLogic? logic = null) : base(logic ?? Substitute.For<IApplicationLogic>(), Substitute.For<IDevices>(),
                                       Substitute.For<IAudioCaptureEngine>(), Substitute.For<KlangHub.Core.Diagnostics.ILogger>(),
                                       provider)
             {
@@ -133,7 +133,17 @@ namespace KlangHub.Tests.Ui
             SpeakerPrefs.UseFile(Path.Combine(Folder, "speakers-" + Guid.NewGuid().ToString("N") + ".json"));
             var provider = Substitute.For<ICastProvider>();
             provider.CreateSession(Arg.Any<CastDeviceDescriptor>()).Returns(call => sessions[call.Arg<CastDeviceDescriptor>().Id]);
-            using var form = new QuietForm(provider);
+            var home = Path.Combine(Folder, "comfort-" + Guid.NewGuid().ToString("N"));
+            Directory.CreateDirectory(home);
+            var scenes = new KlangHub.Comfort.SceneStore(Path.Combine(home, "scenes.json"));
+            scenes.Add(new KlangHub.Core.Scenes.Scene { Name = "Abend", Rooms = { new KlangHub.Core.Scenes.SceneRoom("a", "A", 30) }, StartsAtMinute = 19 * 60, Days = { DayOfWeek.Friday } });
+            using var service = new KlangHub.Comfort.ComfortService(Substitute.For<IDevices>(),
+                new KlangHub.Application.Orchestration.RoomPlayout(Substitute.For<KlangHub.Core.Diagnostics.ILogger>()),
+                Substitute.For<KlangHub.Core.Diagnostics.ILogger>(), scenes, new KlangHub.Comfort.PhonePairing(Path.Combine(home, "phones.json")));
+            var logic = Substitute.For<IApplicationLogic>();
+            logic.CreateComfortPanel().Returns(_ => new KlangHub.Comfort.ComfortPanel(service, new KlangHub.Comfort.ComfortChoices(
+                () => null, _ => { }, () => new[] { "Clementine" }, _ => { }, () => false, _ => { }, () => { })));
+            using var form = new QuietForm(provider, logic);
             form.ApplyTheme(null, true);
             form.SetCulture("de");
             form.Show();
@@ -171,6 +181,8 @@ namespace KlangHub.Tests.Ui
 
             var rail = Find<NavRail>(form);
             form.SetLogDeviceCommunication(true);
+            rail.Step(1);
+            Save(form, "15-scenes");
             rail.Step(1);
             Save(form, "5-settings-top");
             var sections = Find<SectionList>(form);
@@ -228,6 +240,7 @@ namespace KlangHub.Tests.Ui
             form.ShowNowPlaying("Teardrop", "Massive Attack", Cover());
             Pump(1100);
             Save(form, "13-enlarged");
+            Find<NavRail>(form).Step(1);
             Find<NavRail>(form).Step(1);
             Save(form, "14-enlarged-settings");
         }

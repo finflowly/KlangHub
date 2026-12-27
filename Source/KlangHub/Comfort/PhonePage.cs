@@ -8,10 +8,10 @@ namespace KlangHub.Comfort
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<meta name="theme-color" content="#0b0a09">
+<meta name="theme-color" content="#0c0e13">
 <title>KlangHub</title>
 <style>
-:root{color-scheme:dark;--ink:#0b0a09;--card:#171513;--line:#2b2723;--ivory:#f3ece1;--slate:#a79d90;--amber:#e8a33d}
+:root{color-scheme:dark;--ink:#0c0e13;--card:#151922;--line:#262d39;--ivory:#f3ecdd;--slate:#9aa6b4;--amber:#e8b65a}
 *{box-sizing:border-box}
 body{margin:0;background:var(--ink);color:var(--ivory);font:16px/1.45 system-ui,sans-serif;padding:20px 16px calc(28px + env(safe-area-inset-bottom));max-width:560px;margin:auto}
 h1{font-size:22px;margin:0 0 2px;font-weight:600}
@@ -21,8 +21,8 @@ h2{font-size:15px;margin:28px 0 10px;color:var(--slate);font-weight:500}
 .room.on{border-color:var(--amber)}
 .top{display:flex;align-items:center;gap:12px}
 .name{flex:1;font-weight:600;overflow-wrap:anywhere;min-width:0}
-button{font:inherit;color:var(--ivory);background:#221f1b;border:1px solid var(--line);border-radius:12px;min-height:44px;padding:8px 16px}
-button.go{background:var(--amber);border-color:var(--amber);color:#1a1206;font-weight:600}
+button{font:inherit;color:var(--ivory);background:#1e242f;border:1px solid var(--line);border-radius:12px;min-height:44px;padding:8px 16px}
+button.go{background:var(--amber);border-color:var(--amber);color:#191308;font-weight:600}
 button:focus-visible,input:focus-visible{outline:2px solid var(--amber);outline-offset:2px}
 .vol{display:flex;align-items:center;gap:12px;margin-top:8px}
 input[type=range]{flex:1;accent-color:var(--amber);height:44px;min-width:0}

@@ -2209,9 +2209,11 @@ namespace KlangHub
             sectionList?.Invalidate();
             if (lblSettingsTitle != null) lblSettingsTitle.Text = Properties.Strings.Tab_Options_Text;
             if (lblLogTitle != null) lblLogTitle.Text = Properties.Strings.Tab_Log_Text;
+            if (lblComfortTitle != null) lblComfortTitle.Text = Properties.Strings.Comfort_Title_Text;
             if (btnGroupRooms != null) btnGroupRooms.Text = Properties.Strings.Button_GroupRooms_Text;
             if (navRail == null) return;
             navRail.SetText(tabPageMain, Properties.Strings.Tab_Main_Text);
+            navRail.SetText(tabPageComfort!, Properties.Strings.Comfort_Scenes_Text);
             navRail.SetText(tabPageOptions, Properties.Strings.Tab_Options_Text);
             navRail.SetText(tabPageLog, Properties.Strings.Tab_Log_Text);
         }
