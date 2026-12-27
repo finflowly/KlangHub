@@ -11,7 +11,7 @@ Beide Varianten liegen hier fertig — registriert wird **eine** davon:
 | Eigener App-Name statt „Default Media Receiver" | ja | ja |
 | Eigenes Text-Layout | ja | nein |
 | Live-Pegelmeter (geplant) | ja | nein |
-| Multiroom-Synchronität (geplant) | ja — das ist der eigentliche Grund | nein |
+| Position, Fernbedienung, großes Cover | ja | nein |
 
 Empfehlung: **Custom Receiver**. Der Styled-Weg bleibt als einfache Alternative bestehen.
 
@@ -133,6 +133,20 @@ Token nichts gebaut wird, dass das `LOAD` es übergibt, und dass zwei Sessions n
 
 Das beweist, dass die Sperre nicht gelöscht oder umgangen wurde. Es beweist **nicht**, dass sie auf einem
 Gerät funktioniert. Dafür gibt es keine Abkürzung; die Checkliste unten ist der Weg.
+
+## Position, Fernbedienung und großes Cover
+
+Neu in 0.0.2 und bisher nur im Lab geprüft, nicht am Fernseher.
+
+- **Position.** Alle vier Sekunden schickt der PC `position` mit `position`, `duration` und `running`. Die
+  Zahl kommt aus der Windows-Sitzung des Players, vermindert um den Vorlauf: Der Fernseher spielt, was der
+  PC vor Sekunden gespielt hat. Radio hat keine Dauer und deshalb keinen Balken.
+- **Fernbedienung.** Pause, Weiter und Zurück fängt die Seite ab und schickt sie als `STAGE_COMMAND` mit
+  Token an den PC, der sie dem Player gibt. Würde der Fernseher selbst pausieren, liefe er den anderen Räumen
+  hinterher. Abgefangen wird erst, wenn der PC eine Position geschickt hat; ohne steuerbaren Player bleibt die
+  Pause beim Fernseher. Die Pause von KlangHub selbst trägt das Token in `customData` und geht durch.
+- **Großes Cover.** Läuft ein Stück 25 Sekunden ohne Wechsel, füllt das Cover die rechte Seite. Ein neues
+  Stück oder eine Pause holt die normale Ansicht zurück.
 
 ## Das Cover eines Stücks gehört diesem Stück
 
@@ -303,7 +317,7 @@ liest im Viertelsekundentakt ab, **was auf der Bühne steht**, schießt zu jedem
 sagt am Ende, ob die Sequenz richtig war. Ein falscher Schritt heißt Exit-Code 1 — es ist ein
 Prüfstand, kein Protokoll. Bilder und Log landen im Temp-Ordner, nie im Repository.
 
-Die Sequenz ist die aus dem Wohnzimmer, in fünf Schritten à zwei Sekunden:
+Die Sequenz ist die aus dem Wohnzimmer, in sechs Schritten à zwei Sekunden:
 
 | | Was geschickt wird | Was stimmen muss |
 |---|---|---|
@@ -312,6 +326,7 @@ Die Sequenz ist die aus dem Wohnzimmer, in fünf Schritten à zwei Sekunden:
 | 3 | ICY-Titelwechsel (`newTrack:true`, kein `cover`-Feld) | Worte wechseln **ohne Schnitt** |
 | 4 | das nachgereichte Cover (`newTrack:false`) | Bild blendet ein, **ohne Schnitt** |
 | 5 | nächster ICY-Titel, wieder ohne `cover` | Ringe — **nicht** das Cover des Stücks davor |
+| 6 | Cover, Position und Tasten der Fernbedienung | Balken, großes Cover, Tasten gehen an den PC |
 
 `device=streamer` dreht zwei Schrauben, die der Google TV Streamer anders stellt als der TCL:
 `LOAD_START` kommt **ohne** `event.media`, und die Bühnen-Nachrichten kommen als **JSON-String**

@@ -22,7 +22,7 @@ Visual Studio: open `Source/KlangHub.sln` and set `KlangHub` as the startup proj
 An installer is a self-contained publish plus [Inno Setup](https://jrsoftware.org/isinfo.php):
 
 ```
-dotnet publish Source/KlangHub/KlangHub.csproj -c Release -r win-x64 --self-contained true -o publish/KlangHub-0.0.4-win-x64
+dotnet publish Source/KlangHub/KlangHub.csproj -c Release -r win-x64 --self-contained true -o publish/KlangHub-0.0.2-win-x64
 ISCC.exe installer/KlangHub.iss
 ```
 
@@ -60,13 +60,30 @@ leaving the internet perfectly usable.
 3. **Pick the audio source.** *Settings → Audio source* selects what is captured: the desktop output
    (loopback) or a microphone / line-in input.
 4. **Choose the sound quality if you want to.** *Settings → Sound quality* offers WAV 16/24/32-bit,
-   FLAC and MP3. A fresh installation streams FLAC with a ten-second buffer, which is the
-   recommendation for most networks: lossless, and small enough to survive a wireless link that
-   uncompressed 24-bit can overrun.
+   FLAC and MP3. A fresh installation streams FLAC 16-bit with a ten-second buffer, which is
+   the recommendation for most networks: lossless, and small enough to survive a wireless link that
+   uncompressed 24-bit can overrun. A single room can differ: *Speaker options* on its card.
 5. **Start a room.** Press play on a room card. The card reports its own state; the **Log** tab shows
    the conversation with the device.
 
 If nothing was found at all, *Find rooms again* on the Rooms tab restarts discovery.
+
+## Rooms that echo
+
+Open the *Speaker options* of the room that is **ahead** and raise its delay until the echo is gone.
+*Scenes and comfort* in the menu of the notification-area icon has quiet clicks that make the
+difference easier to hear. A television usually needs its neighbours delayed, because it is late itself.
+
+## Control by phone
+
+*Scenes and comfort → Control by phone* shows an address and a six-digit code. Open the address on the
+phone and enter the code. It works only while the PC shows it. The phone must be in the same network, and
+Windows may ask once whether KlangHub is allowed to accept connections (port 27273).
+
+## REST interface
+
+Programs on the same PC can use `http://127.0.0.1:27272`. New in 0.0.2: `/scene/<name>` starts a scene
+and `/sleep/<minutes>` sets the sleep timer (`0` cancels it).
 
 ## When it does not work
 

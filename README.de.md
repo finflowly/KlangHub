@@ -7,10 +7,10 @@
 Der native Multiroom-Hub für Windows. Er spielt heute in jeden Raum des Hauses, und seine Architektur
 ist so gebaut, dass weitere Protokolle als Provider dazukommen und nicht als Umbau.
 
-`Version 0.0.1` · Windows 10/11 · .NET 11 · Chromecast
+`Version 0.0.2` · Windows 10/11 · .NET 11 · Chromecast
 
-Das ist ein Fundament, kein 1.0. Was drinsteht, läuft an echter Hardware; was nicht geht, steht
-weiter unten ausdrücklich da, statt zwischen den Zeilen zu fehlen.
+Eine frühe Version, kein 1.0. Unten steht, was KlangHub kann, was es nicht kann und was noch nicht an
+echten Lautsprechern gemessen ist.
 
 ## Warum es das gibt
 
@@ -20,23 +20,37 @@ weiter unten ausdrücklich da, statt zwischen den Zeilen zu fehlen.
   Sammlung auf einen namenlosen Strom ohne Titel auf dem Bildschirm reduzieren.
 - Protokolle müssen austauschbar sein, ohne die Anwendung neu zu schreiben.
 
-## Was 0.0.1 tatsächlich kann
+## Was es kann
 
-- **Aufnehmen**: Desktop-Ton oder ein Mikrofon-/Line-In-Eingang (WASAPI-Loopback).
-- **Finden**: Chromecast- und Google-Cast-Geräte sowie Gerätegruppen über mDNS.
-- **Mehrere Räume gleichzeitig** bespielen, Google-Cast-Gruppen eingeschlossen.
-- **Format wählen**: WAV 16/24/32 Bit, FLAC (verlustfrei), MP3 128/320. Eine frische Installation
-  streamt FLAC mit zehn Sekunden Puffer.
-- **Je Raum steuern** — Wiedergabe, Pause, Stopp, Lautstärke, Stumm — über `IPlaybackSession`, mit
-  individueller Lautstärke-Obergrenze und einem Raum-Fader, der die Balance zwischen den
-  Lautsprechern erhält.
-- **Räume benennen** und die Kacheln nach Räumen gruppieren, samt Raum-Voreinstellungen.
-- **Zeigen, was läuft.** Eine Kaskade aus fünf Quellen (Windows-Now-Playing-Sitzung, Clementines
-  Network Remote, Datei-Tags, Fenstertitel des Players, Dateiname) einigt sich auf eine Antwort, und
-  die reist mit dem Strom mit.
-- **Im Infobereich laufen**, mit Windows starten, auf optionale Tastenkürzel hören.
-- **24 Sprachen** — alle EU-Amtssprachen, jede vollständig übersetzt, in der Sprachwahl unter ihrem
-  eigenen Namen gelistet.
+**Abspielen**
+
+- **Den Ton des PCs** in einen oder mehrere Räume übertragen, auch in Google-Cast-Gruppen. Auf Wunsch
+  nur den Ton **einer App**, dann bleiben Hinweistöne am PC (Windows 11).
+- **Jeder Raum bekommt seinen eigenen Strom**: eigenes Format, eigene Verzögerung, eigene Stelle in der
+  Musik. KlangHub fragt jeden Lautsprecher, wo er gerade ist, und führt die Räume in kleinen Schritten
+  wieder zueinander.
+- **Kurze Aussetzer.** Gerät ein Lautsprecher in Rückstand, lädt KlangHub seinen Strom neu, bevor er
+  aufgibt. Jeder Raum zeigt seine Aussetzer je Stunde.
+- **Dieser PC spielt mit**, über einen zweiten Tonausgang.
+- **Formate**: WAV 16/24/32 Bit, FLAC 16 und 24 Bit (verlustfrei), MP3 128/320. Eine frische
+  Installation nutzt FLAC 16 Bit mit zehn Sekunden Puffer.
+
+**Benutzen**
+
+- **Szenen** merken sich, welche Räume spielen und wie laut. Sie starten per Klick, mit `Strg+Alt+F1`
+  bis `F9` oder von selbst zu einer Uhrzeit an bestimmten Tagen.
+- **Sleeptimer**, der erst ausblendet und dann stoppt.
+- **Bedienung per Handy** im Heimnetz, ab Werk ausgeschaltet. Ohne App und ohne Konto: Adresse vom PC
+  öffnen, Code eingeben.
+- **Eine Lautstärke-Obergrenze je Raum**, an die sich auch Szenen, Handy und REST-Schnittstelle halten,
+  und ein Raum-Fader, der die Balance zwischen den Lautsprechern erhält.
+- **24 Sprachen** — alle EU-Amtssprachen, jede vollständig übersetzt.
+
+**Zeigen, was läuft**
+
+- Titel, Interpret und Cover kommen aus der Windows-Now-Playing-Sitzung, Clementines Network Remote,
+  Datei-Tags, dem Fenstertitel des Players oder dem Dateinamen und reisen mit dem Strom mit.
+- Am Fernseher zeigt sie KlangHubs eigene [Bühne](#tv-bühne).
 
 Der Mehr-Provider-Seam steht bereits: AirPlay- und Snapcast-Geräte werden **gefunden und
 eingeordnet** und sind bewusst nicht bespielbar — siehe Roadmap.
@@ -62,7 +76,7 @@ KlangHub.Platform   Chromecast, Audioaufnahme und -kodierung, Windows-Dienste
 Core referenziert nichts, Platform referenziert Core, die Anwendung beides — und es gibt keinen Weg
 zurück. Ein zweites Protokoll kostet eine Klasse und eine Zeile im Kompositionswurzelpunkt.
 
-Das ganze Bild, samt dem, was 0.0.1 bewusst *nicht* abstrahiert:
+Das ganze Bild, samt dem, was es bewusst *nicht* abstrahiert:
 [`docs/ARCHITECTURE.md`](docs/ARCHITECTURE.md) (englisch).
 
 ## TV-Bühne
@@ -72,9 +86,13 @@ Cover und Format anstelle von Googles Standard-Empfänger. Er ist eine eigenstä
 ausgelieferte Seite und nicht Teil der Anwendung — der Ton bleibt beim nativen CAF-Player und läuft
 nie durch ihn hindurch.
 
-Er liegt vollständig im Repository und ist **nie auf echter Hardware gelaufen**: dafür braucht es
-eine gehostete URL und eine registrierte Cast-App-ID. Einrichtung und Stand stehen in
-[`receiver/README.md`](receiver/README.md).
+Er zeigt die Stelle im Titel, gibt Pause, Weiter und Zurück von der Fernbedienung des Fernsehers an den
+Player am PC weiter und lässt nach einer Weile das Cover den Bildschirm füllen. Titel, Cover und
+Radiotitel sind auf echten Fernsehern gelaufen. Position, Fernbedienung und das große Cover sind neu in
+0.0.2 und bisher nur im Browser-Lab geprüft (`node tools/stage-lab.mjs`).
+
+Die Bühne braucht eine registrierte Cast-App-ID, sonst wird Googles Standard-Empfänger benutzt.
+Einrichtung und Stand stehen in [`receiver/README.md`](receiver/README.md).
 
 ## Systemvoraussetzungen
 
@@ -93,7 +111,7 @@ selbst baut, braucht das SDK.
 ## Installation
 
 Das Setup liegt beim **[neuesten Release](https://github.com/finflowly/KlangHub/releases/latest)** —
-die Datei heißt dort `KlangHub-0.0.1-Setup.exe`. Sie installiert pro Benutzer und verlangt keine
+die Datei heißt dort `KlangHub-0.0.2-Setup.exe`. Sie installiert pro Benutzer und verlangt keine
 Administratorrechte.
 
 **Windows wird warnen — das ist zu erwarten.** Das Setup ist **nicht signiert**; ein
@@ -115,7 +133,7 @@ dotnet test Source/KlangHub.Tests/KlangHub.Tests.csproj
 Das Setup-Programm entsteht aus einem self-contained Publish plus Inno Setup:
 
 ```
-dotnet publish Source/KlangHub/KlangHub.csproj -c Release -r win-x64 --self-contained true -o publish/KlangHub-0.0.4-win-x64
+dotnet publish Source/KlangHub/KlangHub.csproj -c Release -r win-x64 --self-contained true -o publish/KlangHub-0.0.2-win-x64
 ISCC.exe installer/KlangHub.iss
 ```
 
@@ -129,7 +147,7 @@ Erstes Casten, Netzwerkvoraussetzungen und die Fehler, die zuerst auftreten:
 | `Source/KlangHub.Core` | Verträge und Regeln. Kein Windows, keine Oberfläche, kein Protokoll. |
 | `Source/KlangHub.Platform` | Chromecast, Audioaufnahme und -kodierung, Windows-Dienste. |
 | `Source/KlangHub` | Die WinForms-Shell, die Orchestrierung und der Kompositionswurzelpunkt. |
-| `Source/KlangHub.Tests` | 737 Tests über alle drei, samt Datenschutzprüfung über alles, was git trackt. |
+| `Source/KlangHub.Tests` | Mehr als 1.100 Tests über alle drei, samt Datenschutzprüfung über alles, was git trackt. |
 | `receiver/` | Der eigene CAF-v3-Web-Receiver für den Fernseher. |
 | `installer/` | Das Inno-Setup-Skript und seine Assistentenbilder. |
 | `docs/` | Architektur, Einstieg, Casting — und die teuer bezahlten Notizen. |
@@ -137,7 +155,8 @@ Erstes Casten, Netzwerkvoraussetzungen und die Fehler, die zuerst auftreten:
 
 ## Roadmap
 
-- **Jetzt** — Chromecast härten und den neutralen Gerätedeskriptor bis in die Oberfläche tragen.
+- **Jetzt** — an echten Lautsprechern messen, wie genau die Räume zusammenspielen, und danach
+  nachstellen.
 - **Als Nächstes** — AirPlay 2. Discovery und Einordnung stehen; eine Session braucht
   HomeKit-Pairing und einen ALAC/RTP-Sender.
 - **Danach** — Snapcast. Discovery steht; eine Session braucht einen snapserver-Feed und
@@ -146,13 +165,14 @@ Erstes Casten, Netzwerkvoraussetzungen und die Fehler, die zuerst auftreten:
 
 ## Stand
 
-Früh. Schnittstellen können sich noch bewegen, und 0.0.1 ist der erste Schnitt einer Form, nicht ihre
-endgültige. Issues zu Architektur und Fehlern sind willkommen; Wünsche nach Protokollen, die nicht auf
-der Roadmap stehen, nicht.
+Früh. Schnittstellen können sich noch bewegen. Issues zu Architektur und Fehlern sind willkommen;
+Wünsche nach Protokollen, die nicht auf der Roadmap stehen, nicht.
 
-Nichts hier gibt sich als fertig aus, was es nicht ist. Der Receiver hat noch keinen Fernseher
-gesehen, der Orchestrator hat das App-Projekt noch nicht verlassen, und hinter einer Schnittstelle
-für mehrere Audiosenken steht genau eine.
+**Wie genau spielen die Räume zusammen?** Ehrliche Antwort: Das Nachregeln funktioniert in den Tests,
+ist aber noch nicht an echten Lautsprechern gemessen. Was ein Lautsprecher meldet, ist ungenauer als das
+Ohr. Deshalb hat jeder Raum zusätzlich eine einstellbare Verzögerung, dazu leise Klicks zum Vergleichen.
+Wer heute Räume im exakten Takt braucht, nimmt weiterhin eine Lautsprechergruppe aus der Google-Home-App.
+KlangHub spielt darauf wie auf jeden anderen Lautsprecher.
 
 ## Mitmachen
 

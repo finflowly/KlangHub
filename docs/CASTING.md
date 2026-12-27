@@ -66,7 +66,8 @@ LoopbackCaptureEngine  →  IAudioSink[]  →  ChromecastAudioSink  →  IAudioE
                                              StreamingRequestsListener ┘  ← the device pulls
 ```
 
-The encoder is chosen from the sound-quality setting: WAV 16/24/32-bit, FLAC (FLAKE) or MP3 128/320.
+Every room has its own encoder, chosen from the room's own setting or the shared one: WAV 16/24/32-bit,
+FLAC 16/24-bit (FLAKE) or MP3 128/320.
 The `LOAD` message names the matching MIME type.
 
 Two measured constraints shape the defaults:
@@ -75,8 +76,8 @@ Two measured constraints shape the defaults:
   the headroom for nothing.
 - **Uncompressed high-resolution audio can exceed what a small speaker can hold.** It plays for about
   a minute and then returns `detailedErrorCode: 102` followed by `IDLE(ERROR)`. That is the
-  receiver's buffer, not the network. FLAC is the shipped default because it is lossless *and*
-  compressed.
+  receiver's buffer, not the network. FLAC 16-bit is the shipped default because it is lossless
+  *and* small.
 
 ## 4. Saying what is playing
 
@@ -137,9 +138,9 @@ connection down and refills the buffer: one to three seconds of silence on every
 
 ## What this path is not
 
-- It is **not synchronised** across rooms in the sense a multiroom product means. Several receivers
-  buffer independently and drift. Real synchronisation needs a receiver we control and a latency
-  offset per device; the plan is in [PLAN-MULTIROOM-SYNC.md](PLAN-MULTIROOM-SYNC.md) (German).
+- It is **not proven to be synchronous**. Several receivers buffer independently and drift. KlangHub
+  measures and corrects from the sender side, and there is a delay per room, but how close that gets on
+  real speakers has not been measured. Details are in [PLAN-MULTIROOM-SYNC.md](PLAN-MULTIROOM-SYNC.md) (German).
 - It is **not lip-sync capable**. The buffer that keeps music playing makes video impossible.
 - It is **not authenticated at the stream.** Cast does not authenticate senders and the audio server
   is plain HTTP on the LAN, as the protocol requires. [SECURITY.md](../SECURITY.md) states what that

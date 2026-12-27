@@ -7,10 +7,10 @@
 A native Windows hub for desktop audio. It casts to every room in the house today, and its
 architecture is built so that further protocols arrive as providers rather than as rewrites.
 
-`Version 0.0.1` · Windows 10/11 · .NET 11 · Chromecast
+`Version 0.0.2` · Windows 10/11 · .NET 11 · Chromecast
 
-This is a foundation release, not a 1.0 feature dump. What it does, it does on real hardware; what it
-does not do is named below rather than implied.
+An early release, not a 1.0. What it does is listed below; what it does not do, and what has not been
+measured on real speakers yet, is named as well.
 
 <!-- Hero image goes here once a screenshot exists that is safe to publish.
      Required file, size and the capture checklist: docs/assets/README.md
@@ -24,21 +24,37 @@ does not do is named below rather than implied.
   an anonymous stream with no title on the screen.
 - Protocols must be replaceable without rewriting the application.
 
-## What 0.0.1 actually does
+## What it does
 
-- **Capture** desktop output or a microphone / line-in input (WASAPI loopback).
-- **Discover** Chromecast and Google Cast devices and groups over mDNS.
-- **Cast to several rooms at once**, including Google Cast groups.
-- **Choose the stream format**: WAV 16/24/32-bit, FLAC (lossless), MP3 128/320. A fresh installation
-  streams FLAC with a ten-second buffer.
-- **Control each room** — play, pause, stop, volume, mute — through `IPlaybackSession`, with a
-  per-room volume ceiling and a room fader that keeps the balance between its speakers.
-- **Name rooms and group the cards by room**, with room presets.
-- **Show what is playing.** A five-source metadata cascade (Windows now-playing session, Clementine's
-  network remote, file tags, player window title, file name) resolves to one answer and travels with
-  the stream.
-- **Run from the notification area**, start with Windows, respond to optional shortcuts.
-- **24 languages** — every official EU language, each fully translated, listed under its own name.
+**Playing**
+
+- **Cast the sound of the PC** to one or several rooms, including Google Cast groups — or only the
+  sound of **one app**, so that notification sounds stay on the PC (Windows 11).
+- **Every room gets its own stream**: its own format, its own delay, its own position in the music.
+  KlangHub asks each speaker where it is, works out the difference and steers the rooms back towards
+  each other in small steps.
+- **Short interruptions.** When a speaker falls behind, KlangHub reloads its stream before the speaker
+  gives up. Each room shows how often it dropped out per hour.
+- **This PC can play along** on a second sound output.
+- **Formats**: WAV 16/24/32-bit, FLAC 16 and 24-bit (lossless), MP3 128/320. A fresh installation uses
+  FLAC 16-bit with a ten-second buffer.
+
+**Living with it**
+
+- **Scenes** remember which rooms play and how loud. Start them by click, by `Ctrl+Alt+F1` to `F9`, or
+  at a set time on set days.
+- **Sleep timer** that fades out before it stops.
+- **Control by phone** in the home network, off by default. No app and no account: open the address
+  shown on the PC and enter the code.
+- **A volume ceiling per room** that scenes, the phone and the REST interface respect too, and a room
+  fader that keeps the balance between speakers.
+- **24 languages** — every official EU language, each fully translated.
+
+**Showing what is playing**
+
+- Title, artist and cover come from the Windows now-playing session, Clementine's network remote, file
+  tags, the window title of the player or the file name, and travel with the stream.
+- On a television, KlangHub's own [stage](#tv-stage) shows them.
 
 The multi-provider seam is already in place: AirPlay and Snapcast endpoints are **discovered and
 classified**, and are deliberately not playable — see the roadmap.
@@ -64,7 +80,7 @@ KlangHub.Platform   Chromecast, audio capture and encoding, Windows services
 Core references nothing, Platform references Core, the app references both, and there is no path
 back. A second protocol costs a class and one line in the composition root.
 
-The full picture, including what 0.0.1 deliberately does *not* abstract:
+The full picture, including what it deliberately does *not* abstract:
 [`docs/ARCHITECTURE.md`](docs/ARCHITECTURE.md).
 
 ## TV stage
@@ -74,9 +90,13 @@ cover and the format, in place of Google's default receiver. It is a separate we
 HTTPS, not part of the application binary — audio stays on the native CAF player and never passes
 through it.
 
-It is complete in this repository and **has never run on real hardware**: it needs a hosted URL and a
-registered Cast application id. Setup and current status are in
-[`receiver/README.md`](receiver/README.md).
+It shows the position in the track, passes pause, next and previous from the television's remote to
+the player on the PC, and after a while lets the cover fill the screen. Track, cover and radio titles
+have run on real televisions. Position, remote and the full-screen cover are new in 0.0.2 and so far
+only tested in the browser lab (`node tools/stage-lab.mjs`).
+
+The stage needs a registered Cast application id. Without one, Google's default receiver is used.
+Setup and current status are in [`receiver/README.md`](receiver/README.md).
 
 ## Requirements
 
@@ -94,7 +114,7 @@ source needs the SDK.
 ## Install
 
 Download the setup from the **[latest release](https://github.com/finflowly/KlangHub/releases/latest)**
-— the file is `KlangHub-0.0.1-Setup.exe`. It installs per user and needs no administrator rights.
+— the file is `KlangHub-0.0.2-Setup.exe`. It installs per user and needs no administrator rights.
 
 **Windows will warn, and that is expected.** The setup is not code-signed; a certificate costs money
 this project does not spend. SmartScreen shows *"Windows protected your PC"* — the way through is
@@ -113,7 +133,7 @@ dotnet test Source/KlangHub.Tests/KlangHub.Tests.csproj
 The installer is a self-contained publish plus Inno Setup:
 
 ```
-dotnet publish Source/KlangHub/KlangHub.csproj -c Release -r win-x64 --self-contained true -o publish/KlangHub-0.0.4-win-x64
+dotnet publish Source/KlangHub/KlangHub.csproj -c Release -r win-x64 --self-contained true -o publish/KlangHub-0.0.2-win-x64
 ISCC.exe installer/KlangHub.iss
 ```
 
@@ -127,7 +147,7 @@ First cast, network requirements and the errors that show up first:
 | `Source/KlangHub.Core` | Contracts and rules. No Windows, no UI, no protocol. |
 | `Source/KlangHub.Platform` | Chromecast, audio capture and encoding, Windows services. |
 | `Source/KlangHub` | The WinForms shell, orchestration and the composition root. |
-| `Source/KlangHub.Tests` | 737 tests across all three, including a privacy check over everything git tracks. |
+| `Source/KlangHub.Tests` | More than 1,100 tests across all three, including a privacy check over everything git tracks. |
 | `receiver/` | The custom CAF v3 web receiver for the television. |
 | `installer/` | The Inno Setup script and its wizard images. |
 | `docs/` | Architecture, getting started, casting, and the hard-won notes. |
@@ -135,8 +155,7 @@ First cast, network requirements and the errors that show up first:
 
 ## Roadmap
 
-- **Now** — harden Chromecast, and finish carrying the neutral device descriptor into the user
-  interface.
+- **Now** — measure how closely the rooms keep together on real speakers, and tune from there.
 - **Next** — AirPlay 2. Discovery and classification exist; a session needs HomeKit pairing and an
   ALAC/RTP sender.
 - **Then** — Snapcast. Discovery exists; a session needs a snapserver feed and JSON-RPC control.
@@ -144,13 +163,14 @@ First cast, network requirements and the errors that show up first:
 
 ## Status
 
-Early. Interfaces can still move, and 0.0.1 is the first cut of a shape rather than a settled one.
-Issues about architecture and bugs are welcome; requests for protocols that are not on the roadmap
-are not.
+Early. Interfaces can still move. Issues about architecture and bugs are welcome; requests for
+protocols that are not on the roadmap are not.
 
-Nothing here claims to be finished when it is not. The receiver has not met a television, the
-Orchestrator has not left the app project, and there is exactly one audio sink behind an interface
-built for several.
+**How closely do the rooms play together?** Honest answer: the steering works in the tests, but it has
+not been measured on real speakers yet. What a speaker reports is less exact than the ear, so each room
+also has a delay you can set yourself, with quiet clicks to compare rooms. If you need rooms that are
+perfectly together today, a speaker group from the Google Home app is still the best choice, and
+KlangHub casts to it like to any speaker.
 
 ## Contributing
 

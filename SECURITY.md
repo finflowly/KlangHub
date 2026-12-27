@@ -34,13 +34,20 @@ Zur Einordnung, was überhaupt angreifbar ist:
   Anfragen, die eine Webseite ausgelöst hat (fremder `Host`, `Origin` oder `Referer`, oder
   `Sec-Fetch-Site` außer `none`/`same-origin`), beantwortet sie mit `403`. Sonst könnte jede besuchte
   Seite die Lautsprecher lauter stellen.
+- Die **Handy-Bedienung** ist ab Werk aus. Eingeschaltet öffnet sie Port 27273 im Heimnetz, nur für private
+  Adressen. Ein Handy braucht einmal den sechsstelligen Code, der nur gilt, solange der PC ihn zeigt; fünf
+  falsche Versuche sperren mit wachsender Pause. Danach weist es sich mit einem zufälligen Token aus, das am
+  PC nur als Hash liegt. Die Seite ist unverschlüsselt: Wer das Heimnetz mitliest, kann das Token abgreifen
+  und Räume, Szenen und Sleeptimer bedienen, die Lautstärke aber nur bis zur eingestellten Obergrenze.
+  „Alle Handys abmelden" macht alle Token ungültig.
 - Geräte werden per **mDNS** im lokalen Netz gefunden.
 - Die Steuerverbindung zum Empfänger läuft über **TLS auf Port 8009**; das Gerätezertifikat wird
   dabei nicht geprüft, weil Cast-Geräte Zertifikate verwenden, die kein öffentlicher Trust Store
   kennt.
-- KlangHub verlangt kein Konto, legt keine Telemetrie an und sendet nichts über die Wiedergabe,
-  die Geräte oder den Rechner an Dritte.
-- **Eine** Verbindung nach draußen gibt es: Beim Start fragt KlangHub
+- KlangHub verlangt kein Konto und legt keine Telemetrie an.
+- Läuft **Webradio ohne Cover**, fragt KlangHub MusicBrainz und das Cover Art Archive nach einem Bild und
+  sendet dafür Interpret und Titel.
+- Außerdem gibt es **eine** weitere Verbindung nach draußen: Beim Start fragt KlangHub
   `api.github.com/repos/finflowly/KlangHub/releases/latest` nach der neuesten Version und liest daraus
   nur `tag_name` und `html_url`. Gesendet wird dabei nichts außer dem, was jede HTTPS-Anfrage mit sich
   bringt — die IP-Adresse des Rechners und ein fester User-Agent (`finflowly/KlangHub`). Windows-

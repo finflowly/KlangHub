@@ -3,6 +3,27 @@
 Stand 2026-09-04. Ausgangsfrage: Können wir mit KlangHub unter Windows das erreichen, was ein WiiM zwischen
 seinen eigenen Geräten kann — mehrere Lautsprecher und der Fernseher wirklich im Takt?
 
+## Stand 2026-12-27: Gleichlauf im Sender ist umgesetzt
+
+Der Weg weicht vom Plan unten ab. Statt den Empfänger umzubauen (Stufe 3), regelt der Sender. Das
+funktioniert mit jedem Cast-Gerät, auch ohne eigene App-ID und ohne Internet.
+
+- **Eine Zeitachse, viele Leser.** `PcmTimeline` hält die letzten rund 30 Sekunden Rohton. Jeder Raum
+  (`RoomFeed`) liest mit eigener Stelle und eigenem Encoder.
+- **Messen.** Alle zwei Sekunden fragt KlangHub jedes Gerät nach `currentTime`. `PlaybackAnchor` rechnet
+  daraus, wie weit der Raum hinter der Aufnahme liegt, bezogen auf die Mitte zwischen Frage und Antwort.
+- **Regeln.** `SyncPlan` nimmt einen Raum als Taktgeber und gibt den anderen kleine Korrekturen:
+  `RateNudge` verteilt sie unhörbar über viele Samples, `FrameJump` springt nur bei großen Abweichungen.
+- **Nach Gehör.** Die Verzögerung je Raum (0 bis 1000 ms) gleicht aus, was das Gerät nicht meldet, zum
+  Beispiel die Bildverarbeitung eines Fernsehers. Leise Klicks helfen beim Vergleichen.
+- **PC als Raum.** `PcRoomReader` liest dieselbe Zeitachse an der Stelle, die der Taktgeber gerade spielt.
+
+**Offen:** Wie genau das an echten Lautsprechern wird, ist nicht gemessen. `currentTime` sagt, was das
+Gerät zu spielen glaubt, nicht was aus dem Lautsprecher kommt. Die Zeile `sync:` im Protokoll nennt je
+Minute die gemessenen Abstände und ist der Ausgangspunkt für diese Messung.
+
+Alles Folgende ist der ursprüngliche Plan vom September.
+
 ## Befund
 
 **Warum WiiM/Sonos das können.** Eigene Firmware auf *beiden* Seiten: Der Sender verteilt zeitgestempeltes
@@ -84,8 +105,9 @@ im Code stehen.
 
 ## Nächste Schritte
 
-- [ ] App-ID aus dem Code in die Einstellungen holen (Vorbereitung, unabhängig von der Registrierung)
-- [ ] Stufe 1: Offset-Regler pro Gerät
-- [ ] Receiver-Skelett unter `receiver/` im KlangHub-Look, inkl. GitHub-Pages-Struktur
-- [ ] Stufe 3: Sync-Protokoll über eigenen Namespace
-- [ ] Stufe 2: automatische Messung als Startwert für Stufe 1
+- [x] App-ID in die Einstellungen geholt
+- [x] Stufe 1: Verzögerung je Raum
+- [x] Stufe 2: Messung im laufenden Betrieb, siehe Stand oben
+- [x] Receiver unter `receiver/`, gehostet über GitHub Pages
+- [ ] Genauigkeit an echten Lautsprechern messen
+- [ ] Stufe 3: eigener Namespace für den Uhrenabgleich, nur falls die Messung zeigt, dass er nötig ist

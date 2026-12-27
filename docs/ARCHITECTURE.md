@@ -104,23 +104,27 @@ IAudioCaptureEngine        LoopbackCaptureEngine (WASAPI, NAudio)
    IAudioSink[]            fan-out — one sink today
         │
         ▼
-   IAudioEncoder           WAV 16/24/32 · FLAC (FLAKE) · MP3 128/320
+   RoomPlayout             one shared PcmTimeline for all rooms
+        │
+        ▼
+   RoomFeed  (per room)    cursor · correction · bit depth · IAudioEncoder
+                           WAV 16/24/32 · FLAC 16/24 (FLAKE) · MP3 128/320
         │
         ▼
  StreamingRequestsListener local HTTP; the device pulls  (DeliveryModel.PullHttp)
 ```
 
-Capture, encoding and delivery are three seams, not one method. `ChromecastAudioSink` owns the
-encoder and the lag state and pushes into the device registry, which serves the bytes over HTTP.
+Capture, encoding and delivery are three seams, not one method. `ChromecastAudioSink` hands the
+frames to `RoomPlayout`, which keeps half a minute of raw sound. Every room reads from it at its own
+position and encodes for itself, so one room can be delayed, corrected or reloaded without the others
+noticing. How the rooms are steered: [`PLAN-MULTIROOM-SYNC.md`](PLAN-MULTIROOM-SYNC.md) (German).
 `DeliveryModel` is what connects the two halves: `PullHttp` for Chromecast, `PushRtp` for AirPlay
 (the app would push encrypted RTP instead of serving a URL), `ServerFed` for Snapcast (one PCM
 stream into a snapserver, which fans out to its own synced clients). The enum exists so that the
 day an AirPlay sink lands, the difference is already named and the sink array is already plural.
 
-The encoder is guarded by a lock even though the capture engine is now built so that only one thread
-can reach it. FLAKE reaches into its buffers through unsafe pointers; entering it twice does not
-garble a stream, it corrupts the GC heap. The comment on `ChromecastAudioSink.encoderSync` records
-the crash that put it there.
+Each encoder is guarded by a lock. FLAKE reaches into its buffers through unsafe pointers; entering it twice does not
+garble a stream, it corrupts the GC heap.
 
 ## The TV stage
 
@@ -138,11 +142,9 @@ against a Google Cast developer account, served from a URL, updated by republish
 application binary has none of those properties. Mixing them would mean shipping a new installer to
 change a headline on a television.
 
-**Status:** the receiver is complete in the repository and has **never run on real hardware**.
-GitHub Pages is not switched on and no application id is configured. Its one known unfixed
-weakness — stage messages carry no sender identity — is written down in
-[`receiver/README.md`](../receiver/README.md), together with why the fix waits for the first run on
-a real device rather than shipping untested.
+**Status:** the receiver is hosted on GitHub Pages and has run on real televisions. What has been
+checked there, and what only in the lab, is written down in
+[`receiver/README.md`](../receiver/README.md).
 
 ## Composition
 
@@ -151,7 +153,7 @@ logger, the device registry, the discoveries, the three providers, the composite
 and the form, in that order, and hands each one its dependencies. There is no container. For a
 graph this size a container would hide the wiring without removing any of it.
 
-## What 0.0.1 deliberately does not abstract
+## What is deliberately not abstracted
 
 Naming this is more useful than pretending the seam is finished.
 
@@ -174,8 +176,8 @@ does not yet know that a second protocol could exist.
 
 - [`M1-multi-protocol-design.md`](M1-multi-protocol-design.md) — the analysis behind the seam, with
   an unflattering effort estimate for AirPlay and Snapcast. English.
-- [`PLAN-MULTIROOM-SYNC.md`](PLAN-MULTIROOM-SYNC.md) — why several receivers drift apart and what
-  real synchronisation would require. German.
+- [`PLAN-MULTIROOM-SYNC.md`](PLAN-MULTIROOM-SYNC.md) — why several receivers drift apart and how
+  KlangHub steers them. German.
 - [`GERAETE-INFORMATIONEN.md`](GERAETE-INFORMATIONEN.md) — what a Cast device actually reveals about
   itself, measured rather than assumed. German.
 - [`BEKANNTE-FALLEN.md`](BEKANNTE-FALLEN.md) — mistakes that have already cost hours, with the

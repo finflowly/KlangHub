@@ -29,6 +29,18 @@ Mode, Event-Sync, **kein Loopback** und ein Aufnahmeformat identisch zum Mix-For
 Loopback-Caster verletzt zwei dieser Bedingungen prinzipiell. Angefordert = Ausnahme bei jedem Start =
 Stille auf allen Lautsprechern. (Commit `d0e2cda`)
 
+**Eine einzelne App aufnehmen geht nur mit `BuildAsync`.** `WithProcessLoopback` verträgt weder `Build()`
+noch `WithDevice`. Gebraucht wird der älteste Prozess gleichen Namens, denn Browser und viele Player
+spielen aus einem Kindprozess, und `IncludeTargetProcessTree` folgt nur nach unten.
+
+**Läuft die gewählte App nicht, darf nicht der ganze PC einspringen.** Sonst landen Hinweistöne im
+Wohnzimmer. KlangHub schickt stattdessen Stille in Echtzeit. Sie muss echt fließen: Ohne Daten brechen die
+Lautsprecher die Verbindung ab. Alle 15 Sekunden wird nach der App gesehen.
+
+**Der PC als Raum darf nie auf dem Gerät spielen, das aufgenommen wird.** Das wäre eine Rückkopplung.
+`ComfortService.PcRoomIsCaptured` sperrt genau diesen Fall; bei der Aufnahme einer einzelnen App ist jeder
+Ausgang erlaubt.
+
 ## Sperren und Fenster
 
 **Nie ins Fenster rufen, solange eine eigene Sperre gehalten wird.** `Devices.OnDeviceAvailable` hielt
@@ -145,7 +157,7 @@ Live-Stream ist genau das falsch. Ein weiterreichender Strom mit `CanSeek == fal
 einen fortlaufenden, in sich gültigen FLAC-Strom mit `total_samples = 0`. Ein Datei-Decoder lehnt so
 etwas ab, ein Streaming-Empfänger nicht — beim Testen also nicht am Datei-Decoder verzweifeln.
 
-**Kein `ArrayPool` für Audio-Frames.** `ApplicationBuffer` hält die Referenz auf das Frame-Array in einer
+**Kein `ArrayPool` für Audio-Frames.** `PcmTimeline` hält die Referenz auf das Frame-Array in einer
 rollenden Historie. Ein zurückgegebener Puffer würde diese Historie überschreiben, während sie noch
 gelesen wird. Frisches Array je Frame ist hier keine Nachlässigkeit, sondern Voraussetzung; ein echter
 Pool bräuchte erst eine andere Eigentümer-Regelung.
@@ -153,6 +165,27 @@ Pool bräuchte erst eine andere Eigentümer-Regelung.
 **WASAPI im Shared Mode wandelt die Bittiefe wirklich.** Die Sorge, eine angeforderte Bittiefe liefere
 nur umetikettierten Float-Mix, ließ sich messen und widerlegen: Die Byte-Mengen skalieren mit der
 Bittiefe. Vor der nächsten Vermutung über den Aufnahmepfad lohnt sich dieselbe Messung.
+
+**Ein FLAC-Strom verträgt keinen Wechsel des Encoders.** Nach einem Formatwechsel oder Neuladen braucht der
+Raum einen neuen Strom mit neuem Kopf. Deshalb gehört der Encoder zum `RoomFeed` und nicht zur Aufnahme.
+
+## Szenen, Sleeptimer und Handy
+
+**Ausblenden muss früher anfangen als gedacht.** Was jetzt aufgenommen wird, ist erst nach dem Startpuffer zu
+hören. `SleepPlan` zieht diese Zeit ab, sonst stoppt die Musik mitten im Ausblenden.
+
+**Ein PC, der aus dem Ruhezustand kommt, darf den Wecker von heute Morgen nicht nachholen.** `ScenePlan.Due`
+kennt nur Termine der letzten fünf Minuten.
+
+**Eine Szene stellt immer zuerst die Lautstärke und startet dann.** Umgekehrt spielt der Raum für einen Moment
+so laut wie beim letzten Mal.
+
+**Die Handy-Seite spricht HTTP.** Ein selbst ausgestelltes Zertifikat zeigt auf jedem Handy eine
+Warnseite, und die Krypto-Funktionen des Browsers gibt es ohne HTTPS nicht. Wer das Heimnetz mitliest,
+kann das Zugangs-Token also abgreifen und Räume starten, stoppen und bis zur Obergrenze lauter stellen, mehr nicht.
+Dafür ist die Seite ab Werk aus, der Code gilt nur, solange der PC ihn zeigt, fünf falsche Versuche
+sperren mit wachsender Pause, und Anfragen von außerhalb oder unter fremdem Namen (DNS-Rebinding) werden
+abgewiesen. Code und Token stehen in Kopfzeilen, weil `HttpRequestIntake` keinen Rumpf liest.
 
 ## Cast-Drahtformat (Protobuf)
 
@@ -179,6 +212,10 @@ verschwammen die drei konzentrischen Ringe zu einem dunklen Quadrat. `tools/make
 jede Größe eigenständig (unter 48 px ein kräftiger Ring statt drei) und schreibt die kleinen Größen als
 DIB, nur 128/256 als PNG. Prüfen lässt sich das Ergebnis über den Shell-eigenen Pfad (`SHGetFileInfo`,
 `ExtractIconEx`) gegen die gebaute `.exe`, nicht am Quellbild. (Commit `7aef28c`)
+
+**Die Version ging rückwärts, die Einstellungen dürfen es nicht.** Lokal lief schon 0.0.4, öffentlich folgt
+auf 0.0.1 die 0.0.2. `Settings.Upgrade()` übernimmt nur aus *älteren* Versionen. `SettingsAdoption` kopiert
+deshalb einmalig die zuletzt geschriebene `user.config` und legt eine vorhandene als `.before` daneben.
 
 **Ein Tray-Symbol landet unter Windows 11 im Überlauf.** Mit `MinimizeToTray` versteckt das X nur das
 Fenster; die App scheint dann verschwunden. Ein Ballon sagt einmal pro Programmlauf, wohin sie ging.
