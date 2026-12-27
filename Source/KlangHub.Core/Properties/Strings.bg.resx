@@ -108,7 +108,7 @@
     <value>Пускай музиката при старт</value>
   </data>
   <data name="Check_LogDeviceCommunication_Text" xml:space="preserve">
-    <value>Води дневник на устройствата</value>
+    <value>Подробен дневник</value>
   </data>
   <data name="Check_ShowLagControl_Text" xml:space="preserve">
     <value>Покажи фината настройка (експер.)</value>

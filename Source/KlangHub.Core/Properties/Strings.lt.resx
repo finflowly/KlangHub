@@ -108,7 +108,7 @@
     <value>Paleidus iš karto groti</value>
   </data>
   <data name="Check_LogDeviceCommunication_Text" xml:space="preserve">
-    <value>Įrašyti įrenginių žurnalą</value>
+    <value>Išsamus žurnalas</value>
   </data>
   <data name="Check_ShowLagControl_Text" xml:space="preserve">
     <value>Rodyti tikslinimą (eksperimentinis)</value>

@@ -108,7 +108,7 @@
     <value>Sonar al iniciar</value>
   </data>
   <data name="Check_LogDeviceCommunication_Text" xml:space="preserve">
-    <value>Registrar los dispositivos</value>
+    <value>Registro detallado</value>
   </data>
   <data name="Check_ShowLagControl_Text" xml:space="preserve">
     <value>Mostrar ajuste fino (experimental)</value>

@@ -108,7 +108,7 @@
     <value>Αναπαραγωγή στην εκκίνηση</value>
   </data>
   <data name="Check_LogDeviceCommunication_Text" xml:space="preserve">
-    <value>Καταγραφή συσκευών</value>
+    <value>Αναλυτικό αρχείο καταγραφής</value>
   </data>
   <data name="Check_ShowLagControl_Text" xml:space="preserve">
     <value>Εμφάνιση μικρορύθμισης (πειραματικό)</value>

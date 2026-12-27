@@ -108,7 +108,7 @@
     <value>Odtwarzanie zaraz po starcie</value>
   </data>
   <data name="Check_LogDeviceCommunication_Text" xml:space="preserve">
-    <value>Zapis dziennika urządzeń</value>
+    <value>Szczegółowy dziennik</value>
   </data>
   <data name="Check_ShowLagControl_Text" xml:space="preserve">
     <value>Pokaż strojenie (eksperymentalne)</value>

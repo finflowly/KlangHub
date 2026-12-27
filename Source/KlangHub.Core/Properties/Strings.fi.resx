@@ -108,7 +108,7 @@
     <value>Aloita toisto käynnistyksessä</value>
   </data>
   <data name="Check_LogDeviceCommunication_Text" xml:space="preserve">
-    <value>Tallenna laiteloki</value>
+    <value>Yksityiskohtainen loki</value>
   </data>
   <data name="Check_ShowLagControl_Text" xml:space="preserve">
     <value>Näytä hienosäätö (kokeellinen)</value>

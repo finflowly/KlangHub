@@ -108,7 +108,7 @@
     <value>Suona all'avvio</value>
   </data>
   <data name="Check_LogDeviceCommunication_Text" xml:space="preserve">
-    <value>Registra log dispositivi</value>
+    <value>Registro dettagliato</value>
   </data>
   <data name="Check_ShowLagControl_Text" xml:space="preserve">
     <value>Mostra regolazione fine (sperimentale)</value>

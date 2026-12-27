@@ -91,6 +91,15 @@ namespace KlangHub.Tests.Core
             Assert.Contains(filler, Line("in [192.0.2.4:8009] [Playing]: {\"type\":\"ERROR\",\"x\":\"" + filler + "\"}"));
         }
 
+        [Theory]
+        [InlineData("now-playing: Somebody - Something")]
+        [InlineData("Phone at 192.0.2.9 connected")]
+        public void What_was_played_and_who_steered_it_needs_the_detailed_log(string message)
+        {
+            Assert.Null(new LogBook().Line(message, DateTime.Today, false));
+            Assert.NotNull(new LogBook().Line(message, DateTime.Today, true));
+        }
+
         [Fact]
         public void One_event_is_one_line()
         {

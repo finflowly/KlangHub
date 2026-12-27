@@ -110,7 +110,8 @@ namespace KlangHub.Platform.Audio
         {
             lock (startSync)
             {
-                if (isRecording && !AppChanged())
+                var back = isRecording && ChosenIsBack();
+                if (isRecording && !back && !AppChanged())
                     return;
 
                 if (isRecording)
@@ -130,6 +131,7 @@ namespace KlangHub.Platform.Audio
             {
                 settings = settingsIn;
                 wanted = true;
+                returnsTried = 0;
                 StopRecording();
                 StartSilenceCheckTimer();
                 return StartConfiguredDevice();
@@ -229,6 +231,34 @@ namespace KlangHub.Platform.Audio
             EnsureEventLoop();
         }
 
+        private string? capturedId;
+        private int returnsTried;
+
+        private bool ChosenIsBack()
+        {
+            var chosen = settings?.DeviceId;
+            if (capturedId == null || capturedId == chosen || !string.IsNullOrEmpty(settings?.OnlyThisApp)
+                || !CaptureOrder.ShouldReturn(capturedId, chosen, EnumerateEndpoints().Any(d => d.ID == chosen), returnsTried))
+                return false;
+
+            returnsTried++;
+            return true;
+        }
+
+        private static string? StandardId()
+        {
+            try
+            {
+                using var enumerator = new MMDeviceEnumerator();
+                using var device = enumerator.GetDefaultAudioEndpoint(DataFlow.Render, Role.Multimedia);
+                return device.ID;
+            }
+            catch (Exception)
+            {
+                return null;
+            }
+        }
+
         private bool StartConfiguredDevice()
         {
             if (!string.IsNullOrEmpty(settings?.OnlyThisApp))
@@ -244,14 +274,13 @@ namespace KlangHub.Platform.Audio
                 return false;
             }
 
-            var preferred = devices.FirstOrDefault(d => d.ID == settings?.DeviceId);
-            if (preferred != null && TryStartCapture(preferred))
-                return true;
-
-            foreach (var device in devices)
+            foreach (var id in CaptureOrder.For(devices.Select(d => (d.ID, ToAudioFlow(d.DataFlow))), settings?.DeviceId, StandardId()))
             {
-                if (TryStartCapture(device))
-                    return true;
+                if (!TryStartCapture(devices.First(d => d.ID == id)))
+                    continue;
+
+                capturedId = id;
+                return true;
             }
 
             logger.Log($"NO AUDIO: capture could not be started on any of the {devices.Count} endpoints. " +
@@ -377,7 +406,7 @@ namespace KlangHub.Platform.Audio
                 if (devices.Count == 0)
                     return;
 
-                var defaultDevice = (DefaultFinder != null ? DefaultFinder() : GetDefaultDevice()) ?? devices[0];
+                var defaultDevice = (DefaultFinder != null ? DefaultFinder() : GetDefaultDevice()) ?? devices.FirstOrDefault(d => d.Flow == AudioFlow.Render) ?? devices[0];
                 DevicesChanged?.Invoke(this, new AudioDeviceListEventArgs(devices, defaultDevice));
             }
             catch (Exception ex)

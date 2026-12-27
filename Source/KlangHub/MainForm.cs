@@ -967,7 +967,6 @@ namespace KlangHub
 
             chkLogDeviceCommunication.Checked = logDeviceCommunication;
             logDeviceCommunicationEnabled = logDeviceCommunication;
-            navRail?.SetShown(tabPageLog, logDeviceCommunication);
             ApplyTheme(null, GetDarkMode());
         }
 

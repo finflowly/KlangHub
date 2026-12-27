@@ -108,7 +108,7 @@
     <value>Induláskor rögtön szóljon</value>
   </data>
   <data name="Check_LogDeviceCommunication_Text" xml:space="preserve">
-    <value>Eszköznapló rögzítése</value>
+    <value>Részletes napló</value>
   </data>
   <data name="Check_ShowLagControl_Text" xml:space="preserve">
     <value>Finomhangolás mutatása (kísérleti)</value>

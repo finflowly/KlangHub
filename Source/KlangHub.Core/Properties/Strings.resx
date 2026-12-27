@@ -166,7 +166,7 @@
     <value>Start playing on launch</value>
   </data>
   <data name="Check_LogDeviceCommunication_Text" xml:space="preserve">
-    <value>Record a device log</value>
+    <value>Detailed log</value>
   </data>
   <data name="Check_ShowLagControl_Text" xml:space="preserve">
     <value>Show fine-tuning (experimental)</value>

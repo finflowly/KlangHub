@@ -108,7 +108,7 @@
     <value>Po spuštění rovnou hrát</value>
   </data>
   <data name="Check_LogDeviceCommunication_Text" xml:space="preserve">
-    <value>Zaznamenávat protokol</value>
+    <value>Podrobný protokol</value>
   </data>
   <data name="Check_ShowLagControl_Text" xml:space="preserve">
     <value>Zobrazit doladění (experimentální)</value>

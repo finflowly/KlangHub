@@ -108,7 +108,7 @@
     <value>Pri pokretanju odmah sviraj</value>
   </data>
   <data name="Check_LogDeviceCommunication_Text" xml:space="preserve">
-    <value>Bilježi zapisnik uređaja</value>
+    <value>Detaljan zapisnik</value>
   </data>
   <data name="Check_ShowLagControl_Text" xml:space="preserve">
     <value>Prikaži fino ugađanje (eksperimentalno)</value>

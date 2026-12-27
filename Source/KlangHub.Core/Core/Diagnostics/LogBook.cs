@@ -28,7 +28,7 @@ namespace KlangHub.Core.Diagnostics
 
         private static readonly string[] OnlyDetails =
         {
-            "mDNS", "eureka", "Discover", "stage: ", "Set size", "RestApi"
+            "mDNS", "eureka", "Discover", "stage: ", "Set size", "RestApi", "now-playing: ", "Phone at "
         };
 
         private sealed class Repeat

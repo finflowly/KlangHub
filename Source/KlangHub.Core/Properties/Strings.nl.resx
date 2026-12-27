@@ -108,7 +108,7 @@
     <value>Bij starten meteen spelen</value>
   </data>
   <data name="Check_LogDeviceCommunication_Text" xml:space="preserve">
-    <value>Apparaatlog bijhouden</value>
+    <value>Uitgebreid logboek</value>
   </data>
   <data name="Check_ShowLagControl_Text" xml:space="preserve">
     <value>Fijnafstemming tonen (experimenteel)</value>

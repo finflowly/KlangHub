@@ -108,7 +108,7 @@
     <value>Spil automatisk ved start</value>
   </data>
   <data name="Check_LogDeviceCommunication_Text" xml:space="preserve">
-    <value>Optag enhedslog</value>
+    <value>Detaljeret log</value>
   </data>
   <data name="Check_ShowLagControl_Text" xml:space="preserve">
     <value>Vis finjustering (eksperimentel)</value>

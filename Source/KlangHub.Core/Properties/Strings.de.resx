@@ -108,7 +108,7 @@
     <value>Beim Start automatisch losspielen</value>
   </data>
   <data name="Check_LogDeviceCommunication_Text" xml:space="preserve">
-    <value>Geräte-Protokoll aufzeichnen</value>
+    <value>Ausführliches Protokoll</value>
   </data>
   <data name="Check_ShowLagControl_Text" xml:space="preserve">
     <value>Feinabstimmung anzeigen (experimentell)</value>

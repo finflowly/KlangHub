@@ -104,7 +104,6 @@ namespace KlangHub
             navRail.AddPage(tabPageLog, Properties.Strings.Tab_Log_Text, Glyph.Log);
             navRail.SelectedPageChanged += (s, e) => FillLazyPages();
             Controls.Add(navRail);
-            navRail.SetShown(tabPageLog, chkLogDeviceCommunication?.Checked ?? false);
         }
 
         private Panel SetupComfortPage()

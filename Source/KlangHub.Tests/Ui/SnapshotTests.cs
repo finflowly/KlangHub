@@ -20,6 +20,7 @@ using Xunit;
 
 namespace KlangHub.Tests.Ui
 {
+    [Collection("SpeakerPrefs")]
     public class SnapshotTests
     {
         private const string FolderVariable = "KLANGHUB_SNAPSHOTS";

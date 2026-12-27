@@ -108,7 +108,7 @@
     <value>Alusta esitust käivitamisel</value>
   </data>
   <data name="Check_LogDeviceCommunication_Text" xml:space="preserve">
-    <value>Salvesta seadmelogi</value>
+    <value>Üksikasjalik logi</value>
   </data>
   <data name="Check_ShowLagControl_Text" xml:space="preserve">
     <value>Näita peenhäälestust (katseline)</value>

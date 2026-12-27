@@ -108,7 +108,7 @@
     <value>Sākt atskaņot pēc palaišanas</value>
   </data>
   <data name="Check_LogDeviceCommunication_Text" xml:space="preserve">
-    <value>Ierakstīt ierīču žurnālu</value>
+    <value>Detalizēts žurnāls</value>
   </data>
   <data name="Check_ShowLagControl_Text" xml:space="preserve">
     <value>Rādīt precizēšanu (eksperimentāli)</value>

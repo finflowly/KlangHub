@@ -108,7 +108,7 @@
     <value>Ob zagonu takoj predvajaj</value>
   </data>
   <data name="Check_LogDeviceCommunication_Text" xml:space="preserve">
-    <value>Beleži dnevnik naprav</value>
+    <value>Podroben dnevnik</value>
   </data>
   <data name="Check_ShowLagControl_Text" xml:space="preserve">
     <value>Pokaži fino nastavitev (poskusno)</value>

@@ -108,7 +108,7 @@
     <value>Seinn ag am tosaithe</value>
   </data>
   <data name="Check_LogDeviceCommunication_Text" xml:space="preserve">
-    <value>Coinnigh loga gléis</value>
+    <value>Logchomhad mionsonraithe</value>
   </data>
   <data name="Check_ShowLagControl_Text" xml:space="preserve">
     <value>Taispeáin mionchoigeartú (turgnamhach)</value>

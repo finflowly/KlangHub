@@ -108,7 +108,7 @@
     <value>Spela direkt vid start</value>
   </data>
   <data name="Check_LogDeviceCommunication_Text" xml:space="preserve">
-    <value>Spela in en enhetslogg</value>
+    <value>Detaljerad logg</value>
   </data>
   <data name="Check_ShowLagControl_Text" xml:space="preserve">
     <value>Visa finjustering (experimentell)</value>

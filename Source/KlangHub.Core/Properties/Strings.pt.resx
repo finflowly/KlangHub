@@ -108,7 +108,7 @@
     <value>Tocar logo ao iniciar</value>
   </data>
   <data name="Check_LogDeviceCommunication_Text" xml:space="preserve">
-    <value>Registar os dispositivos</value>
+    <value>Registo detalhado</value>
   </data>
   <data name="Check_ShowLagControl_Text" xml:space="preserve">
     <value>Mostrar ajuste fino (experimental)</value>
