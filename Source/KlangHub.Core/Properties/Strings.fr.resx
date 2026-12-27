@@ -147,9 +147,6 @@
   <data name="Check_AutomaticallyStart_Text" xml:space="preserve">
     <value>Démarrage automatique des périphériques au démarrage</value>
   </data>
-  <data name="Check_KeyboardShortcuts_Text" xml:space="preserve">
-    <value>Utiliser les raccourcis clavier : Augmenter = Ctrl+Alt+U; Baisser = Ctrl+Alt+D; Sourdine = Ctrl+Alt+M</value>
-  </data>
   <data name="Check_ShowLagControl_Text" xml:space="preserve">
     <value>Afficher le contrôle du décalage (expérimental)</value>
   </data>
@@ -447,12 +444,6 @@
   <data name="Label_RoomSummarySubtitle_Text" xml:space="preserve">
     <value>{0} · diffusion dans toute la maison</value>
   </data>
-  <data name="Label_Section_Sound_Text" xml:space="preserve">
-    <value>Profil sonore et connexion</value>
-  </data>
-  <data name="Label_Section_Behavior_Text" xml:space="preserve">
-    <value>Comportement et confort</value>
-  </data>
   <data name="Artwork_Tagline_Text" xml:space="preserve">
     <value>ONE MUSIC · EVERY ROOM</value>
   </data>
@@ -470,9 +461,6 @@
   </data>
   <data name="Room_SpeakersMany_Text" xml:space="preserve">
     <value>{0} enceintes</value>
-  </data>
-  <data name="Label_Section_Receiver_Text" xml:space="preserve">
-    <value>Récepteur Cast</value>
   </data>
   <data name="Label_ReceiverAppId_Text" xml:space="preserve">
     <value>ID d'application</value>
@@ -512,9 +500,6 @@
   </data>
   <data name="Card_Status_AwaitingApproval_Text" xml:space="preserve">
     <value>Confirmer sur l'appareil</value>
-  </data>
-  <data name="Label_Section_NowPlaying_Text" xml:space="preserve">
-    <value>Ce qui joue</value>
   </data>
   <data name="Check_ReadFileTags_Text" xml:space="preserve">
     <value>Lire les titres depuis le fichier musical</value>
@@ -747,5 +732,41 @@
   </data>
   <data name="Phone_Offline_Text" xml:space="preserve">
     <value>KlangHub est injoignable.</value>
+  </data>
+  <data name="Section_Tv_Text" xml:space="preserve">
+    <value>Titres et téléviseur</value>
+  </data>
+  <data name="Section_Control_Text" xml:space="preserve">
+    <value>Commande</value>
+  </data>
+  <data name="Source_Auto_Text" xml:space="preserve">
+    <value>Automatique</value>
+  </data>
+  <data name="Source_AutoHint_Text" xml:space="preserve">
+    <value>Utilise la sortie sur laquelle il y a du son.</value>
+  </data>
+  <data name="Source_Default_Text" xml:space="preserve">
+    <value>par défaut dans Windows</value>
+  </data>
+  <data name="Source_Sound_Text" xml:space="preserve">
+    <value>son présent</value>
+  </data>
+  <data name="Source_Silent_Text" xml:space="preserve">
+    <value>silencieux</value>
+  </data>
+  <data name="Source_Live_Text" xml:space="preserve">
+    <value>en cours de diffusion</value>
+  </data>
+  <data name="Source_Input_Text" xml:space="preserve">
+    <value>entrée</value>
+  </data>
+  <data name="Keys_Title_Text" xml:space="preserve">
+    <value>Raccourcis clavier</value>
+  </data>
+  <data name="Keys_Hint_Text" xml:space="preserve">
+    <value>Augmenter Ctrl+Alt+U, Baisser Ctrl+Alt+D, Sourdine Ctrl+Alt+M</value>
+  </data>
+  <data name="Section_Sound_Text" xml:space="preserve">
+    <value>Son</value>
   </data>
 </root>

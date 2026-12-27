@@ -51,7 +51,7 @@ namespace KlangHub.Tests.Comfort
                 using var service = new ComfortService(Substitute.For<IDevices>(), new RoomPlayout(Substitute.For<ILogger>()),
                     Substitute.For<ILogger>(), scenes, new PhonePairing(Path.Combine(folder, "phones.json")));
                 using var window = new Form { ClientSize = new Size(900, 1100), BackColor = KlangHub.Classes.Theme.Ink, Padding = new Padding(16) };
-                window.Controls.Add(new ComfortPanel(service, new ComfortChoices(
+                window.Controls.Add(new ComfortPanel(ComfortPart.Scenes, service, new ComfortChoices(
                     () => null, _ => { }, () => new[] { "Clementine" }, _ => { }, () => false, _ => { }, () => { })) { Dock = DockStyle.Fill });
                 Save(window, Path.Combine(target, $"comfort-{culture}.png"));
                 using var options = new SpeakerOptionsPopup("Enchant 800", 60, null, null, 120);

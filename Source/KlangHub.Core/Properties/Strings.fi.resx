@@ -107,9 +107,6 @@
   <data name="Check_AutomaticallyStart_Text" xml:space="preserve">
     <value>Aloita toisto käynnistyksessä</value>
   </data>
-  <data name="Check_KeyboardShortcuts_Text" xml:space="preserve">
-    <value>Pikanäppäimet: Kovemmalle = Ctrl+Alt+U · Hiljemmalle = Ctrl+Alt+D · Mykistys = Ctrl+Alt+M</value>
-  </data>
   <data name="Check_LogDeviceCommunication_Text" xml:space="preserve">
     <value>Tallenna laiteloki</value>
   </data>
@@ -326,12 +323,6 @@
   <data name="Label_Credit_Text" xml:space="preserve">
     <value>Developed in the Matrix by Neo &amp; Trinity · 2026</value>
   </data>
-  <data name="Label_Section_Sound_Text" xml:space="preserve">
-    <value>Ääniprofiili ja yhteys</value>
-  </data>
-  <data name="Label_Section_Behavior_Text" xml:space="preserve">
-    <value>Toiminta ja mukavuus</value>
-  </data>
   <data name="Label_RoomSummarySubtitle_Text" xml:space="preserve">
     <value>{0} · suoratoistona koko kotiin</value>
   </data>
@@ -413,9 +404,6 @@
   <data name="Button_GroupRooms_Text" xml:space="preserve">
     <value>Huoneittain</value>
   </data>
-  <data name="Label_Section_Receiver_Text" xml:space="preserve">
-    <value>Cast-vastaanotin</value>
-  </data>
   <data name="Label_ReceiverAppId_Text" xml:space="preserve">
     <value>Sovellustunnus</value>
   </data>
@@ -454,9 +442,6 @@
   </data>
   <data name="Card_Status_AwaitingApproval_Text" xml:space="preserve">
     <value>Vahvista laitteella</value>
-  </data>
-  <data name="Label_Section_NowPlaying_Text" xml:space="preserve">
-    <value>Mitä nyt soi</value>
   </data>
   <data name="Check_ReadFileTags_Text" xml:space="preserve">
     <value>Lue tiedot musiikkitiedostosta</value>
@@ -689,5 +674,41 @@
   </data>
   <data name="Phone_Offline_Text" xml:space="preserve">
     <value>KlangHubiin ei saada yhteyttä.</value>
+  </data>
+  <data name="Section_Tv_Text" xml:space="preserve">
+    <value>Nimet ja televisio</value>
+  </data>
+  <data name="Section_Control_Text" xml:space="preserve">
+    <value>Ohjaus</value>
+  </data>
+  <data name="Source_Auto_Text" xml:space="preserve">
+    <value>Automaattinen</value>
+  </data>
+  <data name="Source_AutoHint_Text" xml:space="preserve">
+    <value>Käyttää lähtöä, josta juuri nyt kuuluu ääntä.</value>
+  </data>
+  <data name="Source_Default_Text" xml:space="preserve">
+    <value>Windowsin oletus</value>
+  </data>
+  <data name="Source_Sound_Text" xml:space="preserve">
+    <value>ääntä kuuluu</value>
+  </data>
+  <data name="Source_Silent_Text" xml:space="preserve">
+    <value>hiljaista</value>
+  </data>
+  <data name="Source_Live_Text" xml:space="preserve">
+    <value>lähetetään</value>
+  </data>
+  <data name="Source_Input_Text" xml:space="preserve">
+    <value>tulo</value>
+  </data>
+  <data name="Keys_Title_Text" xml:space="preserve">
+    <value>Pikanäppäimet</value>
+  </data>
+  <data name="Keys_Hint_Text" xml:space="preserve">
+    <value>Kovemmalle Ctrl+Alt+U, Hiljemmalle Ctrl+Alt+D, Mykistys Ctrl+Alt+M</value>
+  </data>
+  <data name="Section_Sound_Text" xml:space="preserve">
+    <value>Ääni</value>
   </data>
 </root>

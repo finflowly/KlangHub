@@ -34,12 +34,6 @@ namespace KlangHub
         private readonly ICastProvider castProvider = null!;
         private Size windowSize;
         private readonly StringBuilder log = new StringBuilder();
-        private string? previousRecordingDeviceID = null;
-        private bool isSetRecordingDeviceID = false;
-        private bool previousRecordingDeviceExists;
-        private bool eventHandlerAdded;
-        private bool isRecordingDeviceSelected;
-        private AudioCaptureDevice? previousDefaultDevice;
         private readonly WavGenerator wavGenerator = null!;
 
         public MainForm(IApplicationLogic applicationLogicIn, IDevices devicesIn, IAudioCaptureEngine captureEngineIn, ILogger loggerIn, ICastProvider castProviderIn)
@@ -57,7 +51,6 @@ namespace KlangHub
             applicationLogic.SetDependencies(this);
             txtStreamTitle.TextChanged += (s, e) => applicationLogic.SetStreamTitle(txtStreamTitle.Text);
             wavGenerator = new WavGenerator();
-            previousRecordingDeviceExists = false;
             SetupPremiumChrome();
         }
 
@@ -93,6 +86,7 @@ namespace KlangHub
             captureEngine.DataAvailable += (s, frame) => applicationLogic.OnRecordingDataAvailable(frame);
             captureEngine.DataAvailable += (s, frame) => Look.AudioWave.Shared.Feed(AudioLevel.Peak(frame.Data, frame.BitsPerSample));
             captureEngine.DevicesChanged += (s, args) => AddRecordingDevices(new List<AudioCaptureDevice>(args.Devices), args.DefaultDevice);
+            captureEngine.OutputsMeasured += OnOutputsMeasured;
             captureEngine.Start(BuildCaptureSettings());
         }
 
@@ -118,9 +112,9 @@ namespace KlangHub
             tabPageOptions.Text = Properties.Strings.Tab_Options_Text;
             grpOptions.Text = Properties.Strings.Group_Options_Text;
             lblIpAddressUsed.Text = Properties.Strings.Label_IPAddressUsed_Text;
-            lblDevice.Text = Properties.Strings.Label_RecordingDevice_Text;
             lblStreamFormat.Text = Properties.Strings.Label_StreamFormat_Text;
-            chkHook.Text = Properties.Strings.Check_KeyboardShortcuts_Text;
+            chkHook.Text = Properties.Strings.Keys_Title_Text;
+            chkHook.Hint = Properties.Strings.Keys_Hint_Text;
             chkShowWindowOnStart.Text = Properties.Strings.Check_ShowWindowOnStart_Text;
             chkAutoStart.Text = Properties.Strings.Check_AutomaticallyStart_Text;
             chkAutoStartLastUsed.Text = Properties.Strings.Check_AutonaticallyStartLastUsed_Text;
@@ -566,151 +560,6 @@ namespace KlangHub
         {
             await Task.Delay(1000);
             Hide();
-        }
-
-        public void AddRecordingDevices(List<AudioCaptureDevice> devices, AudioCaptureDevice defaultdevice)
-        {
-            if (devices == null || cmbRecordingDevice == null)
-                return;
-
-            if (InvokeRequired)
-            {
-                Invoke(new Action<List<AudioCaptureDevice>, AudioCaptureDevice>(AddRecordingDevices), new object[] { devices, defaultdevice });
-                return;
-            }
-            if (IsDisposed) return;
-
-            for (int i = cmbRecordingDevice.Items.Count - 1; i >= 0; i--)
-            {
-                var remove = true;
-                foreach (var device in devices)
-                {
-                    if (((AudioCaptureDevice)cmbRecordingDevice.Items[i]!).Id == device.Id)
-                    {
-                        remove = false;
-                    }
-                }
-                if (remove)
-                {
-                    cmbRecordingDevice.Items.RemoveAt(i);
-                }
-            }
-
-            foreach (var device in devices)
-            {
-                var exists = false;
-                for (int i = 0; i < cmbRecordingDevice.Items.Count; i++)
-                {
-                    if (((AudioCaptureDevice)cmbRecordingDevice.Items[i]!).Id == device.Id)
-                    {
-                        exists = true;
-                    }
-                }
-                if (!exists)
-                {
-                    var index = cmbRecordingDevice.Items.Add(device);
-                }
-            }
-
-            if (previousDefaultDevice != null)
-            {
-                var selectedDevice = (AudioCaptureDevice?)cmbRecordingDevice.SelectedItem;
-                var nrSameDataflowItems = 0;
-                for (int i = 0; i < cmbRecordingDevice.Items.Count; i++)
-                {
-                    var device = (AudioCaptureDevice)cmbRecordingDevice.Items[i]!;
-                    if (device.Flow == selectedDevice?.Flow) nrSameDataflowItems++;
-                }
-                if (defaultdevice.Id != previousDefaultDevice.Id
-                    && (selectedDevice?.Flow == defaultdevice.Flow || nrSameDataflowItems <= 1))
-                {
-                    for (int i = 0; i < cmbRecordingDevice.Items.Count; i++)
-                    {
-                        var device = (AudioCaptureDevice)cmbRecordingDevice.Items[i]!;
-                        if (device.Id == defaultdevice.Id)
-                        {
-                            if (cmbRecordingDevice.SelectedIndex != i)
-                            {
-                                cmbRecordingDevice.SelectedIndex = i;
-                            }
-                        }
-                    }
-                }
-            }
-
-            if (!isRecordingDeviceSelected || !previousRecordingDeviceExists)
-            {
-                for (int i = 0; i < cmbRecordingDevice.Items.Count; i++)
-                {
-                    var device = (AudioCaptureDevice)cmbRecordingDevice.Items[i]!;
-                    if (!isSetRecordingDeviceID && device.Id == defaultdevice.Id)
-                    {
-                        if (cmbRecordingDevice.SelectedIndex != i)
-                        {
-                            cmbRecordingDevice.SelectedIndex = i;
-                            PlaySilence();
-                            isRecordingDeviceSelected = true;
-                        }
-                        previousRecordingDeviceExists = true;
-                    }
-                }
-                for (int i = 0; i < cmbRecordingDevice.Items.Count; i++)
-                {
-                    var device = (AudioCaptureDevice)cmbRecordingDevice.Items[i]!;
-                    if (!isSetRecordingDeviceID && device.Id == previousRecordingDeviceID)
-                    {
-                        cmbRecordingDevice.SelectedIndex = i;
-                        PlaySilence();
-                        previousRecordingDeviceID = string.Empty;
-                        previousRecordingDeviceExists = true;
-                        isRecordingDeviceSelected = true;
-                    }
-                }
-            }
-            previousDefaultDevice = defaultdevice;
-            isSetRecordingDeviceID = true;
-
-            var selected = (AudioCaptureDevice?)cmbRecordingDevice.SelectedItem;
-            if (selected?.Id != defaultdevice.Id)
-            {
-                Text = $"{Properties.Strings.MainForm_Text} - {selected!.Name}";
-                applicationLogic.SetRecordingDevice(selected);
-            }
-            else
-            {
-                Text = $"{Properties.Strings.MainForm_Text}";
-                applicationLogic.SetRecordingDevice(null);
-            }
-
-            if (!eventHandlerAdded)
-            {
-                cmbRecordingDevice.SelectedIndexChanged += CmbRecordingDevice_SelectedIndexChanged;
-                eventHandlerAdded = true;
-                captureEngine.Apply(BuildCaptureSettings());
-            }
-        }
-
-        private void CmbRecordingDevice_SelectedIndexChanged(object? sender, EventArgs e)
-        {
-            isRecordingDeviceSelected = true;
-            captureEngine.Apply(BuildCaptureSettings());
-            PlaySilence();
-        }
-
-        private AudioCaptureSettings BuildCaptureSettings()
-        {
-            var selected = cmbRecordingDevice?.SelectedItem as AudioCaptureDevice;
-            return new AudioCaptureSettings((selected?.Id)!, GetSelectedStreamFormat(), GetConvertMultiChannelToStereo(), applicationLogic.OnlyThisApp);
-        }
-
-        private void PlaySilence()
-        {
-            if (cmbRecordingDevice.SelectedItem != null)
-            {
-                wavGenerator.Stop();
-                var device = (AudioCaptureDevice)cmbRecordingDevice.SelectedItem;
-                wavGenerator.PlaySilenceLoop(device.Name, device.SampleRate, device.Channels);
-            }
         }
 
         private void ChkAutoRestart_CheckedChanged(object sender, EventArgs e)
@@ -1427,28 +1276,6 @@ namespace KlangHub
             devices.SetExtraBufferInSeconds(SecondsOf(cmbBufferInSeconds.SelectedItem));
         }
 
-        public void SetRecordingDeviceID(string? recordingDeviceIDIn)
-        {
-            previousRecordingDeviceID = recordingDeviceIDIn;
-            isRecordingDeviceSelected = false;
-        }
-
-        public string GetRecordingDeviceID()
-        {
-            try
-            {
-                if (cmbRecordingDevice.Items.Count == 0 || cmbRecordingDevice.SelectedItem == null)
-                    return null!;
-
-                return ((AudioCaptureDevice)cmbRecordingDevice.SelectedItem).Id;
-            }
-            catch (Exception)
-            {
-            }
-
-            return null!;
-        }
-
         protected override void Dispose(bool disposing)
         {
             if (disposing)
@@ -1799,7 +1626,6 @@ namespace KlangHub
             }
         }
 
-        private UserControls.CardPanel? cardSound, cardBehavior, cardReceiver, cardNowPlaying;
         private UserControls.DarkTextBox? txtReceiverAppId;
         private UserControls.DarkTextBox? txtNowPlayingFile;
         private UserControls.ToggleSwitch? chkReadFileTags, chkReadWindowsNowPlaying;
@@ -1823,21 +1649,12 @@ namespace KlangHub
             tabPageOptions.Controls.Add(settingsScroll);
             Classes.DwmChrome.UseDarkScrollbars(settingsScroll);
 
-            cardSound = BuildSoundCard();
-            cardBehavior = BuildBehaviorCard();
-            cardNowPlaying = BuildNowPlayingCard();
-            cardReceiver = BuildReceiverCard();
-            var footer = BuildSettingsFooter();
-
-            settingsScroll.Controls.Add(footer);
-            settingsScroll.Controls.Add(Spacer(16));
-            settingsScroll.Controls.Add(cardReceiver);
-            settingsScroll.Controls.Add(Spacer(16));
-            settingsScroll.Controls.Add(cardNowPlaying);
-            settingsScroll.Controls.Add(Spacer(16));
-            settingsScroll.Controls.Add(cardBehavior);
-            settingsScroll.Controls.Add(Spacer(16));
-            settingsScroll.Controls.Add(cardSound);
+            settingsScroll.Controls.Add(BuildSettingsFooter());
+            foreach (var card in BuildSettingsCards().Reverse())
+            {
+                settingsScroll.Controls.Add(Spacer(16));
+                settingsScroll.Controls.Add(card);
+            }
             settingsScroll.Controls.Add(Spacer(4));
 
             tabPageOptions.Controls.Add(BuildSettingsHeader());
@@ -1855,33 +1672,6 @@ namespace KlangHub
 
         private static Panel Spacer(int h) =>
             new Panel { Dock = DockStyle.Top, Height = h, BackColor = Color.Transparent, Tag = "backdrop" };
-
-        private UserControls.CardPanel BuildSoundCard()
-        {
-            var card = new UserControls.CardPanel
-            {
-                Name = "cardSound",
-                Dock = DockStyle.Top,
-                AutoSize = true,
-                AutoSizeMode = AutoSizeMode.GrowAndShrink,
-                Padding = SectionPadding,
-                Caption = Properties.Strings.Label_Section_Sound_Text,
-                Glyph = Look.Glyph.Note,
-            };
-
-            var grid = SettingsGrid();
-
-            AddField(grid, lblIpAddressUsed, WrapField(cmbIP4AddressUsed));
-            AddField(grid, lblDevice, WrapField(cmbRecordingDevice));
-            AddField(grid, lblStreamFormat, WrapField(cmbStreamFormat));
-            AddField(grid, lblLanguage, WrapField(cmbLanguage));
-            AddField(grid, lblFilterDevices, WrapField(cmbFilterDevices));
-            AddField(grid, lblBufferInSeconds, WrapField(cmbBufferInSeconds));
-            AddField(grid, lblStreamTitle, WrapField(txtStreamTitle));
-
-            card.Controls.Add(grid);
-            return card;
-        }
 
         private UserControls.FieldFrame WrapField(Control input)
         {
@@ -1941,65 +1731,6 @@ namespace KlangHub
             grid.Controls.Add(field, 1, row);
         }
 
-        private UserControls.CardPanel BuildNowPlayingCard()
-        {
-            var card = new UserControls.CardPanel
-            {
-                Name = "cardNowPlaying",
-                Dock = DockStyle.Top,
-                AutoSize = true,
-                AutoSizeMode = AutoSizeMode.GrowAndShrink,
-                Padding = SectionPadding,
-                Caption = Properties.Strings.Label_Section_NowPlaying_Text,
-                Glyph = Look.Glyph.Play,
-            };
-
-            chkReadFileTags = NowPlayingToggle("chkReadFileTags", Properties.Strings.Check_ReadFileTags_Text);
-            chkReadWindowsNowPlaying = NowPlayingToggle("chkReadWindowsNowPlaying", Properties.Strings.Check_ReadWindowsNowPlaying_Text);
-
-            var stack = new Panel
-            {
-                Dock = DockStyle.Top,
-                AutoSize = true,
-                AutoSizeMode = AutoSizeMode.GrowAndShrink,
-                BackColor = Color.Transparent,
-                Margin = new Padding(0),
-            };
-            stack.Controls.Add(chkReadWindowsNowPlaying);
-            stack.Controls.Add(new UserControls.HairLine());
-            stack.Controls.Add(chkReadFileTags);
-
-            var grid = SettingsGrid();
-
-            txtNowPlayingFile = new UserControls.DarkTextBox { MaxLength = 260 };
-            txtNowPlayingFile.TextChanged += (s, e) => applicationLogic?.ApplyNowPlayingOptions();
-
-            var browse = new UserControls.PillButton
-            {
-                Text = Properties.Strings.Button_BrowseNowPlaying_Text,
-                Dock = DockStyle.Right,
-                Width = Look.Ui.Px(this, 126),
-            };
-            browse.Click += (s, e) => BrowseForNowPlayingFile();
-
-            var row = new Panel { BackColor = Color.Transparent, Margin = new Padding(0), Tag = "backdrop" };
-            var well = WrapField(txtNowPlayingFile);
-            well.Dock = DockStyle.Fill;
-            well.Margin = new Padding(0);
-            row.Controls.Add(well);
-            row.Controls.Add(new Panel { Dock = DockStyle.Right, Width = Look.Ui.Px(this, 10), BackColor = Color.Transparent, Tag = "backdrop" });
-            row.Controls.Add(browse);
-
-            AddField(grid, new Label { Text = Properties.Strings.Label_NowPlayingFile_Text, UseMnemonic = false }, row);
-
-            var hint = HintBelow(Properties.Strings.Label_NowPlayingHint_Text, "lblNowPlayingHint");
-
-            card.Controls.Add(hint);
-            card.Controls.Add(grid);
-            card.Controls.Add(stack);
-            return card;
-        }
-
         private UserControls.ToggleSwitch NowPlayingToggle(string name, string text)
         {
             var toggle = new UserControls.ToggleSwitch
@@ -2048,34 +1779,6 @@ namespace KlangHub
             if (txtNowPlayingFile != null) txtNowPlayingFile.Text = filePath ?? string.Empty;
         }
 
-        private UserControls.CardPanel BuildReceiverCard()
-        {
-            var card = new UserControls.CardPanel
-            {
-                Name = "cardReceiver",
-                Dock = DockStyle.Top,
-                AutoSize = true,
-                AutoSizeMode = AutoSizeMode.GrowAndShrink,
-                Padding = SectionPadding,
-                Caption = Properties.Strings.Label_Section_Receiver_Text,
-                Glyph = Look.Glyph.Cast,
-            };
-
-            var grid = SettingsGrid();
-
-            txtReceiverAppId = new UserControls.DarkTextBox { MaxLength = 32 };
-            txtReceiverAppId.TextChanged += (s, e) =>
-                Communication.CastReceiver.AppId = txtReceiverAppId.Text;
-            var label = new Label { Text = Properties.Strings.Label_ReceiverAppId_Text, UseMnemonic = false };
-            AddField(grid, label, WrapField(txtReceiverAppId));
-
-            var hint = HintBelow(Properties.Strings.Label_ReceiverAppIdHint_Text, "lblReceiverHint");
-
-            card.Controls.Add(hint);
-            card.Controls.Add(grid);
-            return card;
-        }
-
         public string GetReceiverAppId() => txtReceiverAppId?.Text?.Trim() ?? string.Empty;
 
         public void SetReceiverAppId(string appId)
@@ -2085,52 +1788,6 @@ namespace KlangHub
                 txtReceiverAppId.Text = appId;
 
             Communication.CastReceiver.AppId = appId;
-        }
-
-        private UserControls.CardPanel BuildBehaviorCard()
-        {
-            var card = new UserControls.CardPanel
-            {
-                Name = "cardBehavior",
-                Dock = DockStyle.Top,
-                AutoSize = true,
-                AutoSizeMode = AutoSizeMode.GrowAndShrink,
-                Padding = SectionPadding,
-                Caption = Properties.Strings.Label_Section_Behavior_Text,
-                Glyph = Look.Glyph.Settings,
-            };
-
-            var stack = new Panel
-            {
-                Dock = DockStyle.Top,
-                AutoSize = true,
-                AutoSizeMode = AutoSizeMode.GrowAndShrink,
-                BackColor = Color.Transparent,
-                Margin = new Padding(0),
-            };
-
-            var toggles = new UserControls.ToggleSwitch[]
-            {
-                chkHook, chkShowWindowOnStart, chkStartApplicationWhenWindowsStarts, chkAutoStart,
-                chkAutoStartLastUsed, chkAutoRestart, chkLogDeviceCommunication, chkAutoMute,
-                chkMinimizeToTray, chkConvertMultiChannelToStereo, chkShowLagControl, chkDarkMode,
-            };
-            bool seenVisible = false;
-            for (int i = toggles.Length - 1; i >= 0; i--)
-            {
-                var t = toggles[i];
-                t.Parent?.Controls.Remove(t);
-                t.Dock = DockStyle.Top;
-                t.AutoSize = false;
-                t.Height = Look.Ui.Px(this, 54);
-                t.Margin = new Padding(0);
-                if (t.Visible && seenVisible) stack.Controls.Add(new UserControls.HairLine());
-                stack.Controls.Add(t);
-                if (t.Visible) seenVisible = true;
-            }
-
-            card.Controls.Add(stack);
-            return card;
         }
 
         private Panel BuildSettingsFooter()
@@ -2205,12 +1862,7 @@ namespace KlangHub
 
         private void RefreshTabCaptions()
         {
-            if (cardSound != null) { cardSound.Caption = Properties.Strings.Label_Section_Sound_Text; cardSound.Invalidate(); }
-            if (cardBehavior != null) { cardBehavior.Caption = Properties.Strings.Label_Section_Behavior_Text; cardBehavior.Invalidate(); }
-            if (cardReceiver != null) { cardReceiver.Caption = Properties.Strings.Label_Section_Receiver_Text; cardReceiver.Invalidate(); }
-            if (cardNowPlaying != null) { cardNowPlaying.Caption = Properties.Strings.Label_Section_NowPlaying_Text; cardNowPlaying.Invalidate(); }
-            if (chkReadFileTags != null) chkReadFileTags.Text = Properties.Strings.Check_ReadFileTags_Text;
-            if (chkReadWindowsNowPlaying != null) chkReadWindowsNowPlaying.Text = Properties.Strings.Check_ReadWindowsNowPlaying_Text;
+            RefreshSettingsTexts();
             RefreshRoomSummary();
             sectionList?.Invalidate();
             if (lblSettingsTitle != null) lblSettingsTitle.Text = Properties.Strings.Tab_Options_Text;

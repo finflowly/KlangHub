@@ -107,9 +107,6 @@
   <data name="Check_AutomaticallyStart_Text" xml:space="preserve">
     <value>Spil automatisk ved start</value>
   </data>
-  <data name="Check_KeyboardShortcuts_Text" xml:space="preserve">
-    <value>Genveje: Højere = Ctrl+Alt+U · Lavere = Ctrl+Alt+D · Lyd fra = Ctrl+Alt+M</value>
-  </data>
   <data name="Check_LogDeviceCommunication_Text" xml:space="preserve">
     <value>Optag enhedslog</value>
   </data>
@@ -326,12 +323,6 @@
   <data name="Label_Credit_Text" xml:space="preserve">
     <value>Developed in the Matrix by Neo &amp; Trinity · 2026</value>
   </data>
-  <data name="Label_Section_Sound_Text" xml:space="preserve">
-    <value>Lydprofil og forbindelse</value>
-  </data>
-  <data name="Label_Section_Behavior_Text" xml:space="preserve">
-    <value>Adfærd og komfort</value>
-  </data>
   <data name="Label_RoomSummarySubtitle_Text" xml:space="preserve">
     <value>{0} · streamer til hele hjemmet</value>
   </data>
@@ -413,9 +404,6 @@
   <data name="Button_GroupRooms_Text" xml:space="preserve">
     <value>Efter rum</value>
   </data>
-  <data name="Label_Section_Receiver_Text" xml:space="preserve">
-    <value>Cast-modtager</value>
-  </data>
   <data name="Label_ReceiverAppId_Text" xml:space="preserve">
     <value>App-id</value>
   </data>
@@ -454,9 +442,6 @@
   </data>
   <data name="Card_Status_AwaitingApproval_Text" xml:space="preserve">
     <value>Bekræft på enheden</value>
-  </data>
-  <data name="Label_Section_NowPlaying_Text" xml:space="preserve">
-    <value>Hvad der spiller</value>
   </data>
   <data name="Check_ReadFileTags_Text" xml:space="preserve">
     <value>Læs titler fra musikfilen</value>
@@ -689,5 +674,41 @@
   </data>
   <data name="Phone_Offline_Text" xml:space="preserve">
     <value>KlangHub kan ikke nås.</value>
+  </data>
+  <data name="Section_Tv_Text" xml:space="preserve">
+    <value>Titler og tv</value>
+  </data>
+  <data name="Section_Control_Text" xml:space="preserve">
+    <value>Betjening</value>
+  </data>
+  <data name="Source_Auto_Text" xml:space="preserve">
+    <value>Automatisk</value>
+  </data>
+  <data name="Source_AutoHint_Text" xml:space="preserve">
+    <value>Bruger den udgang, der er lyd på lige nu.</value>
+  </data>
+  <data name="Source_Default_Text" xml:space="preserve">
+    <value>standard i Windows</value>
+  </data>
+  <data name="Source_Sound_Text" xml:space="preserve">
+    <value>der er lyd</value>
+  </data>
+  <data name="Source_Silent_Text" xml:space="preserve">
+    <value>stille</value>
+  </data>
+  <data name="Source_Live_Text" xml:space="preserve">
+    <value>sendes</value>
+  </data>
+  <data name="Source_Input_Text" xml:space="preserve">
+    <value>indgang</value>
+  </data>
+  <data name="Keys_Title_Text" xml:space="preserve">
+    <value>Genveje</value>
+  </data>
+  <data name="Keys_Hint_Text" xml:space="preserve">
+    <value>Højere Ctrl+Alt+U, Lavere Ctrl+Alt+D, Lyd fra Ctrl+Alt+M</value>
+  </data>
+  <data name="Section_Sound_Text" xml:space="preserve">
+    <value>Lyd</value>
   </data>
 </root>

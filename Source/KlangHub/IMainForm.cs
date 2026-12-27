@@ -49,7 +49,9 @@ namespace KlangHub
         int GetTop();
         void SetExtraBufferInSeconds(int extraBufferInSeconds);
         int? GetExtraBufferInSeconds();
-        void SetRecordingDeviceID(string? recordingDeviceID);
+        void SetSource(string? deviceId, bool? follow);
+        bool? GetFollowSound();
+        string? GetPinnedSource();
         string GetRecordingDeviceID();
         void SetAutoMute(bool autoMute);
         bool GetAutoMute();

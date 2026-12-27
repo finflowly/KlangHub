@@ -42,6 +42,20 @@ namespace KlangHub.Platform.Audio
         public event EventHandler<AudioFrame>? DataAvailable;
         public event EventHandler<byte[]>? LevelSampled;
         public event EventHandler<AudioDeviceListEventArgs>? DevicesChanged;
+        public event EventHandler<IReadOnlyList<OutputLevel>>? OutputsMeasured;
+
+        private OutputWatcher? outputWatcher;
+        private bool watchClosely;
+
+        public bool WatchOutputsClosely
+        {
+            get => watchClosely;
+            set
+            {
+                watchClosely = value;
+                if (outputWatcher != null) outputWatcher.Closely = value;
+            }
+        }
 
         public LoopbackCaptureEngine(ILogger loggerIn)
         {
@@ -59,6 +73,9 @@ namespace KlangHub.Platform.Audio
             EnsureEventLoop();
 
             DoStart(null, null);
+
+            if (DeviceLister == null)
+                outputWatcher ??= new OutputWatcher(levels => OutputsMeasured?.Invoke(this, levels), logger) { Closely = watchClosely };
 
             getDevicesTimer = new System.Timers.Timer
             {
@@ -668,6 +685,7 @@ namespace KlangHub.Platform.Audio
             wanted = false;
             StopRecording();
             StopEventLoop();
+            outputWatcher?.Dispose();
             dataAvailableTimer?.Close();
             dataAvailableTimer?.Dispose();
             getDevicesTimer?.Close();

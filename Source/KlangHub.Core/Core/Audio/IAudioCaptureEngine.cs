@@ -23,6 +23,10 @@ namespace KlangHub.Core.Audio
 
         event EventHandler<AudioDeviceListEventArgs> DevicesChanged;
 
+        event EventHandler<IReadOnlyList<OutputLevel>> OutputsMeasured;
+
+        bool WatchOutputsClosely { get; set; }
+
         IReadOnlyList<AudioCaptureDevice> GetDevices();
 
         AudioCaptureDevice GetDefaultDevice();

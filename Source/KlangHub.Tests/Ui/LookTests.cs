@@ -24,8 +24,8 @@ namespace KlangHub.Tests.Ui
         {
             foreach (var key in new[]
             {
-                "Label_Section_Sound_Text", "Label_Section_Behavior_Text", "Label_Section_NowPlaying_Text",
-                "Label_Section_Receiver_Text", "Popup_SpeakerOptions_Text",
+                "Section_Sound_Text", "Section_Tv_Text", "Section_Control_Text", "Label_RecordingDevice_Text", "Source_Auto_Text",
+                "Keys_Title_Text", "Popup_SpeakerOptions_Text",
             })
             {
                 var text = Text(key, culture);
@@ -128,6 +128,29 @@ namespace KlangHub.Tests.Ui
         [Fact]
         public void A_short_line_does_not_break_the_log()
             => Assert.Equal(Theme.Ivory, LogConsole.ColorOf("x"));
+
+        [Fact]
+        public void The_phone_code_does_not_count_as_seen_when_it_is_scrolled_away()
+        {
+            var seen = new System.Collections.Generic.List<bool>();
+            var thread = new System.Threading.Thread(() =>
+            {
+                using var window = new Form { ShowInTaskbar = false, StartPosition = FormStartPosition.Manual, Location = new Point(-20000, -20000), ClientSize = new Size(300, 300) };
+                var page = new Panel { Dock = DockStyle.Fill, AutoScroll = true };
+                var code = new Label { Bounds = new Rectangle(0, 900, 100, 20), Text = "1234" };
+                page.Controls.Add(code);
+                window.Controls.Add(page);
+                window.Show();
+                seen.Add(KlangHub.Comfort.ComfortPanel.CodeCanBeSeen(code));
+                page.AutoScrollPosition = new Point(0, 900);
+                seen.Add(KlangHub.Comfort.ComfortPanel.CodeCanBeSeen(code));
+            });
+            thread.SetApartmentState(System.Threading.ApartmentState.STA);
+            thread.Start();
+            thread.Join();
+
+            Assert.Equal(new[] { false, true }, seen);
+        }
 
         [Fact]
         public void The_phone_code_does_not_count_as_seen_in_a_hidden_or_minimized_window()

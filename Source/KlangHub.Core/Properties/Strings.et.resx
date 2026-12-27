@@ -107,9 +107,6 @@
   <data name="Check_AutomaticallyStart_Text" xml:space="preserve">
     <value>Alusta esitust käivitamisel</value>
   </data>
-  <data name="Check_KeyboardShortcuts_Text" xml:space="preserve">
-    <value>Kiirklahvid: Valjemaks = Ctrl+Alt+U · Vaiksemaks = Ctrl+Alt+D · Vaigista = Ctrl+Alt+M</value>
-  </data>
   <data name="Check_LogDeviceCommunication_Text" xml:space="preserve">
     <value>Salvesta seadmelogi</value>
   </data>
@@ -326,12 +323,6 @@
   <data name="Label_Credit_Text" xml:space="preserve">
     <value>Developed in the Matrix by Neo &amp; Trinity · 2026</value>
   </data>
-  <data name="Label_Section_Sound_Text" xml:space="preserve">
-    <value>Heliprofiil ja ühendus</value>
-  </data>
-  <data name="Label_Section_Behavior_Text" xml:space="preserve">
-    <value>Käitumine ja mugavus</value>
-  </data>
   <data name="Label_RoomSummarySubtitle_Text" xml:space="preserve">
     <value>{0} · voogedastus kogu koju</value>
   </data>
@@ -413,9 +404,6 @@
   <data name="Button_GroupRooms_Text" xml:space="preserve">
     <value>Toa järgi</value>
   </data>
-  <data name="Label_Section_Receiver_Text" xml:space="preserve">
-    <value>Cast-vastuvõtja</value>
-  </data>
   <data name="Label_ReceiverAppId_Text" xml:space="preserve">
     <value>Rakenduse ID</value>
   </data>
@@ -454,9 +442,6 @@
   </data>
   <data name="Card_Status_AwaitingApproval_Text" xml:space="preserve">
     <value>Kinnitage seadmes</value>
-  </data>
-  <data name="Label_Section_NowPlaying_Text" xml:space="preserve">
-    <value>Mis praegu mängib</value>
   </data>
   <data name="Check_ReadFileTags_Text" xml:space="preserve">
     <value>Loe pealkirjad muusikafailist</value>
@@ -689,5 +674,41 @@
   </data>
   <data name="Phone_Offline_Text" xml:space="preserve">
     <value>KlangHub pole kättesaadav.</value>
+  </data>
+  <data name="Section_Tv_Text" xml:space="preserve">
+    <value>Pealkirjad ja teler</value>
+  </data>
+  <data name="Section_Control_Text" xml:space="preserve">
+    <value>Juhtimine</value>
+  </data>
+  <data name="Source_Auto_Text" xml:space="preserve">
+    <value>Automaatne</value>
+  </data>
+  <data name="Source_AutoHint_Text" xml:space="preserve">
+    <value>Kasutab väljundit, kust parajasti heli tuleb.</value>
+  </data>
+  <data name="Source_Default_Text" xml:space="preserve">
+    <value>Windowsi vaikeväljund</value>
+  </data>
+  <data name="Source_Sound_Text" xml:space="preserve">
+    <value>heli olemas</value>
+  </data>
+  <data name="Source_Silent_Text" xml:space="preserve">
+    <value>vaikne</value>
+  </data>
+  <data name="Source_Live_Text" xml:space="preserve">
+    <value>edastatakse</value>
+  </data>
+  <data name="Source_Input_Text" xml:space="preserve">
+    <value>sisend</value>
+  </data>
+  <data name="Keys_Title_Text" xml:space="preserve">
+    <value>Kiirklahvid</value>
+  </data>
+  <data name="Keys_Hint_Text" xml:space="preserve">
+    <value>Valjemaks Ctrl+Alt+U, Vaiksemaks Ctrl+Alt+D, Vaigista Ctrl+Alt+M</value>
+  </data>
+  <data name="Section_Sound_Text" xml:space="preserve">
+    <value>Heli</value>
   </data>
 </root>

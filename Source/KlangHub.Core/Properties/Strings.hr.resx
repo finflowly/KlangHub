@@ -107,9 +107,6 @@
   <data name="Check_AutomaticallyStart_Text" xml:space="preserve">
     <value>Pri pokretanju odmah sviraj</value>
   </data>
-  <data name="Check_KeyboardShortcuts_Text" xml:space="preserve">
-    <value>Prečaci: Glasnije = Ctrl+Alt+U · Tiše = Ctrl+Alt+D · Utišaj = Ctrl+Alt+M</value>
-  </data>
   <data name="Check_LogDeviceCommunication_Text" xml:space="preserve">
     <value>Bilježi zapisnik uređaja</value>
   </data>
@@ -326,12 +323,6 @@
   <data name="Label_Credit_Text" xml:space="preserve">
     <value>Developed in the Matrix by Neo &amp; Trinity · 2026</value>
   </data>
-  <data name="Label_Section_Sound_Text" xml:space="preserve">
-    <value>Zvučni profil i veza</value>
-  </data>
-  <data name="Label_Section_Behavior_Text" xml:space="preserve">
-    <value>Ponašanje i udobnost</value>
-  </data>
   <data name="Label_RoomSummarySubtitle_Text" xml:space="preserve">
     <value>{0} · streama po cijelom domu</value>
   </data>
@@ -413,9 +404,6 @@
   <data name="Button_GroupRooms_Text" xml:space="preserve">
     <value>Po sobama</value>
   </data>
-  <data name="Label_Section_Receiver_Text" xml:space="preserve">
-    <value>Cast prijamnik</value>
-  </data>
   <data name="Label_ReceiverAppId_Text" xml:space="preserve">
     <value>ID aplikacije</value>
   </data>
@@ -454,9 +442,6 @@
   </data>
   <data name="Card_Status_AwaitingApproval_Text" xml:space="preserve">
     <value>Potvrdite na uređaju</value>
-  </data>
-  <data name="Label_Section_NowPlaying_Text" xml:space="preserve">
-    <value>Što svira</value>
   </data>
   <data name="Check_ReadFileTags_Text" xml:space="preserve">
     <value>Čitaj naslove iz glazbene datoteke</value>
@@ -689,5 +674,41 @@
   </data>
   <data name="Phone_Offline_Text" xml:space="preserve">
     <value>KlangHub nije dostupan.</value>
+  </data>
+  <data name="Section_Tv_Text" xml:space="preserve">
+    <value>Naslovi i televizor</value>
+  </data>
+  <data name="Section_Control_Text" xml:space="preserve">
+    <value>Upravljanje</value>
+  </data>
+  <data name="Source_Auto_Text" xml:space="preserve">
+    <value>Automatski</value>
+  </data>
+  <data name="Source_AutoHint_Text" xml:space="preserve">
+    <value>Koristi izlaz na kojem trenutačno ima zvuka.</value>
+  </data>
+  <data name="Source_Default_Text" xml:space="preserve">
+    <value>zadano u sustavu Windows</value>
+  </data>
+  <data name="Source_Sound_Text" xml:space="preserve">
+    <value>ima zvuka</value>
+  </data>
+  <data name="Source_Silent_Text" xml:space="preserve">
+    <value>tiho</value>
+  </data>
+  <data name="Source_Live_Text" xml:space="preserve">
+    <value>prenosi se</value>
+  </data>
+  <data name="Source_Input_Text" xml:space="preserve">
+    <value>ulaz</value>
+  </data>
+  <data name="Keys_Title_Text" xml:space="preserve">
+    <value>Prečaci</value>
+  </data>
+  <data name="Keys_Hint_Text" xml:space="preserve">
+    <value>Glasnije Ctrl+Alt+U, Tiše Ctrl+Alt+D, Utišaj Ctrl+Alt+M</value>
+  </data>
+  <data name="Section_Sound_Text" xml:space="preserve">
+    <value>Zvuk</value>
   </data>
 </root>

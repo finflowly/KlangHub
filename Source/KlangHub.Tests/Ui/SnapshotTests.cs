@@ -141,7 +141,8 @@ namespace KlangHub.Tests.Ui
                 new KlangHub.Application.Orchestration.RoomPlayout(Substitute.For<KlangHub.Core.Diagnostics.ILogger>()),
                 Substitute.For<KlangHub.Core.Diagnostics.ILogger>(), scenes, new KlangHub.Comfort.PhonePairing(Path.Combine(home, "phones.json")));
             var logic = Substitute.For<IApplicationLogic>();
-            logic.CreateComfortPanel().Returns(_ => new KlangHub.Comfort.ComfortPanel(service, new KlangHub.Comfort.ComfortChoices(
+            logic.OnlyThisApp.Returns((string?)null);
+            logic.CreateComfortPanel(Arg.Any<KlangHub.Comfort.ComfortPart>()).Returns(call => new KlangHub.Comfort.ComfortPanel(call.Arg<KlangHub.Comfort.ComfortPart>(), service, new KlangHub.Comfort.ComfortChoices(
                 () => null, _ => { }, () => new[] { "Clementine" }, _ => { }, () => false, _ => { }, () => { })));
             using var form = new QuietForm(provider, logic);
             form.ApplyTheme(null, true);
@@ -184,11 +185,29 @@ namespace KlangHub.Tests.Ui
             rail.Step(1);
             Save(form, "15-scenes");
             rail.Step(1);
+            form.SetSource(null, true);
+            form.AddRecordingDevices(new()
+            {
+                new("a", "Lautsprecher (Realtek Audio)", KlangHub.Core.Audio.AudioFlow.Render, 48000, 2),
+                new("b", "Kopfhörer (USB DAC)", KlangHub.Core.Audio.AudioFlow.Render, 48000, 2),
+                new("c", "Mikrofon (Webcam)", KlangHub.Core.Audio.AudioFlow.Capture, 48000, 1),
+            }, new("a", "Lautsprecher (Realtek Audio)", KlangHub.Core.Audio.AudioFlow.Render, 48000, 2));
+            Save(form, "5-settings-top");
+            form.FollowOutputs(new KlangHub.Core.Audio.OutputLevel[]
+            {
+                new("a", "Lautsprecher (Realtek Audio)", KlangHub.Core.Audio.AudioFlow.Render, true, false, 0.35f),
+                new("b", "Kopfhörer (USB DAC)", KlangHub.Core.Audio.AudioFlow.Render, false, false, 0f),
+                new("c", "Mikrofon (Webcam)", KlangHub.Core.Audio.AudioFlow.Capture, false, false, 0.01f),
+            }, DateTime.UtcNow);
             Save(form, "5-settings-top");
             var sections = Find<SectionList>(form);
             sections.Go(1);
             Save(form, "6-settings-behaviour");
+            sections.Go(2);
+            Save(form, "16-settings-rooms");
             sections.Go(3);
+            Save(form, "17-settings-television");
+            sections.Go(4);
             Save(form, "7-settings-end");
             form.ClientSize = new Size(760, 720);
             sections.Go(0);

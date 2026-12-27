@@ -107,9 +107,6 @@
   <data name="Check_AutomaticallyStart_Text" xml:space="preserve">
     <value>Bij starten meteen spelen</value>
   </data>
-  <data name="Check_KeyboardShortcuts_Text" xml:space="preserve">
-    <value>Sneltoetsen: Harder = Ctrl+Alt+U · Zachter = Ctrl+Alt+D · Dempen = Ctrl+Alt+M</value>
-  </data>
   <data name="Check_LogDeviceCommunication_Text" xml:space="preserve">
     <value>Apparaatlog bijhouden</value>
   </data>
@@ -326,12 +323,6 @@
   <data name="Label_Credit_Text" xml:space="preserve">
     <value>Developed in the Matrix by Neo &amp; Trinity · 2026</value>
   </data>
-  <data name="Label_Section_Sound_Text" xml:space="preserve">
-    <value>Geluidsprofiel en verbinding</value>
-  </data>
-  <data name="Label_Section_Behavior_Text" xml:space="preserve">
-    <value>Gedrag en gemak</value>
-  </data>
   <data name="Label_RoomSummarySubtitle_Text" xml:space="preserve">
     <value>{0} · naar het hele huis</value>
   </data>
@@ -413,9 +404,6 @@
   <data name="Button_GroupRooms_Text" xml:space="preserve">
     <value>Per kamer</value>
   </data>
-  <data name="Label_Section_Receiver_Text" xml:space="preserve">
-    <value>Cast-ontvanger</value>
-  </data>
   <data name="Label_ReceiverAppId_Text" xml:space="preserve">
     <value>Applicatie-ID</value>
   </data>
@@ -454,9 +442,6 @@
   </data>
   <data name="Card_Status_AwaitingApproval_Text" xml:space="preserve">
     <value>Bevestig op apparaat</value>
-  </data>
-  <data name="Label_Section_NowPlaying_Text" xml:space="preserve">
-    <value>Wat er nu speelt</value>
   </data>
   <data name="Check_ReadFileTags_Text" xml:space="preserve">
     <value>Titels uit het muziekbestand lezen</value>
@@ -689,5 +674,41 @@
   </data>
   <data name="Phone_Offline_Text" xml:space="preserve">
     <value>KlangHub is niet bereikbaar.</value>
+  </data>
+  <data name="Section_Tv_Text" xml:space="preserve">
+    <value>Titels en televisie</value>
+  </data>
+  <data name="Section_Control_Text" xml:space="preserve">
+    <value>Bediening</value>
+  </data>
+  <data name="Source_Auto_Text" xml:space="preserve">
+    <value>Automatisch</value>
+  </data>
+  <data name="Source_AutoHint_Text" xml:space="preserve">
+    <value>Gebruikt de uitgang waarop nu geluid staat.</value>
+  </data>
+  <data name="Source_Default_Text" xml:space="preserve">
+    <value>standaard in Windows</value>
+  </data>
+  <data name="Source_Sound_Text" xml:space="preserve">
+    <value>geluid aanwezig</value>
+  </data>
+  <data name="Source_Silent_Text" xml:space="preserve">
+    <value>stil</value>
+  </data>
+  <data name="Source_Live_Text" xml:space="preserve">
+    <value>wordt verzonden</value>
+  </data>
+  <data name="Source_Input_Text" xml:space="preserve">
+    <value>ingang</value>
+  </data>
+  <data name="Keys_Title_Text" xml:space="preserve">
+    <value>Sneltoetsen</value>
+  </data>
+  <data name="Keys_Hint_Text" xml:space="preserve">
+    <value>Harder Ctrl+Alt+U, Zachter Ctrl+Alt+D, Dempen Ctrl+Alt+M</value>
+  </data>
+  <data name="Section_Sound_Text" xml:space="preserve">
+    <value>Geluid</value>
   </data>
 </root>
