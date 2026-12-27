@@ -299,9 +299,12 @@ namespace KlangHub.Comfort
 
         private ToggleSwitch PhoneSwitch() => Switch(Properties.Strings.Comfort_PhoneOn_Text, choices.PhonesAllowed(), on => { choices.AllowPhones(on); ShowPhone(); });
 
+        internal static bool CodeCanBeSeen(Control panel)
+            => panel.Visible && panel.FindForm() is { Visible: true, WindowState: not FormWindowState.Minimized };
+
         private void ShowPhone()
         {
-            if (Visible && service.PhoneAddress != null)
+            if (CodeCanBeSeen(this) && service.PhoneAddress != null)
                 service.Pairing.KeepOpen();
 
             var text = service.PhoneAddress == null ? string.Empty : string.Format(CultureInfo.CurrentCulture,

@@ -130,6 +130,30 @@ namespace KlangHub.Tests.Ui
             => Assert.Equal(Theme.Ivory, LogConsole.ColorOf("x"));
 
         [Fact]
+        public void The_phone_code_does_not_count_as_seen_in_a_hidden_or_minimized_window()
+        {
+            var seen = new System.Collections.Generic.List<bool>();
+            var thread = new System.Threading.Thread(() =>
+            {
+                using var window = new Form { ShowInTaskbar = false, StartPosition = FormStartPosition.Manual, Location = new Point(-20000, -20000) };
+                var panel = new Panel();
+                seen.Add(KlangHub.Comfort.ComfortPanel.CodeCanBeSeen(panel));
+                window.Controls.Add(panel);
+                window.Show();
+                seen.Add(KlangHub.Comfort.ComfortPanel.CodeCanBeSeen(panel));
+                window.WindowState = FormWindowState.Minimized;
+                seen.Add(KlangHub.Comfort.ComfortPanel.CodeCanBeSeen(panel));
+                window.WindowState = FormWindowState.Normal;
+                window.Hide();
+                seen.Add(KlangHub.Comfort.ComfortPanel.CodeCanBeSeen(panel));
+            });
+            thread.SetApartmentState(System.Threading.ApartmentState.STA);
+            thread.Start();
+            thread.Join();
+            Assert.Equal(new[] { false, true, false, false }, seen);
+        }
+
+        [Fact]
         public void The_rail_skips_a_page_that_is_not_shown_and_leaves_it_when_it_goes()
         {
             using var host = new Panel();
