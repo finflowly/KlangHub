@@ -28,6 +28,12 @@ Zur Einordnung, was überhaupt angreifbar ist:
 - KlangHub öffnet einen **HTTP-Server im lokalen Netz**, von dem die Cast-Empfänger den Audiostrom
   abholen. Er ist unverschlüsselt und nicht authentifiziert – so verlangt es das Cast-Protokoll,
   und deshalb gehört KlangHub in ein vertrauenswürdiges Heimnetz, nicht ins offene Internet.
+  Eine Anfrage darf höchstens 16 KB groß sein und muss binnen zehn Sekunden vollständig sein; wer zu
+  keinem bekannten Gerät gehört, wird getrennt.
+- Eine **REST-Schnittstelle** lauscht auf `127.0.0.1:27272`, nur für Programme auf demselben Rechner.
+  Anfragen, die eine Webseite ausgelöst hat (fremder `Host`, `Origin` oder `Referer`, oder
+  `Sec-Fetch-Site` außer `none`/`same-origin`), beantwortet sie mit `403`. Sonst könnte jede besuchte
+  Seite die Lautsprecher lauter stellen.
 - Geräte werden per **mDNS** im lokalen Netz gefunden.
 - Die Steuerverbindung zum Empfänger läuft über **TLS auf Port 8009**; das Gerätezertifikat wird
   dabei nicht geprüft, weil Cast-Geräte Zertifikate verwenden, die kein öffentlicher Trust Store

@@ -5,7 +5,7 @@ user interface; nothing is described that you will not find.
 
 ## Build
 
-You need the **.NET 10 SDK**. Every project targets `net10.0` or `net10.0-windows10.0.19041.0` — the
+You need the **.NET 11 SDK**. Every project targets `net11.0` or `net11.0-windows10.0.19041.0` — the
 Windows SDK target is required for `Windows.Media.Control`, the now-playing session Windows keeps.
 
 ```
@@ -22,7 +22,7 @@ Visual Studio: open `Source/KlangHub.sln` and set `KlangHub` as the startup proj
 An installer is a self-contained publish plus [Inno Setup](https://jrsoftware.org/isinfo.php):
 
 ```
-dotnet publish Source/KlangHub/KlangHub.csproj -c Release -r win-x64 --self-contained true -o publish/KlangHub-0.0.2-win-x64
+dotnet publish Source/KlangHub/KlangHub.csproj -c Release -r win-x64 --self-contained true -o publish/KlangHub-0.0.3-win-x64
 ISCC.exe installer/KlangHub.iss
 ```
 

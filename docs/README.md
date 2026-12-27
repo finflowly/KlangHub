@@ -21,6 +21,8 @@ Teil des Produkteinstiegs. Wer sie liest, weiß bereits, wonach er sucht.
 | [M1-multi-protocol-design.md](M1-multi-protocol-design.md) | EN | Die Analyse, wie AirPlay und Snapcast später dazukommen könnten — mit ehrlicher Aufwandsschätzung. |
 | [THIRD-PARTY-LICENSES.md](THIRD-PARTY-LICENSES.md) | DE | Alle mitgelieferten Fremdkomponenten und ihre Lizenzen. Pflichtlektüre vor jeder neuen Abhängigkeit. |
 | [release-notes/v0.0.1.md](release-notes/v0.0.1.md) | EN | Die Release-Notes zu 0.0.1. |
+| [release-notes/v0.0.2.md](release-notes/v0.0.2.md) | EN | Die Release-Notes zu 0.0.2. |
+| [release-notes/v0.0.3.md](release-notes/v0.0.3.md) | EN | Die Release-Notes zu 0.0.3. |
 | [assets/README.md](assets/README.md) | DE | Welche Bilder das Repository braucht, in welchen Maßen — und was vor jedem Screenshot zu prüfen ist. |
 
 Die Arbeitsregeln des Projekts — Datenschutz im öffentlichen Repository, Test zuerst, neue Texte in

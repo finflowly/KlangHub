@@ -29,6 +29,22 @@ Mode, Event-Sync, **kein Loopback** und ein Aufnahmeformat identisch zum Mix-For
 Loopback-Caster verletzt zwei dieser Bedingungen prinzipiell. Angefordert = Ausnahme bei jedem Start =
 Stille auf allen Lautsprechern. (Commit `d0e2cda`)
 
+## Sperren und Fenster
+
+**Nie ins Fenster rufen, solange eine eigene Sperre gehalten wird.** `Devices.OnDeviceAvailable` hielt
+`lock(deviceList)`, während `MainForm.AddDevice` per `Invoke` auf den UI-Thread wartete. Meldete Windows
+in genau diesem Moment einen Titel (SMTC), lief dessen Fortsetzung auf dem UI-Thread und wollte über
+`SendStageUpdate` dieselbe Sperre. Beide warteten für immer aufeinander.
+
+*Symptom:* KlangHub startet, das Fenster friert ein, keine Geräte, kein „Stream format set" im
+Protokoll; die letzte Zeile vom UI-Thread beginnt mit `stage:`. Nur, wenn ein anderes Programm als
+Clementine Musik an Windows meldet — deshalb sah es nach Zufall aus.
+*Lösung:* Unter der Sperre wird nur die Liste geändert, Rückrufe kommen danach; alle Schleifen laufen
+über eine Kopie (`Devices.Snapshot`). `SystemMediaControlsSource` startet im Thread-Pool, damit seine
+Fortsetzungen nicht auf dem UI-Thread landen. Dieselbe Falle steckte in `LoopbackCaptureEngine`
+(`startSync` und `DevicesChanged`). Festgehalten in `DevicesDeadlockTests` und
+`LoopbackCaptureEngineLockTests`.
+
 ## Geräteerkennung (mDNS)
 
 **`ServiceBrowser` muss am Leben gehalten werden.** `MdnsSearch` legte die Browser als lokale

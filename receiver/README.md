@@ -88,7 +88,10 @@ Repository. Möglich war damit: beliebiger Text und ein beliebiges Bild in Vollb
 dazu ein HTTP-Aufruf des Cast-Geräts an einen fremden Server. Keine Codeausführung — aller Text läuft
 über `textContent`, nie über `innerHTML` —, aber Defacement im Wohnzimmer.
 
-**So ist es zu:** Beim `LOAD` legt der Sender einen frischen Zufallswert in `media.customData.stageToken`.
+**So ist es zu:** Beim `LOAD` legt der Sender einen frischen Zufallswert in `customData.stageToken` der Anfrage selbst.
+Bis 0.0.2 stand er in `media.customData` — und das Media-Objekt wiederholt das Gerät in jedem
+`MEDIA_STATUS` an **alle** verbundenen Sender. Der Receiver liest beide Stellen, eine neue Seite braucht
+es dafür nicht.
 Diese Nachricht geht über den Media-Namespace an genau das Gerät, auf das gecastet wird; sonst sieht sie
 niemand. Jede spätere Bühnen-Nachricht führt denselben Wert im Feld `token` mit, und der Receiver verwirft
 alles andere kommentarlos — auch `state`- und `position`-Nachrichten, denn eine gefälschte „Pause" ist eine

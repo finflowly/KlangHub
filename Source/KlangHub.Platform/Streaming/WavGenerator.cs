@@ -13,21 +13,33 @@ namespace KlangHub.Streaming
         public void PlaySilenceLoop(string deviceName, int sampleRate, int nrOfChannels)
         {
             waveFormat = new WaveFormat(sampleRate, nrOfChannels);
-            Play(GenerateSilence(60), deviceName);
+            Play(GenerateSilence(1), deviceName);
         }
 
         public void Stop()
         {
-            if (player == null)
+            var finished = player;
+            player = null;
+            if (finished == null)
                 return;
 
-            player.Stop();
+            try
+            {
+                finished.Stop();
+                finished.Dispose();
+            }
+            catch (Exception ex)
+            {
+                Console.WriteLine(ex.Message);
+            }
         }
 
         private void Play(LoopStream stream, string deviceName)
         {
             if (stream == null)
                 return;
+
+            Stop();
 
             try
             {
@@ -121,8 +133,7 @@ namespace KlangHub.Streaming
 
         public void Dispose()
         {
-            player?.Stop();
-            player?.Dispose();
+            Stop();
         }
     }
 

@@ -5,7 +5,7 @@
     <Deterministic>true</Deterministic>
     <Nullable>enable</Nullable>
 
-        <Version>0.0.2</Version>
+        <Version>0.0.3</Version>
     <Company>Neo &amp; Trinity</Company>
     <Product>KlangHub</Product>
     <Copyright>Copyright © 2026 Neo &amp; Trinity</Copyright>

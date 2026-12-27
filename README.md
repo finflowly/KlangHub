@@ -7,7 +7,7 @@
 A native Windows hub for desktop audio. It casts to every room in the house today, and its
 architecture is built so that further protocols arrive as providers rather than as rewrites.
 
-`Version 0.0.1` · Windows 10/11 · .NET 10 · Chromecast
+`Version 0.0.1` · Windows 10/11 · .NET 11 · Chromecast
 
 This is a foundation release, not a 1.0 feature dump. What it does, it does on real hardware; what it
 does not do is named below rather than implied.
@@ -102,7 +102,7 @@ this project does not spend. SmartScreen shows *"Windows protected your PC"* —
 
 ## Build and test
 
-Requires the **.NET 10 SDK**. All projects target `net10.0` or `net10.0-windows10.0.19041.0`; the
+Requires the **.NET 11 SDK**. All projects target `net11.0` or `net11.0-windows10.0.19041.0`; the
 Windows SDK target is needed for the Windows now-playing API.
 
 ```
@@ -113,7 +113,7 @@ dotnet test Source/KlangHub.Tests/KlangHub.Tests.csproj
 The installer is a self-contained publish plus Inno Setup:
 
 ```
-dotnet publish Source/KlangHub/KlangHub.csproj -c Release -r win-x64 --self-contained true -o publish/KlangHub-0.0.1-win-x64
+dotnet publish Source/KlangHub/KlangHub.csproj -c Release -r win-x64 --self-contained true -o publish/KlangHub-0.0.3-win-x64
 ISCC.exe installer/KlangHub.iss
 ```
 

@@ -21,7 +21,7 @@ licence, and a link is a reference rather than a copy.
 KlangHub's discovery, casting and streaming core began as a fork of an open-source Chromecast desktop
 audio streamer by **SamDel**, released under the MIT License. That licence's required copyright notice
 is kept in [LICENSE](../LICENSE). Since then the application has been substantially rewritten and
-extended (module boundaries, .NET 10, FLAC, multi-provider discovery, the metadata cascade, the
+extended (module boundaries, .NET 11, FLAC, multi-provider discovery, the metadata cascade, the
 television stage and more), but the original authorship and terms are gratefully acknowledged.
 
 - **Source:** https://github.com/SamDel/ChromeCast-Desktop-Audio-Streamer

@@ -123,7 +123,8 @@ run on real hardware are in [`receiver/README.md`](../receiver/README.md).
 Every message on that namespace carries a **session token**. Cast authenticates no sender: anything on
 the same network can connect to a running receiver and send it messages on a namespace it knows — and
 this one is written down in a public repository. So a fresh random value goes to the device inside the
-`LOAD`, in `media.customData.stageToken`, where nothing else on the network sees it; each later stage
+`LOAD`, in the request's own `customData.stageToken` — not in `media.customData`, because the media
+object is repeated to every connected sender in each `MEDIA_STATUS`; each later stage
 message quotes it back, and the receiver drops anything that does not. A new value per `LOAD`, so a
 token dies with the session it belonged to. `StageToken` (Core) makes it, `ChromeCastMessages` refuses
 to build a stage message without one, and `fromUs()` in `receiver/index.html` is the check on the

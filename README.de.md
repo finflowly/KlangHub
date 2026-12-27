@@ -7,7 +7,7 @@
 Der native Multiroom-Hub für Windows. Er spielt heute in jeden Raum des Hauses, und seine Architektur
 ist so gebaut, dass weitere Protokolle als Provider dazukommen und nicht als Umbau.
 
-`Version 0.0.1` · Windows 10/11 · .NET 10 · Chromecast
+`Version 0.0.1` · Windows 10/11 · .NET 11 · Chromecast
 
 Das ist ein Fundament, kein 1.0. Was drinsteht, läuft an echter Hardware; was nicht geht, steht
 weiter unten ausdrücklich da, statt zwischen den Zeilen zu fehlen.
@@ -103,8 +103,8 @@ Codesignatur-Zertifikat kostet Geld, das dieses Projekt nicht ausgibt. SmartScre
 
 ## Selbst bauen und testen
 
-Voraussetzung ist das **.NET 10 SDK**. Alle Projekte zielen auf `net10.0` bzw.
-`net10.0-windows10.0.19041.0`; das Windows-SDK-Ziel braucht es für die Now-Playing-Schnittstelle von
+Voraussetzung ist das **.NET 11 SDK**. Alle Projekte zielen auf `net11.0` bzw.
+`net11.0-windows10.0.19041.0`; das Windows-SDK-Ziel braucht es für die Now-Playing-Schnittstelle von
 Windows.
 
 ```
@@ -115,7 +115,7 @@ dotnet test Source/KlangHub.Tests/KlangHub.Tests.csproj
 Das Setup-Programm entsteht aus einem self-contained Publish plus Inno Setup:
 
 ```
-dotnet publish Source/KlangHub/KlangHub.csproj -c Release -r win-x64 --self-contained true -o publish/KlangHub-0.0.1-win-x64
+dotnet publish Source/KlangHub/KlangHub.csproj -c Release -r win-x64 --self-contained true -o publish/KlangHub-0.0.3-win-x64
 ISCC.exe installer/KlangHub.iss
 ```
 
