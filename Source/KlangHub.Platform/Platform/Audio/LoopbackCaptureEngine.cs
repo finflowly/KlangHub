@@ -246,7 +246,7 @@ namespace KlangHub.Platform.Audio
             if (preferred != null && TryStartCapture(preferred))
                 return true;
 
-            foreach (var device in devices)
+            foreach (var device in devices.Where(d => d.DataFlow == DataFlow.Render))
             {
                 if (TryStartCapture(device))
                     return true;
@@ -375,7 +375,8 @@ namespace KlangHub.Platform.Audio
                 if (devices.Count == 0)
                     return;
 
-                var defaultDevice = (DefaultFinder != null ? DefaultFinder() : GetDefaultDevice()) ?? devices[0];
+                var defaultDevice = (DefaultFinder != null ? DefaultFinder() : GetDefaultDevice())
+                    ?? devices.FirstOrDefault(d => d.Flow == AudioFlow.Render) ?? devices[0];
                 DevicesChanged?.Invoke(this, new AudioDeviceListEventArgs(devices, defaultDevice));
             }
             catch (Exception ex)

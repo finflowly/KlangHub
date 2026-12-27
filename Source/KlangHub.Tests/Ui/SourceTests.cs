@@ -98,6 +98,31 @@ namespace KlangHub.Tests.Ui
             Assert.Equal(new[] { "tv", "desk", "tv" }, used);
         });
 
+        private static readonly AudioCaptureDevice Microphone = new("microphone", "Microphone", AudioFlow.Capture, 48000, 1);
+
+        [Fact]
+        public void A_microphone_is_never_sent_because_nothing_else_is_there() => With((form, used) =>
+        {
+            form.SetSource(null, true);
+            form.AddRecordingDevices(new() { Desk, Microphone }, Desk);
+            form.AddRecordingDevices(new() { Microphone }, Microphone);
+            form.AddRecordingDevices(new() { Microphone }, Microphone);
+            Assert.Equal(new[] { "desk", null }, used);
+
+            form.AddRecordingDevices(new() { Microphone, Desk }, Desk);
+            Assert.Equal(new[] { "desk", null, "desk" }, used);
+        });
+
+        [Fact]
+        public void A_microphone_chosen_by_hand_is_used_and_left_when_automatic_is_chosen() => With((form, used) =>
+        {
+            form.SetSource("microphone", false);
+            form.AddRecordingDevices(new() { Microphone, Desk }, Desk);
+            form.SetSource(null, true);
+
+            Assert.Equal(new[] { "microphone", "desk" }, used);
+        });
+
         [Fact]
         public void Looking_at_the_outputs_again_does_not_interrupt_the_music() => With((form, used) =>
         {
