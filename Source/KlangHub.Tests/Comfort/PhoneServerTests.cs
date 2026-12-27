@@ -21,6 +21,7 @@ namespace KlangHub.Tests.Comfort
         public PhoneServerTests()
         {
             pairing = new PhonePairing(file, () => now);
+            pairing.KeepOpen();
             server = new PhoneServer(rooms, pairing, Substitute.For<ILogger>());
             rooms.SetVolume(Arg.Any<string>(), Arg.Any<int>()).Returns(true);
             rooms.State().Returns(new RemoteState(new[] { new RemoteRoom("a", "Room", true, 30, 60) }, Array.Empty<RemoteScene>(), null, ""));
@@ -78,7 +79,23 @@ namespace KlangHub.Tests.Comfort
             Assert.Null(pairing.Pair(code));
             Assert.Null(pairing.Pair(pairing.Code));
             now = now.AddMinutes(2);
+            pairing.KeepOpen();
+            for (var i = 0; i < 5; i++)
+                Assert.Null(pairing.Pair("wrong"));
+            now = now.AddMinutes(1.5);
+            pairing.KeepOpen();
+            Assert.Null(pairing.Pair(pairing.Code));
+            now = now.AddMinutes(1);
+            pairing.KeepOpen();
             Assert.NotNull(pairing.Pair(pairing.Code));
+        }
+
+        [Fact]
+        public void The_code_only_works_while_it_is_on_the_screen_of_the_pc()
+        {
+            now = now.AddMinutes(5);
+
+            Assert.Null(pairing.Pair(pairing.Code));
         }
 
         [Fact]

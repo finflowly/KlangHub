@@ -10,6 +10,7 @@ namespace KlangHub.Core.Casting
         CastMediaMetadata GetStreamMediaInfo(string deviceId);
 
         KlangHub.Core.NowPlaying.StageUpdate? GetStageUpdate();
+        void OnStageCommand(KlangHub.Core.NowPlaying.PlayerCommand command);
         bool GetAutoRestart();
         void StartTask(Action action, CancellationTokenSource? cancellationTokenSource = null);
     }

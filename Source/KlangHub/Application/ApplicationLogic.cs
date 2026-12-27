@@ -114,6 +114,7 @@ namespace KlangHub.Application
                     Comfort.StartScene(scenes[slot].Id);
             });
             sceneHotkeys.Offer(Comfort.Scenes.All.Count);
+            Comfort.EveryFewSeconds = PushPosition;
             Comfort.Start();
         }
 
@@ -542,6 +543,17 @@ namespace KlangHub.Application
         public Core.NowPlaying.StageUpdate? GetStageUpdate()
             => Core.NowPlaying.StageUpdate.For(nowPlaying.Cascade.Current, zone: null,
                                                coverUrl: StageCoverUrl(), isNewTrack: true);
+
+        public void OnStageCommand(Core.NowPlaying.PlayerCommand command) => nowPlaying.Send(command);
+
+        private void PushPosition()
+        {
+            if (nowPlaying.Position(orchestrator.Playout.PaceLag ?? orchestrator.Playout.StartupSeconds) is not { } position)
+                return;
+
+            foreach (var device in devices.GetDeviceList())
+                device.SendStagePosition(position);
+        }
 
         private void PushToStages(Core.NowPlaying.NowPlayingTrack track, bool isNewTrack)
         {

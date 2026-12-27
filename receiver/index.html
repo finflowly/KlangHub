@@ -336,6 +336,25 @@
 
     body.changing #art, body.changing #words { opacity: 0; }
 
+    body.cinema #art {
+      position: absolute;
+      top: 0; right: 0;
+      width: var(--stage-h);
+      height: var(--stage-h);
+      border-radius: 0;
+      box-shadow: none;
+      -webkit-mask-image: linear-gradient(to right, transparent 0%, #000 38%);
+      mask-image: linear-gradient(to right, transparent 0%, #000 38%);
+    }
+    body.cinema #words {
+      position: absolute;
+      left: var(--safe-x);
+      bottom: calc(var(--safe-y) * 1.7);
+      width: calc(var(--stage-w) * 46 / 100);
+    }
+    body.cinema #title { font-size: calc(var(--stage-h) * 7 / 100); min-height: 0; padding-bottom: .14em; }
+    body.cinema #quality, body.cinema #wordmark { opacity: 0; }
+
     @media (prefers-reduced-motion: reduce) {
       #art img { animation: none; }
     }
@@ -585,6 +604,7 @@
 
     function render(update, isNewTrack) {
       if (isNewTrack) {
+        leaveCinema();
         shown = { title: '', artist: '', album: '', cover: shown.cover, quality: '', zone: shown.zone };
         duration = 0; position = 0; positionAt = Date.now();
       }
@@ -646,6 +666,30 @@
       if (pending && nowMs() >= pending.due) settle();
     }
 
+    var CINEMA_AFTER_MS = 25000;
+    var CINEMA_FADE_MS = 900;
+    var quietSince = nowMs();
+    var opening = 0;
+
+    function leaveCinema() {
+      quietSince = nowMs();
+      if (opening) { clearTimeout(opening); opening = 0; el.body.classList.remove('changing'); }
+      el.body.classList.remove('cinema');
+    }
+
+    function maybeCinema() {
+      if (pending || opening || el.body.classList.contains('cinema')) return;
+      if (!playing || !shown.title || !el.body.classList.contains('has-cover')) { quietSince = nowMs(); return; }
+      if (nowMs() - quietSince < CINEMA_AFTER_MS) return;
+
+      el.body.classList.add('changing');
+      opening = setTimeout(function () {
+        opening = 0;
+        el.body.classList.add('cinema');
+        el.body.classList.remove('changing');
+      }, CINEMA_FADE_MS);
+    }
+
     function clock(seconds) {
       if (!(seconds >= 0)) return '';
       var s = Math.floor(seconds % 60), m = Math.floor(seconds / 60) % 60, h = Math.floor(seconds / 3600);
@@ -665,10 +709,11 @@
       }
 
       var d = new Date();
+      maybeCinema();
       text(el.clock, d.getHours() + ':' + (d.getMinutes() < 10 ? '0' : '') + d.getMinutes());
     }
     setInterval(tick, 1000);
-    tick();
+    setTimeout(tick, 0);
 
     function fromMedia(media) {
       var m = (media && media.metadata) || {};
@@ -721,6 +766,45 @@
         return request;
       });
 
+      var remoteReady = false;
+
+      function isOurs(request) {
+        var custom = request && request.customData;
+        return !!custom && custom.stageToken === sessionToken;
+      }
+
+      function offerRemote() {
+        if (remoteReady) return;
+        remoteReady = true;
+        var can = framework.messages.Command;
+        try {
+          if (can) playerManager.addSupportedMediaCommands(can.PAUSE | can.QUEUE_NEXT | can.QUEUE_PREV);
+        } catch (e) {}
+      }
+
+      function askThePc(command) {
+        return function (request) {
+          var wanted = typeof command === 'function' ? command(request) : command;
+          if (!remoteReady || !sessionToken || isOurs(request)) return request;
+          try {
+            context.sendCustomMessage(NAMESPACE, undefined, { type: 'STAGE_COMMAND', token: sessionToken, command: wanted });
+          } catch (e) { return request; }
+          return null;
+        };
+      }
+
+      playerManager.setMessageInterceptor(framework.messages.MessageType.PAUSE, askThePc('toggle'));
+      playerManager.setMessageInterceptor(framework.messages.MessageType.QUEUE_UPDATE, askThePc(function (request) {
+        return request && request.jump < 0 ? 'previous' : 'next';
+      }));
+
+      function pausedOnThePc(paused) {
+        if (playing === !paused) return;
+        playing = !paused;
+        el.body.classList.toggle('paused', paused);
+        if (paused) leaveCinema();
+      }
+
       playerManager.addEventListener(framework.events.EventType.LOAD_START, function (event) {
         if (!sessionToken) rememberToken(event.media && event.media.customData);
         change(fromMedia(mediaWorthShowing(event.media)));
@@ -734,6 +818,7 @@
       playerManager.addEventListener(framework.events.EventType.PAUSE, function () {
         playing = false;
         positionAt = Date.now();
+        leaveCinema();
         el.body.classList.add('paused');
       });
 
@@ -743,6 +828,7 @@
           playing = false;
           el.body.classList.add('idle');
           el.body.classList.remove('paused');
+          leaveCinema();
           setCover('');
         });
       });
@@ -759,9 +845,12 @@
         if (d.type === 'track') {
           d.newTrack ? change(d) : render(d, false);
         } else if (d.type === 'position') {
-          render({ position: d.position, duration: d.duration }, false);
+          offerRemote();
+          if (typeof d.running === 'boolean') pausedOnThePc(!d.running);
+          if (!pending) render({ position: d.position, duration: d.duration }, false);
         } else if (d.type === 'state') {
           playing = d.playing;
+          if (!d.playing) leaveCinema();
           el.body.classList.toggle('paused', !d.playing);
         }
       });
@@ -806,6 +895,7 @@
         }, true);
       }
 
+      if (demo === 'cinema') { setTimeout(function () { el.body.classList.add('cinema'); }, 300); }
       if (demo === 'paused') { playing = false; el.body.classList.add('paused'); }
       if (demo === 'idle') { playing = false; el.body.classList.add('idle'); setCover(''); }
       tick();
@@ -844,7 +934,7 @@
       var listeners = {}, custom = {}, interceptors = {}, information = null;
 
       var framework = {
-        messages: { MessageType: { LOAD: 'LOAD' } },
+        messages: { MessageType: { LOAD: 'LOAD', PAUSE: 'PAUSE', QUEUE_UPDATE: 'QUEUE_UPDATE' } },
         events: {
           EventType: {
             LOAD_START: 'LOAD_START', PLAYING: 'PLAYING', PAUSE: 'PAUSE',
@@ -861,7 +951,8 @@
       };
 
       var context = {
-        addCustomMessageListener: function (name, handler) { custom[name] = handler; }
+        addCustomMessageListener: function (name, handler) { custom[name] = handler; },
+        sendCustomMessage: function (name, to, message) { console.log('lab: the pc is asked for ' + message.command); }
       };
 
       function raise(type, event) {
@@ -882,6 +973,11 @@
           raise('LOAD_START', { media: streamer ? undefined : media });
           information = media;
           raise('PLAYING', {});
+        },
+
+        press: function (type, request) {
+          var kept = interceptors[type](request);
+          console.log('lab: ' + type + (kept ? ' stays on the receiver' : ' went to the pc'));
         },
 
         stage: function (message) {
@@ -939,6 +1035,17 @@
             type: 'track', token: token, newTrack: true,
             title: 'Blinding Lights', artist: 'The Weeknd'
           });
+        },
+        function () {
+          console.log('lab: 6 the pc knows the position, and the remote of the television works');
+          fake.press('PAUSE', {});
+          fake.stage({ type: 'track', token: token, newTrack: false, title: 'Blinding Lights', cover: picture });
+          fake.stage({ type: 'position', token: token, position: 61, duration: 200, running: true });
+          fake.press('PAUSE', {});
+          fake.press('PAUSE', { customData: { stageToken: token } });
+          fake.press('QUEUE_UPDATE', { jump: 1 });
+          fake.press('QUEUE_UPDATE', { jump: -1 });
+          quietSince = nowMs() - CINEMA_AFTER_MS;
         }
       ];
 

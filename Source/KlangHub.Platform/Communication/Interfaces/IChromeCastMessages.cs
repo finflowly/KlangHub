@@ -13,8 +13,8 @@ namespace KlangHub.Communication.Interfaces
         CastMessage GetQuitApplicationMessage(string sessionId, int requestId);
 
         string ReceiverAppId { get; set; }
-        CastMessage GetPauseMessage(string chromeCastSessionId, int chromeCastMediaSessionId, int requestId, string chromeCastSource, string chromeCastDestination);
-        CastMessage GetPlayMessage(string chromeCastApplicationSessionNr, int chromeCastMediaSessionId, int v, string chromeCastSource, string chromeCastDestination);
+        CastMessage GetPauseMessage(string chromeCastSessionId, int chromeCastMediaSessionId, int requestId, string chromeCastSource, string chromeCastDestination, string? stageToken = null);
+        CastMessage GetPlayMessage(string chromeCastApplicationSessionNr, int chromeCastMediaSessionId, int v, string chromeCastSource, string chromeCastDestination, string? stageToken = null);
         CastMessage GetVolumeSetMessage(Volume volumeSetting, int requestId, string? sourceId = null, string? destinationId = null);
         CastMessage GetVolumeMuteMessage(bool muted, int requestId, string? sourceId = null, string? destinationId = null);
         CastMessage GetPongMessage();
@@ -24,7 +24,7 @@ namespace KlangHub.Communication.Interfaces
 
         CastMessage GetStageTrackMessage(KlangHub.Core.NowPlaying.StageUpdate update, string sourceId, string destinationId, string stageToken);
 
-        CastMessage GetStagePositionMessage(double position, double? duration, string sourceId, string destinationId, string stageToken);
+        CastMessage GetStagePositionMessage(double position, double? duration, string sourceId, string destinationId, string stageToken, bool? running = null);
 
         CastMessage GetStageStateMessage(bool playing, string sourceId, string destinationId, string stageToken);
     }

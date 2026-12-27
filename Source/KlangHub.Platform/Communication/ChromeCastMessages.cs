@@ -113,15 +113,18 @@ namespace KlangHub.Communication
             return GetCastMessage(message, namespaceMedia, sourceId, destinationId);
         }
 
-        public CastMessage GetPauseMessage(string sessionId, int mediaSessionId, int requestId, string sourceId, string destinationId)
+        public CastMessage GetPauseMessage(string sessionId, int mediaSessionId, int requestId, string sourceId, string destinationId, string? stageToken = null)
         {
-            return GetCastMessage(new MessagePause { type = "PAUSE", sessionId = sessionId, mediaSessionId = mediaSessionId, requestId = requestId }, namespaceMedia, sourceId, destinationId);
+            return GetCastMessage(new MessagePause { type = "PAUSE", sessionId = sessionId, mediaSessionId = mediaSessionId, requestId = requestId, customData = Handshake(stageToken) }, namespaceMedia, sourceId, destinationId);
         }
 
-        public CastMessage GetPlayMessage(string sessionId, int mediaSessionId, int requestId, string sourceId, string destinationId)
+        public CastMessage GetPlayMessage(string sessionId, int mediaSessionId, int requestId, string sourceId, string destinationId, string? stageToken = null)
         {
-            return GetCastMessage(new MessagePause { type = "PLAY", sessionId = sessionId, mediaSessionId = mediaSessionId, requestId = requestId }, namespaceMedia, sourceId, destinationId);
+            return GetCastMessage(new MessagePause { type = "PLAY", sessionId = sessionId, mediaSessionId = mediaSessionId, requestId = requestId, customData = Handshake(stageToken) }, namespaceMedia, sourceId, destinationId);
         }
+
+        private static StageHandshake? Handshake(string? stageToken)
+            => StageToken.IsUsable(stageToken) ? new StageHandshake { stageToken = stageToken!.Trim() } : null;
 
         public CastMessage GetPingMessage()
         {
@@ -182,11 +185,11 @@ namespace KlangHub.Communication
             return GetStageMessage(message, sourceId, destinationId);
         }
 
-        public CastMessage GetStagePositionMessage(double position, double? duration, string sourceId, string destinationId, string stageToken)
+        public CastMessage GetStagePositionMessage(double position, double? duration, string sourceId, string destinationId, string stageToken, bool? running = null)
         {
             RequireToken(stageToken);
 
-            var message = new MessageStagePosition { type = "position", token = stageToken.Trim(), position = position, duration = duration };
+            var message = new MessageStagePosition { type = "position", token = stageToken.Trim(), position = position, duration = duration, running = running };
             return GetStageMessage(message, sourceId, destinationId);
         }
 

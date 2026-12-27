@@ -45,6 +45,10 @@ namespace KlangHub.Comfort
         public PhonePairing Pairing { get; }
         public Func<string?> CapturedDevice { get; set; } = () => null;
 
+        public Action? EveryFewSeconds { get; set; }
+
+        private int ticks;
+
         public void Start() => timer ??= new Timer(_ => Tick(), null, 1000, 1000);
 
         private static bool IsPlaying(IDevice device) => device.GetDeviceState()
@@ -177,6 +181,8 @@ namespace KlangHub.Comfort
                 }
 
                 KeepPcRoom();
+                if (++ticks % 4 == 0)
+                    EveryFewSeconds?.Invoke();
             }
             catch (Exception ex)
             {

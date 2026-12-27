@@ -33,5 +33,7 @@ namespace KlangHub.Communication.Interfaces
         void SendStageUpdate(KlangHub.Core.NowPlaying.StageUpdate update);
 
         void SendStageState(bool playing);
+
+        void SendStagePosition(KlangHub.Core.NowPlaying.StagePosition position);
     }
 }

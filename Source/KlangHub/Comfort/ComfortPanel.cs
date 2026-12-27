@@ -301,6 +301,9 @@ namespace KlangHub.Comfort
 
         private void ShowPhone()
         {
+            if (Visible && service.PhoneAddress != null)
+                service.Pairing.KeepOpen();
+
             var text = service.PhoneAddress == null ? string.Empty : string.Format(CultureInfo.CurrentCulture,
                 Properties.Strings.Comfort_PhoneHint_Text, $"http://{service.PhoneAddress}:{PhoneServer.Port}", service.Pairing.Code);
             if (phoneNote.Text == text)
