@@ -40,6 +40,15 @@ namespace KlangHub.Application
         void OnVolumeUpdate(Volume volume);
         void ResumePlaying();
 
+        string GetDeviceId();
+        bool HasStream { get; }
+        void RequestPosition();
+        void ReloadMedia(string reason);
+        void OnPlaybackReport(KlangHub.Core.Streaming.PlaybackPhase phase, double position, double at);
+        void OnPlaybackError();
+        Action<IDevice, KlangHub.Core.Streaming.PlaybackPhase, double, double>? PlaybackReported { get; set; }
+        KlangHub.Core.Streaming.DropoutSummary Dropouts();
+
         void ResumeAfterConnectionLoss();
         DeviceEureka GetEureka();
         void StartTask(Action action);

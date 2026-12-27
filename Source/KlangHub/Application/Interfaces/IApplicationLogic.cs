@@ -29,7 +29,6 @@ namespace KlangHub.Application.Interfaces
 
         void ApplyNowPlayingOptions();
         bool WasPlaying(DiscoveredDevice discoveredDevice);
-        void ClearMp3Buffer();
         void SaveSettings();
         void SetRecordingDevice(AudioCaptureDevice? recordingDevice);
     }

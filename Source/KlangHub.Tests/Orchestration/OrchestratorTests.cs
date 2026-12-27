@@ -87,19 +87,5 @@ namespace KlangHub.Tests.Orchestration
 
             Assert.Same(device, removed);
         }
-
-        [Fact]
-        public void OnRecordingDataAvailable_forwards_wav_data_unencoded()
-        {
-            var devices = Substitute.For<IDevices>();
-            var orch = NewOrchestrator(devices: devices);
-            orch.SetStreamFormat(SupportedStreamFormat.Wav);
-            devices.ClearReceivedCalls();
-
-            var data = new byte[] { 1, 2, 3, 4 };
-            orch.OnRecordingDataAvailable(new AudioFrame(data, 44100, 16, 2));
-
-            devices.Received(1).OnRecordingDataAvailable(data, Arg.Any<AudioFormat>(), Arg.Any<int>(), SupportedStreamFormat.Wav);
-        }
     }
 }

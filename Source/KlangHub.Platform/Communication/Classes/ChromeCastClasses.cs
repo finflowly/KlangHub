@@ -113,9 +113,10 @@ namespace KlangHub.Communication.Classes
     public class MediaStatus
     {
         public int mediaSessionId { get; set; }
-        public int playbackRate { get; set; }
+        public double playbackRate { get; set; }
         public string playerState { get; set; } = null!;
-        public float currentTime { get; set; }
+        public string? idleReason { get; set; }
+        public double currentTime { get; set; }
         public int supportedMediaCommands { get; set; }
         public Volume volume { get; set; } = null!;
         public List<object> activeTrackIds { get; set; } = null!;

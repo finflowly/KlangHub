@@ -39,6 +39,10 @@ namespace KlangHub.Application.Orchestration
             deviceStatusTimer = deviceStatusTimerIn;
             logger = loggerIn;
             chromecastSink = new ChromecastAudioSink(devicesIn, loggerIn);
+            chromecastSink.FormatOverride = d => SpeakerPrefs.GetFormat(d.GetDeviceId());
+            chromecastSink.Playout.TrimSeconds = id => SpeakerPrefs.GetDelayMs(id) / 1000.0;
+            chromecastSink.Playout.StartDelay = id => SpeakerPrefs.GetStartDelay(id);
+            chromecastSink.Playout.RememberStartDelay = (id, seconds) => SpeakerPrefs.SetStartDelay(id, seconds);
             audioSinks = new IAudioSink[] { chromecastSink };
             devices.SetCallback(RaiseDeviceAdded);
             devices.SetRemoveCallback(RaiseDeviceRemoved);
@@ -79,6 +83,32 @@ namespace KlangHub.Application.Orchestration
         public void StartStatusPolling()
         {
             deviceStatusTimer.StartPollingDevice(devices.OnGetStatus);
+            syncTimer ??= new Timer(_ => TickPlayout(), null, SyncInterval, SyncInterval);
+        }
+
+        private static readonly TimeSpan SyncInterval = TimeSpan.FromSeconds(2);
+        private Timer? syncTimer;
+        private int ticking;
+
+        public RoomPlayout Playout => chromecastSink.Playout;
+
+        private void TickPlayout()
+        {
+            if (Interlocked.Exchange(ref ticking, 1) != 0)
+                return;
+
+            try
+            {
+                chromecastSink.Playout.Tick();
+            }
+            catch (Exception ex)
+            {
+                logger.Log(ex, "Orchestrator.TickPlayout");
+            }
+            finally
+            {
+                Volatile.Write(ref ticking, 0);
+            }
         }
 
         public void StartRestApi(Action restartRecording)
@@ -113,8 +143,6 @@ namespace KlangHub.Application.Orchestration
             foreach (var sink in audioSinks)
                 sink.Write(frame);
         }
-
-        public void ClearMp3Buffer() => chromecastSink.ClearEncoder();
 
         public void SetStreamFormat(SupportedStreamFormat formatIn) => chromecastSink.SetStreamFormat(formatIn);
 
@@ -202,6 +230,7 @@ namespace KlangHub.Application.Orchestration
 
         public void StopAndDisposeStreaming()
         {
+            syncTimer?.Dispose();
             restApi.Dispose();
             streamingRequestListener?.StopListening();
             streamingRequestListener?.Dispose();

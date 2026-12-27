@@ -20,7 +20,7 @@ namespace KlangHub.Application
         private bool StartLastUsedDevices;
         private IMainForm mainForm = null!;
         private IApplicationLogic applicationLogic = null!;
-        private readonly ApplicationBuffer applicationBuffer = new ApplicationBuffer();
+        public int ExtraBufferInSeconds { get; private set; } = KlangHub.Core.Models.RecommendedDefaults.ExtraBufferSeconds;
         private readonly ILogger logger = null!;
         private bool isMuted;
         private List<string> ignoreIpAddresses = null!;
@@ -269,14 +269,13 @@ namespace KlangHub.Application
 
         public void Stop(bool changeUserMode = false)
         {
-            if (deviceList == null || applicationBuffer == null)
+            if (deviceList == null)
                 return;
 
             foreach (var device in Snapshot())
             {
                 device.Stop(changeUserMode);
             }
-            applicationBuffer.ClearBuffer();
         }
 
         public void Start()
@@ -290,39 +289,21 @@ namespace KlangHub.Application
             }
         }
 
-        public void AddStreamingConnection(Socket socket, string httpRequest, SupportedStreamFormat streamFormatIn)
+        public IDevice? AddStreamingConnection(Socket socket, string httpRequest, Func<IDevice, SupportedStreamFormat> formatFor)
         {
-            if (deviceList == null || socket == null || applicationBuffer == null)
-                return;
+            if (deviceList == null || socket == null)
+                return null;
 
             var remoteAddress = ((IPEndPoint)socket.RemoteEndPoint!).Address.ToString();
             foreach (var device in Snapshot())
             {
-                if (device.AddStreamingConnection(remoteAddress, socket, streamFormatIn))
-                {
-                    applicationBuffer.SendStartupBuffer(device, streamFormatIn);
-                    return;
-                }
+                if (device.AddStreamingConnection(remoteAddress, socket, formatFor(device)))
+                    return device;
             }
 
             logger?.Log($"Streaming: no device claims the caller {remoteAddress} - hanging up.");
             socket.Close();
-        }
-
-        public void OnRecordingDataAvailable(byte[] dataToSend, AudioFormat format, int reduceLagThreshold, SupportedStreamFormat streamFormat)
-        {
-            if (deviceList == null || dataToSend == null || applicationBuffer == null)
-                return;
-
-            if (applicationBuffer.IsStartBufferSend())
-            {
-                foreach (var device in Snapshot())
-                {
-                    device.OnRecordingDataAvailable(dataToSend, format, reduceLagThreshold, streamFormat);
-                }
-            }
-
-            applicationBuffer.AddToBuffer(dataToSend, format, reduceLagThreshold, streamFormat);
+            return null;
         }
 
         public void OnGetStatus()
@@ -380,7 +361,7 @@ namespace KlangHub.Application
 
             AutoStart = settingsIn.AutoStartDevices ?? false;
             StartLastUsedDevices = settingsIn.StartLastUsedDevices ?? false;
-            applicationBuffer.SetExtraBufferInSeconds(settingsIn.ExtraBufferInSeconds ?? KlangHub.Core.Models.RecommendedDefaults.ExtraBufferSeconds);
+            ExtraBufferInSeconds = settingsIn.ExtraBufferInSeconds ?? KlangHub.Core.Models.RecommendedDefaults.ExtraBufferSeconds;
         }
 
         public void Dispose()
@@ -436,7 +417,7 @@ namespace KlangHub.Application
 
         public void SetExtraBufferInSeconds(int bufferInSeconds)
         {
-            applicationBuffer.SetExtraBufferInSeconds(bufferInSeconds);
+            ExtraBufferInSeconds = bufferInSeconds;
         }
 
         private bool IsGroupStatusBlank(IDevice deviceIn)

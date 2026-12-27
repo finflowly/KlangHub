@@ -78,8 +78,6 @@ namespace KlangHub.Application
 
         public void OnRecordingDataAvailable(AudioFrame frame) => orchestrator.OnRecordingDataAvailable(frame);
 
-        public void ClearMp3Buffer() => orchestrator.ClearMp3Buffer();
-
         private void OnDeviceAdded(IDevice deviceIn)
         {
             if (deviceIn == null || mainForm == null)
@@ -400,7 +398,7 @@ namespace KlangHub.Application
 
         public string GetStreamTitle() => orchestrator.GetStreamTitle();
 
-        public CastMediaMetadata GetStreamMediaInfo()
+        public CastMediaMetadata GetStreamMediaInfo(string deviceId)
         {
             var track = nowPlaying.Cascade.Current;
 
@@ -424,7 +422,7 @@ namespace KlangHub.Application
                 Subtitle = subtitle,
                 Album = album,
                 ImageUrl = StageCoverUrl() ?? string.Empty,
-                ContentType = StreamCodec.ContentType(orchestrator.GetStreamFormat())
+                ContentType = StreamCodec.ContentType(SpeakerPrefs.GetFormat(deviceId) ?? orchestrator.GetStreamFormat())
             };
         }
 
