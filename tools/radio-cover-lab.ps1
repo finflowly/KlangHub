@@ -38,7 +38,7 @@ if ($Live) {
 }
 
 try {
-    & $dotnet test $project
+    & $dotnet test --project $project
     exit $LASTEXITCODE
 } finally {
     Remove-Item Env:\KLANGHUB_COVER_LAB_LIVE -ErrorAction SilentlyContinue

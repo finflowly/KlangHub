@@ -13,7 +13,7 @@
 
 ## Checks
 
-- [ ] `dotnet test Source/KlangHub.Tests/KlangHub.Tests.csproj` is green.
+- [ ] `dotnet test --project Source/KlangHub.Tests/KlangHub.Tests.csproj` is green.
 - [ ] A test covers the change, and it was red for the right reason first.
 - [ ] The build is warning-free — production and tests.
 - [ ] New user-facing text is in **all 24** `Strings*.resx` files.

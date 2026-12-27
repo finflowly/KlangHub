@@ -129,7 +129,7 @@ Windows SDK target is needed for the Windows now-playing API.
 
 ```
 dotnet build Source/KlangHub.sln -c Release
-dotnet test Source/KlangHub.Tests/KlangHub.Tests.csproj
+dotnet test --project Source/KlangHub.Tests/KlangHub.Tests.csproj
 ```
 
 The installer is a self-contained publish plus Inno Setup:

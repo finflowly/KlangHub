@@ -65,7 +65,7 @@ Namen dessen, der gemessen hat: „reported from real hardware" statt „X hat b
 ```powershell
 tools\check-no-private-data.ps1           # Arbeitsbaum
 tools\check-no-private-data.ps1 -History  # jeder Blob und jeder Commit-Autor. Dauert.
-& "$env:USERPROFILE\.dotnet\dotnet.exe" test Source/KlangHub.Tests/KlangHub.Tests.csproj
+& "$env:USERPROFILE\.dotnet\dotnet.exe" test --project Source/KlangHub.Tests/KlangHub.Tests.csproj
 ```
 
 **`-History` ist der wichtige Lauf.** Alle anderen Schichten sehen nur den *aktuellen* Stand. Genau
@@ -106,7 +106,7 @@ so am 2026-09-05 heraus.
 **Falle:** `dotnet` im PATH ist eine reine Runtime **ohne SDK**. Das SDK liegt benutzerlokal:
 
 ```powershell
-& "$env:USERPROFILE\.dotnet\dotnet.exe" test Source/KlangHub.Tests/KlangHub.Tests.csproj
+& "$env:USERPROFILE\.dotnet\dotnet.exe" test --project Source/KlangHub.Tests/KlangHub.Tests.csproj
 & "$env:USERPROFILE\.dotnet\dotnet.exe" build Source/KlangHub/KlangHub.csproj -c Release
 ```
 

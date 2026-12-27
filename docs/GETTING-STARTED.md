@@ -10,7 +10,7 @@ Windows SDK target is required for `Windows.Media.Control`, the now-playing sess
 
 ```
 dotnet build Source/KlangHub.sln -c Release
-dotnet test  Source/KlangHub.Tests/KlangHub.Tests.csproj
+dotnet test --project Source/KlangHub.Tests/KlangHub.Tests.csproj
 ```
 
 The test run is fast (seconds, not minutes) and is the normal way to check that a change is sound.

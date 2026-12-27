@@ -133,7 +133,7 @@ Windows.
 
 ```
 dotnet build Source/KlangHub.sln -c Release
-dotnet test Source/KlangHub.Tests/KlangHub.Tests.csproj
+dotnet test --project Source/KlangHub.Tests/KlangHub.Tests.csproj
 ```
 
 Das Setup-Programm entsteht aus einem self-contained Publish plus Inno Setup:

@@ -58,7 +58,7 @@ Erst wenn alle sechs Punkte stimmen, sind die drei Schritte fällig:
 1. Die Ausnahme in `.gitignore` ergänzen (`!docs/assets/<datei>.png`).
 2. Den Pfad in die Erlaubnislisten in `RepositoryPrivacyTests.cs` und `tools/check-no-private-data.ps1`
    aufnehmen.
-3. `& "$env:USERPROFILE\.dotnet\dotnet.exe" test Source/KlangHub.Tests/KlangHub.Tests.csproj`
+3. `& "$env:USERPROFILE\.dotnet\dotnet.exe" test --project Source/KlangHub.Tests/KlangHub.Tests.csproj`
    laufen lassen. Grün heißt: die Prüfkette kennt das Bild jetzt. Sie hat es nicht *angesehen* —
    das bleibt Schritt 0 und ist von Hand zu tun.
 

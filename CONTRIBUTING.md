@@ -41,7 +41,7 @@ lokale Wortliste heran, die außerhalb des Repositories liegt und niemals hinein
 
 ```powershell
 tools\check-no-private-data.ps1
-dotnet test Source/KlangHub.Tests/KlangHub.Tests.csproj
+dotnet test --project Source/KlangHub.Tests/KlangHub.Tests.csproj
 ```
 
 Gepusht wird nur auf ausdrückliche Ansage des Maintainers.
