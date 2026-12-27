@@ -50,6 +50,13 @@ namespace KlangHub.Classes
             SetWindowPos(hwnd, IntPtr.Zero, 0, 0, 0, 0, SWP_NOMOVE | SWP_NOSIZE | SWP_NOZORDER | SWP_FRAMECHANGED);
         }
 
+        public static void RoundCorners(IntPtr hwnd, Color edge)
+        {
+            int round = 2, border = ToColorRef(edge);
+            DwmSetWindowAttribute(hwnd, 33, ref round, sizeof(int));
+            DwmSetWindowAttribute(hwnd, DWMWA_BORDER_COLOR, ref border, sizeof(int));
+        }
+
         private static int ToColorRef(Color c) => c.R | (c.G << 8) | (c.B << 16);
 
         [DllImport("uxtheme.dll", CharSet = CharSet.Unicode)]

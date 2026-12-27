@@ -1,9 +1,9 @@
-﻿using System.ComponentModel;
+using System;
+using System.ComponentModel;
 using System.Drawing;
-using System.Drawing.Drawing2D;
-using System.Drawing.Text;
 using System.Windows.Forms;
 using KlangHub.Classes;
+using KlangHub.Look;
 
 namespace KlangHub.UserControls
 {
@@ -13,10 +13,7 @@ namespace KlangHub.UserControls
         public string Caption { get; set; } = string.Empty;
 
         [DesignerSerializationVisibility(DesignerSerializationVisibility.Hidden)]
-        public string Subcaption { get; set; } = string.Empty;
-
-        [DesignerSerializationVisibility(DesignerSerializationVisibility.Hidden)]
-        public Color OuterColor { get; set; } = Theme.Ink;
+        public Glyph Glyph { get; set; }
 
         public CardPanel()
         {
@@ -28,22 +25,15 @@ namespace KlangHub.UserControls
         protected override void OnPaint(PaintEventArgs e)
         {
             var g = e.Graphics;
-            g.SmoothingMode = SmoothingMode.AntiAlias;
-            g.TextRenderingHint = TextRenderingHint.ClearTypeGridFit;
-            Theme.PaintBackdrop(g, this, blurDivisor: 6, veilScale: 0.82f);
+            float s = Ui.Scale(this);
+            Ui.Smooth(g);
+            g.Clear(Theme.Ink);
 
-            var body = new RectangleF(2.5f, 2.5f, Width - 5f, Height - 6f);
-            Theme.DrawSoftShadow(g, body, Theme.RadCard, 3f, 40);
-            Theme.FillGlass(g, body, Theme.RadCard, Theme.Surface, Color.FromArgb(150, Theme.LineHi));
-
-            if (!string.IsNullOrEmpty(Caption))
-            {
-                Theme.DrawTrackedLabel(g, Caption.ToUpperInvariant(), Theme.Label, Theme.Amber,
-                    Padding.Left, 16f, 1.6f);
-                if (!string.IsNullOrEmpty(Subcaption))
-                    using (var b = new SolidBrush(Theme.Slate))
-                        g.DrawString(Subcaption, Theme.Small, b, Padding.Left - 2f, 32f);
-            }
+            var body = new RectangleF(0.5f, 0.5f, Width - 1f, Height - 1f);
+            Theme.FillRounded(g, body, Theme.RadCard * s, Theme.Surface);
+            Theme.DrawRounded(g, body, Theme.RadCard * s, Theme.Line);
+            Ui.Text(g, Caption, Ui.Font(this, Face.Display, 18f), Theme.Ivory,
+                    new Rectangle(Padding.Left, Ui.Px(this, 16), Width - Padding.Horizontal, Ui.Px(this, 28)));
         }
     }
 
@@ -54,7 +44,7 @@ namespace KlangHub.UserControls
             Dock = DockStyle.Top;
             Height = 1;
             Margin = new Padding(0);
-            BackColor = Theme.Blend(Theme.Surface, Theme.Line, 0.55f);
+            BackColor = Theme.Line;
         }
     }
 
@@ -62,6 +52,9 @@ namespace KlangHub.UserControls
     {
         [DesignerSerializationVisibility(DesignerSerializationVisibility.Hidden)]
         public bool Focused2 { get; set; }
+
+        [DesignerSerializationVisibility(DesignerSerializationVisibility.Hidden)]
+        public float Radius { get; set; } = Theme.RadControl;
 
         public FieldFrame()
         {
@@ -74,11 +67,12 @@ namespace KlangHub.UserControls
         protected override void OnPaint(PaintEventArgs e)
         {
             var g = e.Graphics;
-            g.SmoothingMode = SmoothingMode.AntiAlias;
-            g.Clear(Theme.Surface);
+            float radius = Radius * Ui.Scale(this);
+            Ui.Smooth(g);
+            g.Clear(Ui.Behind(this));
             var r = new RectangleF(0.5f, 0.5f, Width - 1f, Height - 1f);
-            Theme.FillRounded(g, r, Theme.RadControl, Theme.Ink2);
-            Theme.DrawRounded(g, r, Theme.RadControl, Focused2 ? Theme.Amber : Theme.Line);
+            Theme.FillRounded(g, r, radius, Theme.Ink2);
+            Theme.DrawRounded(g, r, radius, Focused2 ? Theme.Amber : Theme.Line);
         }
     }
 }

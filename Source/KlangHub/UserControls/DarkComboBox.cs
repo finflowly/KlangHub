@@ -121,9 +121,9 @@ namespace KlangHub.UserControls
             g.SmoothingMode = SmoothingMode.AntiAlias;
 
             var button = DropDownButtonBounds;
-            var btn = Rectangle.FromLTRB(Math.Max(0, button.Left - 4), 0, Width, Height);
+            var btn = Rectangle.FromLTRB(Math.Max(0, button.Left - (DropDownStyle == ComboBoxStyle.DropDownList ? 10 : 4)), 0, Width, Height);
             using (var b = new SolidBrush(Theme.Ink2)) g.FillRectangle(b, btn);
-            int cx = button.Left + button.Width / 2, cy = Height / 2;
+            int cx = button.Left + button.Width / 2 - (DropDownStyle == ComboBoxStyle.DropDownList ? 6 : 0), cy = Height / 2;
             using (var pen = new Pen(Theme.Amber, 1.7f) { StartCap = LineCap.Round, EndCap = LineCap.Round, LineJoin = LineJoin.Round })
                 g.DrawLines(pen, new[] { new PointF(cx - 4.5f, cy - 2.2f), new PointF(cx, cy + 2.8f), new PointF(cx + 4.5f, cy - 2.2f) });
 

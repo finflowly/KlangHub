@@ -327,16 +327,19 @@
     <value>Developed in the Matrix by Neo &amp; Trinity · 2026</value>
   </data>
   <data name="Label_Section_Sound_Text" xml:space="preserve">
-    <value>HANGPROFIL &amp; KAPCSOLAT</value>
+    <value>Hangprofil és kapcsolat</value>
   </data>
   <data name="Label_Section_Behavior_Text" xml:space="preserve">
-    <value>MŰKÖDÉS &amp; KÉNYELEM</value>
+    <value>Működés és kényelem</value>
   </data>
   <data name="Label_RoomSummarySubtitle_Text" xml:space="preserve">
     <value>{0} · streamel az egész otthonba</value>
   </data>
   <data name="Label_RoomSummaryTitle_Text" xml:space="preserve">
     <value>Eszközök a hálózatodon</value>
+  </data>
+  <data name="Stage_PlayingOn_Text" xml:space="preserve">
+    <value>{1} eszközből {0} szól</value>
   </data>
   <data name="Label_RoomSummaryPlayingOne_Text" xml:space="preserve">
     <value>1 szól</value>
@@ -366,7 +369,7 @@
     <value>Eszközök keresése…</value>
   </data>
   <data name="Card_Subtitle_Group_Text" xml:space="preserve">
-    <value>Multiroom · {0}</value>
+    <value>Multiroom, {0}</value>
   </data>
   <data name="Card_Subtitle_Device_Text" xml:space="preserve">
     <value>Cast eszköz</value>
@@ -378,7 +381,7 @@
     <value>néma</value>
   </data>
   <data name="Popup_SpeakerOptions_Text" xml:space="preserve">
-    <value>HANGSZÓRÓ BEÁLLÍTÁSAI</value>
+    <value>Hangszóró beállításai</value>
   </data>
   <data name="Popup_Room_Text" xml:space="preserve">
     <value>Szoba</value>
@@ -411,7 +414,7 @@
     <value>Szobák szerint</value>
   </data>
   <data name="Label_Section_Receiver_Text" xml:space="preserve">
-    <value>CAST-VEVŐ</value>
+    <value>Cast-vevő</value>
   </data>
   <data name="Label_ReceiverAppId_Text" xml:space="preserve">
     <value>Alkalmazásazonosító</value>
@@ -453,7 +456,7 @@
     <value>Erősítse meg az eszközön</value>
   </data>
   <data name="Label_Section_NowPlaying_Text" xml:space="preserve">
-    <value>MI SZÓL ÉPPEN</value>
+    <value>Mi szól éppen</value>
   </data>
   <data name="Check_ReadFileTags_Text" xml:space="preserve">
     <value>Címek olvasása a zenefájlból</value>

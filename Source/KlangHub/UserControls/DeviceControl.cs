@@ -2,8 +2,6 @@
 using System.Collections.Generic;
 using System.Linq;
 using System.Drawing;
-using System.Drawing.Drawing2D;
-using System.Drawing.Text;
 using System.Threading.Tasks;
 using System.Windows.Forms;
 using KlangHub.Core.Casting;
@@ -11,6 +9,7 @@ using KlangHub.Application;
 using KlangHub.Classes;
 using KlangHub.Communication;
 using KlangHub.Communication.Classes;
+using KlangHub.Look;
 
 namespace KlangHub.UserControls
 {
@@ -30,12 +29,10 @@ namespace KlangHub.UserControls
         private DateTime? playingSince;
 
         private readonly System.Windows.Forms.Timer uiTimer;
-        private readonly float[] meterTargets = new float[11];
-        private readonly float[] meterHeights = new float[11];
-        private readonly Random rnd = new Random();
 
         private Rectangle playRect, muteRect, sliderRect, overflowRect, cardRect;
-        private Rectangle meterBand, timeBand;
+        private Rectangle iconRect, percentRect, statusBand, waveBand, timeBand;
+        private int lineY;
         private bool draggingVolume;
         private bool hovering;
         private Point mouseDownAt;
@@ -54,7 +51,6 @@ namespace KlangHub.UserControls
             catch (InvalidOperationException) { session = null; }
             descriptor = session?.Device;
 
-            for (int i = 0; i < meterHeights.Length; i++) { meterHeights[i] = 0.15f; meterTargets[i] = 0.15f; }
             maxVolume = SpeakerPrefs.GetMaxVolume(descriptor?.Id);
 
             if (session != null)
@@ -169,153 +165,131 @@ namespace KlangHub.UserControls
         {
             if (IsDisposed) return;
             PollForModel();
-            bool playing = state == PlaybackState.Playing || state == PlaybackState.Buffering;
-            if (playing)
-            {
-                for (int i = 0; i < meterHeights.Length; i++)
-                {
-                    if (Math.Abs(meterHeights[i] - meterTargets[i]) < 0.05f)
-                        meterTargets[i] = 0.2f + (float)rnd.NextDouble() * 0.8f;
-                    meterHeights[i] += (meterTargets[i] - meterHeights[i]) * 0.35f;
-                }
-                Invalidate(meterBand.IsEmpty ? ClientRectangle : meterBand);
-                if (!timeBand.IsEmpty) Invalidate(timeBand);
-            }
-            else
-            {
-                bool changed = false;
-                for (int i = 0; i < meterHeights.Length; i++)
-                    if (meterHeights[i] > 0.16f) { meterHeights[i] += (0.15f - meterHeights[i]) * 0.3f; changed = true; }
-                if (changed) Invalidate(meterBand.IsEmpty ? ClientRectangle : meterBand);
-            }
+            if (!IsPlaying || !Visible) return;
+            Invalidate(waveBand);
+            if (!timeBand.IsEmpty) Invalidate(timeBand);
+        }
+
+        private bool IsFault => state is PlaybackState.Error or PlaybackState.ReceiverUnavailable
+                                      or PlaybackState.ReceiverNotFound or PlaybackState.ReceiverIdInvalid;
+
+        private bool IsArriving => state is PlaybackState.Connecting or PlaybackState.Loading or PlaybackState.AwaitingApproval;
+
+        private void Arrange()
+        {
+            int pad = Ui.Px(this, 18), icon = Ui.Px(this, 44), button = Ui.Px(this, 48);
+            cardRect = new Rectangle(0, 0, Width, Height);
+            iconRect = new Rectangle(pad, pad + (button - icon) / 2, icon, icon);
+            playRect = new Rectangle(Width - pad - button, pad, button, button);
+            waveBand = new Rectangle(pad, playRect.Bottom + Ui.Px(this, 14), Width - 2 * pad, Ui.Px(this, 30));
+            statusBand = new Rectangle(pad, waveBand.Bottom + Ui.Px(this, 10), Width - 2 * pad, Ui.Px(this, 20));
+
+            int row = Ui.Px(this, 32), top = Height - Ui.Px(this, 10) - row;
+            lineY = top - Ui.Px(this, 8);
+            muteRect = new Rectangle(pad - Ui.Px(this, 4), top, Ui.Px(this, 28), row);
+            overflowRect = new Rectangle(Width - pad - Ui.Px(this, 20), top, Ui.Px(this, 28), row);
+            percentRect = new Rectangle(overflowRect.Left - Ui.Px(this, 62), top, Ui.Px(this, 56), row);
+            int left = muteRect.Right + Ui.Px(this, 14);
+            sliderRect = new Rectangle(left, top + row / 2 - Ui.Px(this, 5),
+                                       Math.Max(Ui.Px(this, 40), percentRect.Left - Ui.Px(this, 10) - left), Ui.Px(this, 10));
+        }
+
+        protected override void OnSizeChanged(EventArgs e)
+        {
+            base.OnSizeChanged(e);
+            Arrange();
         }
 
         protected override void OnPaint(PaintEventArgs e)
         {
             var g = e.Graphics;
-            g.SmoothingMode = SmoothingMode.AntiAlias;
-            g.TextRenderingHint = TextRenderingHint.ClearTypeGridFit;
+            float s = Ui.Scale(this);
+            bool playing = IsPlaying, fault = IsFault;
+            Ui.Smooth(g);
+            g.Clear(Theme.Ink);
 
-            Theme.PaintBackdrop(g, this, blurDivisor: 5, veilScale: 0.78f);
+            var card = new RectangleF(0.5f, 0.5f, Width - 1f, Height - 1f);
+            Theme.FillRounded(g, card, Theme.RadCard * s, playing ? Theme.Playing : hovering ? Theme.Raised : Theme.Surface);
+            Theme.DrawRounded(g, card, Theme.RadCard * s,
+                              playing ? Theme.PlayingEdge : fault ? Theme.FaultEdge : hovering ? Theme.LineHi : Theme.Line);
 
-            bool playing = state == PlaybackState.Playing || state == PlaybackState.Buffering;
-            bool error = state is PlaybackState.Error or PlaybackState.ReceiverUnavailable
-                                or PlaybackState.ReceiverNotFound or PlaybackState.ReceiverIdInvalid;
-            bool group = descriptor?.IsGroup == true;
-            cardRect = new Rectangle(4, 3, Width - 9, Height - 9);
-            var cardF = new RectangleF(cardRect.X, cardRect.Y, cardRect.Width, cardRect.Height);
+            Theme.FillRounded(g, iconRect, 14 * s, Theme.Ink2);
+            float inset = 10 * s;
+            Glyphs.Draw(g, DeviceLook.Of(deviceName, model ?? descriptor?.Model, IsGroup), RectangleF.Inflate(iconRect, -inset, -inset),
+                        playing ? Theme.Amber : Theme.Slate);
 
-            if (playing)
-            {
-                using var glow = new GraphicsPath();
-                glow.AddPath(Theme.RoundedRect(RectangleF.Inflate(cardF, 2, 2), Theme.RadCard), false);
-                using var gb = new PathGradientBrush(glow) { CenterColor = Color.FromArgb(60, Theme.Amber), SurroundColors = new[] { Color.FromArgb(0, Theme.Amber) } };
-                g.FillPath(gb, glow);
-            }
+            DrawTitle(g);
+            DrawPlayButton(g, playing, s);
+            Ui.Wave(g, waveBand, playing, s);
+            DrawStatus(g, playing, fault, s);
 
-            Color surface = playing ? Theme.Blend(Theme.Surface, Theme.Amber, 0.05f) : hovering ? Theme.Raised : Theme.Surface;
-            Color borderCol = playing ? Color.FromArgb(170, Theme.Amber) : error ? Color.FromArgb(110, Theme.Ember)
-                : hovering ? Color.FromArgb(190, Theme.LineHi) : Color.FromArgb(150, Theme.LineHi);
-            int alpha = playing ? Theme.GlassAlpha + 26 : hovering ? Theme.GlassAlpha - 12 : Theme.GlassAlpha;
-            Theme.DrawSoftShadow(g, cardF, Theme.RadCard, hovering ? 4f : 3f, hovering ? 60 : 46);
-            Theme.FillGlass(g, cardF, Theme.RadCard, surface, borderCol, alpha);
+            using (var line = new Pen(playing ? Theme.Blend(Theme.PlayingEdge, Theme.Playing, 0.5f) : Theme.Line))
+                g.DrawLine(line, waveBand.Left, lineY, waveBand.Right, lineY);
 
-            var accent = playing ? Theme.Amber : error ? Theme.Ember : Color.Transparent;
-            if (accent != Color.Transparent)
-            {
-                using var ab = new SolidBrush(accent);
-                using var ap = Theme.RoundedRect(new RectangleF(cardF.X + 1, cardF.Y + 10, 3, cardF.Height - 20), 1.5f);
-                g.FillPath(ab, ap);
-            }
+            float mark = 20 * s;
+            Glyphs.Draw(g, muted ? Glyph.Muted : Glyph.Volume, Centred(muteRect, mark), muted ? Theme.Amber : Theme.Slate);
+            Ui.Slider(g, sliderRect, Math.Min(volume, maxVolume) / 100f, muted ? Theme.Slate2 : Theme.Amber, s, maxVolume / 100f);
+            Ui.Text(g, muted ? Properties.Strings.Card_Muted_Text : volume + " %", Ui.Font(this, Face.Text, 13f),
+                    muted ? Theme.Amber : Theme.Slate, percentRect, Ui.Right);
+            Glyphs.Draw(g, Glyph.More, Centred(overflowRect, mark), hovering ? Theme.Ivory : Theme.Slate);
 
-            int padL = cardRect.Left + Theme.PadCard, padR = cardRect.Right - Theme.PadCard;
-            int cardTop = cardRect.Top, cardBottom = cardRect.Bottom;
+            if (Focused && ShowFocusCues) Theme.DrawFocusRing(g, card, Theme.RadCard * s);
+        }
 
-            bool connecting = state is PlaybackState.Connecting or PlaybackState.Loading or PlaybackState.AwaitingApproval;
-            Color dotColor = playing || connecting ? Theme.Amber : error ? Theme.Ember : Theme.Blue;
-            Color labelColor = playing || connecting ? Theme.Amber : error ? Theme.Ember : Theme.Blend(Theme.Slate, Theme.Ivory, 0.35f);
-            string statusLabel = StatusWord(state);
-            int dotY = cardTop + 18;
-            using (var db = new SolidBrush(dotColor)) g.FillEllipse(db, padL, dotY - 4, 8, 8);
-            if (playing || connecting) DrawGlowDot(g, padL + 4, dotY, Theme.Amber);
-            DrawText(g, statusLabel, Theme.Label, labelColor, padL + 15, dotY - 8);
-            float statusRight = padL + 15 + g.MeasureString(statusLabel, Theme.Label).Width;
+        private static RectangleF Centred(Rectangle r, float size)
+            => new(r.X + (r.Width - size) / 2f, r.Y + (r.Height - size) / 2f, size, size);
 
-            string pillText = group ? KlangHub.Properties.Strings.Card_Pill_Group_Text
-                : playing ? Theme.CurrentFormatLabel
-                : connecting ? KlangHub.Properties.Strings.Card_Pill_Connecting_Text
-                : state is PlaybackState.ReceiverUnavailable or PlaybackState.ReceiverNotFound
-                        or PlaybackState.ReceiverIdInvalid ? KlangHub.Properties.Strings.Card_Pill_CheckAppId_Text
-                : error ? KlangHub.Properties.Strings.Card_Pill_Reconnect_Text
-                : KlangHub.Properties.Strings.Card_Pill_Ready_Text;
-            Color pillFg = playing || connecting ? Theme.Amber : error ? Theme.Ember
-                : group ? Theme.Blend(Theme.Slate, Theme.Ivory, 0.35f) : Theme.Slate;
-            Color? pillTint = playing ? Theme.Amber : error ? Theme.Ember : (Color?)null;
-            DrawPill(g, pillText, pillFg, pillTint, padR, dotY, padR - statusRight - 10);
+        private void DrawTitle(Graphics g)
+        {
+            int left = iconRect.Right + Ui.Px(this, 14), width = playRect.Left - Ui.Px(this, 12) - left;
+            var sub = Subtitle();
+            var name = new Rectangle(left, playRect.Top, width, sub.Length > 0 ? Ui.Px(this, 27) : playRect.Height);
+            Ui.Text(g, deviceName, Ui.Font(this, Face.Display, 18f), Theme.Ivory, name);
+            if (sub.Length > 0)
+                Ui.Text(g, sub, Ui.Font(this, Face.Text, 13f), Theme.Slate,
+                        new Rectangle(left, name.Bottom, width, Ui.Px(this, 20)));
+        }
 
-            int icoSize = 36, icoY = cardTop + 40;
-            DrawDeviceIcon(g, new Rectangle(padL, icoY, icoSize, icoSize), playing);
-            int nameX = padL + icoSize + 12;
+        private void DrawStatus(Graphics g, bool playing, bool fault, float s)
+        {
+            var color = playing || IsArriving ? Theme.Amber : fault ? Theme.Ember : Theme.Slate;
+            var font = Ui.Font(this, Face.Text, 13f);
+            var side = string.Empty;
+            timeBand = Rectangle.Empty;
             if (playingSince.HasValue)
             {
                 var span = DateTime.Now - playingSince.Value;
-                string t = span.TotalHours >= 1 ? span.ToString(@"h\:mm\:ss") : span.ToString(@"mm\:ss");
-                var sz = g.MeasureString(t, Theme.Data);
-                DrawText(g, t, Theme.Data, Theme.Slate, padR - sz.Width, icoY + 3);
-                timeBand = new Rectangle((int)(padR - sz.Width) - 2, icoY, (int)sz.Width + 6, 24);
+                side = span.TotalHours >= 1 ? span.ToString(@"h\:mm\:ss") : span.ToString(@"m\:ss");
+                int width = Ui.Px(this, 70);
+                timeBand = new Rectangle(statusBand.Right - width, statusBand.Y, width, statusBand.Height);
+                Ui.Text(g, side, font, Theme.Slate, timeBand, Ui.Right);
             }
-            else timeBand = Rectangle.Empty;
-            DrawText(g, deviceName, Theme.Name, Theme.Ivory, nameX, icoY - 2);
-            string sub = Subtitle();
-            if (!string.IsNullOrEmpty(sub))
+            else if (fault)
             {
-                var room = Room;
-                float subX = nameX;
-                if (!string.IsNullOrWhiteSpace(room))
-                {
-                    RoomPresets.DrawIcon(g, new RectangleF(nameX, icoY + 22, 14, 14),
-                                         room, playing ? Theme.Amber : Theme.Slate);
-                    subX += 19;
-                }
-                DrawText(g, sub, Theme.Small, Theme.Slate, subX, icoY + 22);
+                side = state == PlaybackState.Error
+                    ? KlangHub.Properties.Strings.Card_Pill_Reconnect_Text
+                    : KlangHub.Properties.Strings.Card_Pill_CheckAppId_Text;
             }
 
-            int meterY = cardTop + 90, meterH = 18, barW = 4, gap = 3, meterX = padL;
-            for (int i = 0; i < meterHeights.Length; i++)
-            {
-                float h = Math.Max(3, meterHeights[i] * meterH);
-                var r = new RectangleF(meterX + i * (barW + gap), meterY + (meterH - h), barW, h);
-                using var bb = new SolidBrush(playing ? Theme.Blend(Theme.AmberDim, Theme.Amber, meterHeights[i]) : Theme.MeterOff);
-                using var bp = Theme.RoundedRect(r, 1.5f);
-                g.FillPath(bb, bp);
-            }
-            meterBand = new Rectangle(meterX - 2, meterY - 2, meterHeights.Length * (barW + gap) + 4, meterH + 4);
+            var label = StatusWord(state);
+            if (playing) label += ", " + Theme.CurrentFormatLabel;
+            else if (side.Length > 0) label += ", " + side;
 
-            const int ctlH = 30;
-            int ctlY = cardBottom - Theme.PadCard - ctlH;
-            int ctlMid = ctlY + ctlH / 2;
+            float dot = 7 * s;
+            using (var b = new SolidBrush(color))
+                g.FillEllipse(b, statusBand.X, statusBand.Y + (statusBand.Height - dot) / 2f, dot, dot);
+            int left = statusBand.X + Ui.Px(this, 15);
+            Ui.Text(g, label, font, color, new Rectangle(left, statusBand.Y, statusBand.Width - Ui.Px(this, 15) - timeBand.Width, statusBand.Height));
+        }
 
-            playRect = new Rectangle(padL, ctlY, 32, ctlH);
-            DrawPlayButton(g, playRect, playing);
-
-            muteRect = new Rectangle(playRect.Right + 10, ctlMid - 10, 22, 20);
-            DrawSpeakerIcon(g, muteRect, muted);
-
-            int sx = muteRect.Right + 12;
-            int pctW = 38, ovW = 22;
-            int trackW = padR - sx - pctW - ovW - 12;
-            sliderRect = new Rectangle(sx, ctlMid - 5, trackW, 10);
-            DrawVolumeSlider(g, sliderRect);
-
-            string pct = muted ? Properties.Strings.Card_Muted_Text : (volume + "%");
-            var pctSize = g.MeasureString(pct, Theme.Data);
-            DrawText(g, pct, Theme.Data, muted ? Theme.Amber : Theme.Slate,
-                     sliderRect.Right + 10, ctlMid - pctSize.Height / 2f);
-
-            overflowRect = new Rectangle(padR - ovW, ctlY, ovW, ctlH);
-            DrawOverflow(g, overflowRect);
-
-            if (Focused && ShowFocusCues) Theme.DrawFocusRing(g, cardF, Theme.RadCard);
+        private void DrawPlayButton(Graphics g, bool playing, float s)
+        {
+            using (var face = new SolidBrush(playing ? Theme.Amber : Theme.Raised))
+                g.FillEllipse(face, playRect);
+            if (!playing)
+                using (var edge = new Pen(Theme.LineHi))
+                    g.DrawEllipse(edge, playRect.X + 0.5f, playRect.Y + 0.5f, playRect.Width - 1f, playRect.Height - 1f);
+            Glyphs.Draw(g, playing ? Glyph.Pause : Glyph.Play, Centred(playRect, 22 * s), playing ? Theme.OnAmber : Theme.Ivory);
         }
 
         private string? model;
@@ -345,7 +319,7 @@ namespace KlangHub.UserControls
             var m = !string.IsNullOrWhiteSpace(model) ? model : descriptor?.Model;
             if (!string.IsNullOrWhiteSpace(m) && SaysTheSame(m!, deviceName)) m = null;
             if (!string.IsNullOrEmpty(room))
-                return string.IsNullOrWhiteSpace(m) ? room! : $"{room} · {m}";
+                return string.IsNullOrWhiteSpace(m) ? room! : $"{room}, {m}";
 
             var sc = statusText?.Trim();
             if (!string.IsNullOrEmpty(sc)) return sc!;
@@ -375,138 +349,6 @@ namespace KlangHub.UserControls
             PlaybackState.Connected or PlaybackState.Idle => KlangHub.Properties.Strings.Card_Status_Connected_Text,
             _ => KlangHub.Properties.Strings.Card_Status_Disconnected_Text,
         };
-
-        private static void DrawText(Graphics g, string text, Font f, Color c, float x, float y)
-        {
-            using var b = new SolidBrush(c);
-            using var sf = new StringFormat(StringFormatFlags.NoWrap) { Trimming = StringTrimming.EllipsisCharacter };
-            g.DrawString(text, f, b, x, y, sf);
-        }
-
-        private void DrawPill(Graphics g, string text, Color fg, Color? tint, int rightEdge, int centerY,
-                              float maxWidth = float.MaxValue)
-        {
-            if (string.IsNullOrEmpty(text)) return;
-
-            var sz = g.MeasureString(text, Theme.Label);
-            float h = 20f;
-            float w = Math.Min(sz.Width + 18, Math.Max(46f, maxWidth));
-            var r = new RectangleF(rightEdge - w, centerY - h / 2f, w, h);
-
-            if (tint.HasValue)
-            {
-                Theme.FillRounded(g, r, h / 2f, Color.FromArgb(28, tint.Value));
-                Theme.DrawRounded(g, r, h / 2f, Color.FromArgb(120, tint.Value));
-            }
-            else Theme.DrawRounded(g, r, h / 2f, Theme.Line);
-
-            using var brush = new SolidBrush(fg);
-            using var sf = new StringFormat(StringFormatFlags.NoWrap)
-            {
-                Trimming = StringTrimming.EllipsisCharacter,
-                LineAlignment = StringAlignment.Center,
-            };
-            g.DrawString(text, Theme.Label, brush, new RectangleF(r.X + 9, r.Y, r.Width - 18, r.Height), sf);
-        }
-
-        private static void DrawGlowDot(Graphics g, int cx, int cy, Color c)
-        {
-            using var path = new GraphicsPath();
-            path.AddEllipse(cx - 8, cy - 8, 16, 16);
-            using var pb = new PathGradientBrush(path) { CenterColor = Color.FromArgb(120, c), SurroundColors = new[] { Color.FromArgb(0, c) } };
-            g.FillPath(pb, path);
-        }
-
-        private void DrawDeviceIcon(Graphics g, Rectangle r, bool playing)
-        {
-            Theme.FillRounded(g, r, Theme.RadControl, Theme.Ink2);
-            Theme.DrawRounded(g, r, Theme.RadControl, playing ? Color.FromArgb(90, Theme.Amber) : Theme.Line);
-            using var pen = new Pen(playing ? Theme.Amber : Theme.Slate, 1.6f);
-            int cx = r.X + r.Width / 2, cy = r.Y + r.Height / 2;
-            if (descriptor?.IsGroup == true)
-            {
-                g.DrawEllipse(pen, cx - 8, cy - 5, 8, 8);
-                g.DrawEllipse(pen, cx, cy - 5, 8, 8);
-            }
-            else
-            {
-                var body = new Rectangle(cx - 6, cy - 9, 12, 18);
-                using var bp = Theme.RoundedRect(body, 3);
-                g.DrawPath(pen, bp);
-                g.DrawEllipse(pen, cx - 3, cy, 6, 6);
-            }
-        }
-
-        private void DrawPlayButton(Graphics g, Rectangle r, bool playing)
-        {
-            var rf = new RectangleF(r.X, r.Y, r.Width, r.Height);
-            if (playing) { Theme.FillRounded(g, rf, Theme.RadControl, Theme.Amber); }
-            else { Theme.FillRounded(g, rf, Theme.RadControl, Theme.Ink2); Theme.DrawRounded(g, rf, Theme.RadControl, Theme.Line); }
-            var col = playing ? Theme.OnAmber : Theme.Ivory;
-            int cx = r.X + r.Width / 2, cy = r.Y + r.Height / 2;
-            using var b = new SolidBrush(col);
-            if (playing)
-            {
-                g.FillRectangle(b, cx - 5, cy - 6, 3, 12);
-                g.FillRectangle(b, cx + 2, cy - 6, 3, 12);
-            }
-            else
-            {
-                var pts = new[] { new PointF(cx - 4, cy - 6), new PointF(cx - 4, cy + 6), new PointF(cx + 6, cy) };
-                g.FillPolygon(b, pts);
-            }
-        }
-
-        private void DrawSpeakerIcon(Graphics g, Rectangle r, bool isMuted)
-        {
-            using var pen = new Pen(isMuted ? Theme.Amber : Theme.Slate, 1.6f) { LineJoin = LineJoin.Round };
-            int x = r.X, cy = r.Y + r.Height / 2;
-            var body = new[] { new PointF(x, cy - 3), new PointF(x + 4, cy - 3), new PointF(x + 9, cy - 7), new PointF(x + 9, cy + 7), new PointF(x + 4, cy + 3), new PointF(x, cy + 3) };
-            g.DrawPolygon(pen, body);
-            if (isMuted)
-            {
-                g.DrawLine(pen, x + 12, cy - 4, x + 18, cy + 4);
-                g.DrawLine(pen, x + 18, cy - 4, x + 12, cy + 4);
-            }
-            else
-            {
-                g.DrawArc(pen, x + 8, cy - 6, 8, 12, -55, 110);
-            }
-        }
-
-        private void DrawVolumeSlider(Graphics g, Rectangle r)
-        {
-            float trackY = r.Y + r.Height / 2f;
-            var trackRect = new RectangleF(r.X, trackY - 2.5f, r.Width, 5);
-            Theme.FillRounded(g, trackRect, 2.5f, Theme.Ink2);
-            Theme.DrawRounded(g, trackRect, 2.5f, Theme.Line);
-
-            if (maxVolume < 100)
-            {
-                float capX = r.X + r.Width * (maxVolume / 100f);
-                using var cap = new Pen(Color.FromArgb(120, Theme.Ember), 1.5f);
-                g.DrawLine(cap, capX, r.Y + 1, capX, r.Y + r.Height - 1);
-            }
-
-            float fillW = r.Width * (Math.Min(volume, maxVolume) / 100f);
-            if (fillW > 3)
-            {
-                var fr = new RectangleF(r.X, trackY - 2.5f, fillW, 5);
-                using var lg = new LinearGradientBrush(fr, muted ? Theme.Slate2 : Theme.AmberDim, muted ? Theme.Slate : Theme.Amber, LinearGradientMode.Horizontal);
-                using var fp = Theme.RoundedRect(fr, 2.5f);
-                g.FillPath(lg, fp);
-            }
-            float tx = r.X + fillW;
-            using (var tb = new SolidBrush(Theme.Ivory)) g.FillEllipse(tb, tx - 6, trackY - 6, 12, 12);
-            using (var tp = new Pen(Color.FromArgb(70, Theme.Amber), 3f)) g.DrawEllipse(tp, tx - 6, trackY - 6, 12, 12);
-        }
-
-        private void DrawOverflow(Graphics g, Rectangle r)
-        {
-            using var b = new SolidBrush(hovering ? Theme.Slate : Theme.Slate2);
-            int cx = r.X + r.Width / 2, cy = r.Y + r.Height / 2;
-            for (int i = -1; i <= 1; i++) g.FillEllipse(b, cx - 1.5f, cy + i * 6 - 1.5f, 3, 3);
-        }
 
         protected override void OnMouseMove(MouseEventArgs e)
         {
@@ -575,7 +417,7 @@ namespace KlangHub.UserControls
         protected override void OnLeave(EventArgs e) { base.OnLeave(e); Invalidate(); }
 
         private bool SliderHit(Point p) =>
-            p.X >= sliderRect.X - 6 && p.X <= sliderRect.Right + 6 && Math.Abs(p.Y - (sliderRect.Y + sliderRect.Height / 2)) <= 12;
+            p.X >= sliderRect.X - 6 && p.X <= sliderRect.Right + 6 && Math.Abs(p.Y - (sliderRect.Y + sliderRect.Height / 2)) <= Ui.Px(this, 12);
 
         private void ApplyVolumeFromX(int x)
         {
@@ -608,13 +450,13 @@ namespace KlangHub.UserControls
                 rows.Add(new Core.Casting.DeviceFact(Core.Casting.DeviceFactKind.VolumeStep, stepPercent + " %"));
 
             using var card = new SpeakerDetailsPopup(deviceName, rows);
-            card.ShowAt(PointToScreen(new Point(Math.Max(0, (Width - 460) / 2), 24)));
+            card.ShowAt(PointToScreen(new Point(0, Ui.Px(this, 24))));
         }
 
         private void ShowSpeakerOptions()
         {
             using var popup = new SpeakerOptionsPopup(deviceName, maxVolume, SpeakerPrefs.GetRoom(descriptor?.Id));
-            var loc = PointToScreen(new Point(overflowRect.Left - 230, overflowRect.Bottom + 4));
+            var loc = PointToScreen(new Point(overflowRect.Right - Ui.Px(this, SpeakerOptionsPopup.CardWidth), overflowRect.Bottom + Ui.Px(this, 4)));
             var answer = popup.ShowAt(loc);
             if (answer == DialogResult.OK || answer == DialogResult.Retry)
             {

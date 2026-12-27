@@ -16,6 +16,17 @@ namespace KlangHub.Classes
         private static readonly object gate = new object();
         private static Dictionary<string, Entry> map = Load();
 
+        private static bool inMemoryOnly;
+
+        internal static void KeepInMemoryOnly()
+        {
+            lock (gate)
+            {
+                inMemoryOnly = true;
+                map = new Dictionary<string, Entry>(StringComparer.OrdinalIgnoreCase);
+            }
+        }
+
         private static string PathFor()
         {
             var dir = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "KlangHub");
@@ -43,6 +54,7 @@ namespace KlangHub.Classes
 
         private static void Save()
         {
+            if (inMemoryOnly) return;
             try { File.WriteAllText(PathFor(), JsonSerializer.Serialize(map)); }
             catch (Exception) {  }
         }

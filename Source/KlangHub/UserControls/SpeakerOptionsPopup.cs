@@ -4,11 +4,14 @@ using System.Drawing.Drawing2D;
 using System.Drawing.Text;
 using System.Windows.Forms;
 using KlangHub.Classes;
+using KlangHub.Look;
 
 namespace KlangHub.UserControls
 {
     public sealed class SpeakerOptionsPopup : Form
     {
+        public const int CardWidth = 380;
+
         private readonly string speakerName;
         private int maxVolume;
         private Rectangle sliderRect, doneRect, roomWell, detailsRect;
@@ -29,8 +32,8 @@ namespace KlangHub.UserControls
             FormBorderStyle = FormBorderStyle.None;
             StartPosition = FormStartPosition.Manual;
             ShowInTaskbar = false;
-            BackColor = Theme.Surface;
-            ClientSize = new Size(280, 224);
+            BackColor = Theme.Raised;
+            ClientSize = new Size(Ui.Px(this, CardWidth), Ui.Px(this, 356));
             KeyPreview = true;
 
             roomBox = new DarkComboBox
@@ -48,15 +51,13 @@ namespace KlangHub.UserControls
 
             roomFrame = new FieldFrame
             {
-                Bounds = new Rectangle(18, 94, ClientSize.Width - 36, 36),
+                Bounds = new Rectangle(Ui.Px(this, 24), Ui.Px(this, 126), ClientSize.Width - Ui.Px(this, 48), Ui.Px(this, 42)),
                 Padding = new Padding(0),
             };
             roomFrame.Controls.Add(roomBox);
             Controls.Add(roomFrame);
             FitRoomBox();
             roomFrame.Resize += (s, a) => FitRoomBox();
-            using (var rp = Theme.RoundedRect(new RectangleF(0, 0, ClientSize.Width, ClientSize.Height), Theme.RadCard))
-                Region = new Region(rp);
         }
 
         private void FitRoomBox()
@@ -76,48 +77,47 @@ namespace KlangHub.UserControls
             return ShowDialog();
         }
 
+        protected override void OnHandleCreated(EventArgs e)
+        {
+            base.OnHandleCreated(e);
+            DwmChrome.RoundCorners(Handle, Theme.LineHi);
+        }
+
         protected override void OnPaint(PaintEventArgs e)
         {
             var g = e.Graphics;
-            g.SmoothingMode = SmoothingMode.AntiAlias;
-            g.TextRenderingHint = TextRenderingHint.ClearTypeGridFit;
-            g.Clear(Theme.Ink);
+            float s = Ui.Scale(this);
+            int Px(float v) => Ui.Px(this, v);
+            Ui.Smooth(g);
+            g.Clear(Theme.Raised);
 
-            var card = new RectangleF(0.5f, 0.5f, Width - 1.5f, Height - 1.5f);
-            Theme.FillRounded(g, card, Theme.RadCard, Theme.Surface);
-            Theme.DrawRounded(g, card, Theme.RadCard, Theme.LineHi, 1.2f);
+            int left = Px(24), width = Width - 2 * left;
+            Font small = Ui.Font(this, Face.Text, 13f), strong = Ui.Font(this, Face.TextStrong, 14f);
 
-            using (var b = new SolidBrush(Theme.Slate))
-                g.DrawString(KlangHub.Properties.Strings.Popup_SpeakerOptions_Text, Theme.Label, b, 18, 16);
-            using (var b = new SolidBrush(Theme.Ivory))
-            using (var sf = new StringFormat { Trimming = StringTrimming.EllipsisCharacter, FormatFlags = StringFormatFlags.NoWrap })
-                g.DrawString(speakerName, Theme.Name, b, new RectangleF(18, 32, Width - 36, 24), sf);
+            Ui.Text(g, speakerName, Ui.Font(this, Face.Display, 20f), Theme.Ivory, new Rectangle(left, Px(20), width, Px(30)));
+            Ui.Text(g, KlangHub.Properties.Strings.Popup_SpeakerOptions_Text, small, Theme.Slate, new Rectangle(left, Px(50), width, Px(20)));
 
-            using (var b = new SolidBrush(Theme.Slate))
-                g.DrawString(KlangHub.Properties.Strings.Popup_Room_Text, Theme.Small, b, 18, 76);
+            Ui.Text(g, KlangHub.Properties.Strings.Popup_Room_Text, small, Theme.Slate, new Rectangle(left, Px(96), width, Px(22)));
             roomWell = roomFrame.Bounds;
-            RoomPresets.DrawIcon(g, new RectangleF(Width - 46, 68, 26, 26), roomBox.Text,
+            RoomPresets.DrawIcon(g, new RectangleF(Width - left - 24 * s, 94 * s, 24 * s, 24 * s), roomBox.Text,
                                  string.IsNullOrWhiteSpace(roomBox.Text) ? Theme.Slate2 : Theme.Amber);
 
-            using (var b = new SolidBrush(Theme.Slate))
-                g.DrawString(KlangHub.Properties.Strings.Popup_MaxVolume_Text, Theme.Small, b, 18, 146);
-            using (var b = new SolidBrush(Theme.Amber))
-                g.DrawString(maxVolume + "%", Theme.Name, b, Width - 62, 140);
+            Ui.Text(g, KlangHub.Properties.Strings.Popup_MaxVolume_Text, small, Theme.Slate, new Rectangle(left, Px(192), width - Px(64), Px(26)));
+            Ui.Text(g, maxVolume + " %", Ui.Font(this, Face.Display, 18f), Theme.Ivory, new Rectangle(left, Px(192), width, Px(26)), Ui.Right);
+            sliderRect = new Rectangle(left + Px(8), Px(234), width - Px(16), Px(12));
+            Ui.Slider(g, sliderRect, maxVolume / 100f, Theme.Amber, s);
 
-            sliderRect = new Rectangle(18, 172, Width - 36, 12);
-            Theme.DrawAmberSlider(g, sliderRect, maxVolume / 100f, 14f);
+            var pointer = PointToClient(MousePosition);
+            var details = KlangHub.Properties.Strings.Popup_Details_Text;
+            detailsRect = new Rectangle(left, Height - Px(68), Ui.Width(details, strong) + Px(40), Px(44));
+            Theme.DrawRounded(g, detailsRect, detailsRect.Height / 2f, detailsRect.Contains(pointer) ? Theme.Slate : Theme.LineHi);
+            Ui.Text(g, details, strong, Theme.Ivory, detailsRect, Ui.Centre);
 
-            var detailsText = KlangHub.Properties.Strings.Popup_Details_Text;
-            var detailsSize = g.MeasureString(detailsText, Theme.Label);
-            detailsRect = new Rectangle(18, 194, (int)detailsSize.Width + 2, (int)detailsSize.Height);
-            using (var b = new SolidBrush(detailsRect.Contains(PointToClient(MousePosition)) ? Theme.Ivory : Theme.Slate))
-                g.DrawString(detailsText, Theme.Label, b, detailsRect.Location);
-
-            doneRect = new Rectangle(Width - 92, 192, 74, 24);
-            Theme.FillRounded(g, doneRect, Theme.RadControl, Theme.Amber);
-            using (var b = new SolidBrush(Theme.OnAmber))
-            using (var sf = new StringFormat { Alignment = StringAlignment.Center, LineAlignment = StringAlignment.Center })
-                g.DrawString(KlangHub.Properties.Strings.Popup_Done_Text, Theme.Label, b, doneRect, sf);
+            var done = KlangHub.Properties.Strings.Popup_Done_Text;
+            int doneWidth = Ui.Width(done, strong) + Px(52);
+            doneRect = new Rectangle(Width - left - doneWidth, detailsRect.Y, doneWidth, Px(44));
+            Theme.FillRounded(g, doneRect, doneRect.Height / 2f, Theme.Amber);
+            Ui.Text(g, done, strong, Theme.OnAmber, doneRect, Ui.Centre);
         }
 
         protected override void OnMouseDown(MouseEventArgs e)
@@ -150,6 +150,7 @@ namespace KlangHub.UserControls
         protected override void OnShown(EventArgs e)
         {
             base.OnShown(e);
+            ActiveControl = null;
             roomBox.GotFocus += (s, a) => { roomFrame.Focused2 = true; roomFrame.Invalidate(); Invalidate(); };
             roomBox.LostFocus += (s, a) => { roomFrame.Focused2 = false; roomFrame.Invalidate(); Invalidate(); };
             roomBox.TextChanged += (s, a) => Invalidate();

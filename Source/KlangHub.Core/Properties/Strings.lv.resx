@@ -327,16 +327,19 @@
     <value>Developed in the Matrix by Neo &amp; Trinity · 2026</value>
   </data>
   <data name="Label_Section_Sound_Text" xml:space="preserve">
-    <value>SKAŅAS PROFILS &amp; SAVIENOJUMS</value>
+    <value>Skaņas profils un savienojums</value>
   </data>
   <data name="Label_Section_Behavior_Text" xml:space="preserve">
-    <value>UZVEDĪBA &amp; ĒRTĪBAS</value>
+    <value>Uzvedība un ērtības</value>
   </data>
   <data name="Label_RoomSummarySubtitle_Text" xml:space="preserve">
     <value>{0} · straumē uz visām mājām</value>
   </data>
   <data name="Label_RoomSummaryTitle_Text" xml:space="preserve">
     <value>Ierīces tavā tīklā</value>
+  </data>
+  <data name="Stage_PlayingOn_Text" xml:space="preserve">
+    <value>Atskaņo {0} no {1} ierīcēm</value>
   </data>
   <data name="Label_RoomSummaryPlayingOne_Text" xml:space="preserve">
     <value>1 atskaņo</value>
@@ -366,7 +369,7 @@
     <value>Meklē ierīces…</value>
   </data>
   <data name="Card_Subtitle_Group_Text" xml:space="preserve">
-    <value>Multiroom · {0}</value>
+    <value>Multiroom, {0}</value>
   </data>
   <data name="Card_Subtitle_Device_Text" xml:space="preserve">
     <value>Cast ierīce</value>
@@ -378,7 +381,7 @@
     <value>apklusināts</value>
   </data>
   <data name="Popup_SpeakerOptions_Text" xml:space="preserve">
-    <value>SKAĻRUŅA OPCIJAS</value>
+    <value>Skaļruņa opcijas</value>
   </data>
   <data name="Popup_Room_Text" xml:space="preserve">
     <value>Telpa</value>
@@ -411,7 +414,7 @@
     <value>Pa telpām</value>
   </data>
   <data name="Label_Section_Receiver_Text" xml:space="preserve">
-    <value>CAST UZTVĒRĒJS</value>
+    <value>Cast uztvērējs</value>
   </data>
   <data name="Label_ReceiverAppId_Text" xml:space="preserve">
     <value>Lietotnes ID</value>
@@ -453,7 +456,7 @@
     <value>Apstipriniet ierīcē</value>
   </data>
   <data name="Label_Section_NowPlaying_Text" xml:space="preserve">
-    <value>KAS TIEK ATSKAŅOTS</value>
+    <value>Kas tiek atskaņots</value>
   </data>
   <data name="Check_ReadFileTags_Text" xml:space="preserve">
     <value>Lasīt nosaukumus no mūzikas faila</value>

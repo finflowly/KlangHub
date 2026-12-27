@@ -327,16 +327,19 @@
     <value>Developed in the Matrix by Neo &amp; Trinity · 2026</value>
   </data>
   <data name="Label_Section_Sound_Text" xml:space="preserve">
-    <value>PROFIL DŹWIĘKU &amp; POŁĄCZENIE</value>
+    <value>Profil dźwięku i połączenie</value>
   </data>
   <data name="Label_Section_Behavior_Text" xml:space="preserve">
-    <value>ZACHOWANIE &amp; WYGODA</value>
+    <value>Zachowanie i wygoda</value>
   </data>
   <data name="Label_RoomSummarySubtitle_Text" xml:space="preserve">
     <value>{0} · w całym domu</value>
   </data>
   <data name="Label_RoomSummaryTitle_Text" xml:space="preserve">
     <value>Urządzenia w sieci</value>
+  </data>
+  <data name="Stage_PlayingOn_Text" xml:space="preserve">
+    <value>Gra na {0} z {1} urządzeń</value>
   </data>
   <data name="Label_RoomSummaryPlayingOne_Text" xml:space="preserve">
     <value>1 gra</value>
@@ -366,7 +369,7 @@
     <value>Szukanie urządzeń…</value>
   </data>
   <data name="Card_Subtitle_Group_Text" xml:space="preserve">
-    <value>Multiroom · {0}</value>
+    <value>Multiroom, {0}</value>
   </data>
   <data name="Card_Subtitle_Device_Text" xml:space="preserve">
     <value>Urządzenie Cast</value>
@@ -378,7 +381,7 @@
     <value>wyciszony</value>
   </data>
   <data name="Popup_SpeakerOptions_Text" xml:space="preserve">
-    <value>OPCJE GŁOŚNIKA</value>
+    <value>Opcje głośnika</value>
   </data>
   <data name="Popup_Room_Text" xml:space="preserve">
     <value>Pokój</value>
@@ -411,7 +414,7 @@
     <value>Wg pokoju</value>
   </data>
   <data name="Label_Section_Receiver_Text" xml:space="preserve">
-    <value>ODBIORNIK CAST</value>
+    <value>Odbiornik Cast</value>
   </data>
   <data name="Label_ReceiverAppId_Text" xml:space="preserve">
     <value>ID aplikacji</value>
@@ -453,7 +456,7 @@
     <value>Potwierdź na urządzeniu</value>
   </data>
   <data name="Label_Section_NowPlaying_Text" xml:space="preserve">
-    <value>CO TERAZ GRA</value>
+    <value>Co teraz gra</value>
   </data>
   <data name="Check_ReadFileTags_Text" xml:space="preserve">
     <value>Odczytuj tytuły z pliku muzycznego</value>

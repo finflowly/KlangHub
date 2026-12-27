@@ -369,6 +369,9 @@
   <data name="Label_RoomSummaryTitle_Text" xml:space="preserve">
     <value>Appareils sur votre réseau</value>
   </data>
+  <data name="Stage_PlayingOn_Text" xml:space="preserve">
+    <value>Lecture sur {0} appareils sur {1}</value>
+  </data>
   <data name="Label_RoomSummaryPlayingOne_Text" xml:space="preserve">
     <value>1 en lecture</value>
   </data>
@@ -397,7 +400,7 @@
     <value>Recherche d'appareils…</value>
   </data>
   <data name="Card_Subtitle_Group_Text" xml:space="preserve">
-    <value>Multiroom · {0}</value>
+    <value>Multiroom, {0}</value>
   </data>
   <data name="Card_Subtitle_Device_Text" xml:space="preserve">
     <value>Appareil Cast</value>
@@ -409,7 +412,7 @@
     <value>muet</value>
   </data>
   <data name="Popup_SpeakerOptions_Text" xml:space="preserve">
-    <value>OPTIONS DU HAUT-PARLEUR</value>
+    <value>Options du haut-parleur</value>
   </data>
   <data name="Popup_Room_Text" xml:space="preserve">
     <value>Pièce</value>
@@ -445,10 +448,10 @@
     <value>{0} · diffusion dans toute la maison</value>
   </data>
   <data name="Label_Section_Sound_Text" xml:space="preserve">
-    <value>PROFIL SONORE &amp; CONNEXION</value>
+    <value>Profil sonore et connexion</value>
   </data>
   <data name="Label_Section_Behavior_Text" xml:space="preserve">
-    <value>COMPORTEMENT &amp; CONFORT</value>
+    <value>Comportement et confort</value>
   </data>
   <data name="Artwork_Tagline_Text" xml:space="preserve">
     <value>ONE MUSIC · EVERY ROOM</value>
@@ -469,7 +472,7 @@
     <value>{0} enceintes</value>
   </data>
   <data name="Label_Section_Receiver_Text" xml:space="preserve">
-    <value>RÉCEPTEUR CAST</value>
+    <value>Récepteur Cast</value>
   </data>
   <data name="Label_ReceiverAppId_Text" xml:space="preserve">
     <value>ID d'application</value>
@@ -511,7 +514,7 @@
     <value>Confirmer sur l'appareil</value>
   </data>
   <data name="Label_Section_NowPlaying_Text" xml:space="preserve">
-    <value>CE QUI JOUE</value>
+    <value>Ce qui joue</value>
   </data>
   <data name="Check_ReadFileTags_Text" xml:space="preserve">
     <value>Lire les titres depuis le fichier musical</value>

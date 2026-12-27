@@ -327,16 +327,19 @@
     <value>Developed in the Matrix by Neo &amp; Trinity · 2026</value>
   </data>
   <data name="Label_Section_Sound_Text" xml:space="preserve">
-    <value>PROFILO SONORO &amp; CONNESSIONE</value>
+    <value>Profilo sonoro e connessione</value>
   </data>
   <data name="Label_Section_Behavior_Text" xml:space="preserve">
-    <value>COMPORTAMENTO &amp; COMFORT</value>
+    <value>Comportamento e comfort</value>
   </data>
   <data name="Label_RoomSummarySubtitle_Text" xml:space="preserve">
     <value>{0} · in tutta la casa</value>
   </data>
   <data name="Label_RoomSummaryTitle_Text" xml:space="preserve">
     <value>Dispositivi nella tua rete</value>
+  </data>
+  <data name="Stage_PlayingOn_Text" xml:space="preserve">
+    <value>In riproduzione su {0} di {1} dispositivi</value>
   </data>
   <data name="Label_RoomSummaryPlayingOne_Text" xml:space="preserve">
     <value>1 suona</value>
@@ -366,7 +369,7 @@
     <value>Cerco dispositivi…</value>
   </data>
   <data name="Card_Subtitle_Group_Text" xml:space="preserve">
-    <value>Multiroom · {0}</value>
+    <value>Multiroom, {0}</value>
   </data>
   <data name="Card_Subtitle_Device_Text" xml:space="preserve">
     <value>Dispositivo Cast</value>
@@ -378,7 +381,7 @@
     <value>muto</value>
   </data>
   <data name="Popup_SpeakerOptions_Text" xml:space="preserve">
-    <value>OPZIONI DIFFUSORE</value>
+    <value>Opzioni diffusore</value>
   </data>
   <data name="Popup_Room_Text" xml:space="preserve">
     <value>Stanza</value>
@@ -411,7 +414,7 @@
     <value>Per stanza</value>
   </data>
   <data name="Label_Section_Receiver_Text" xml:space="preserve">
-    <value>RICEVITORE CAST</value>
+    <value>Ricevitore Cast</value>
   </data>
   <data name="Label_ReceiverAppId_Text" xml:space="preserve">
     <value>ID applicazione</value>
@@ -453,7 +456,7 @@
     <value>Conferma sul dispositivo</value>
   </data>
   <data name="Label_Section_NowPlaying_Text" xml:space="preserve">
-    <value>COSA STA SUONANDO</value>
+    <value>Cosa sta suonando</value>
   </data>
   <data name="Check_ReadFileTags_Text" xml:space="preserve">
     <value>Leggere i titoli dal file musicale</value>

@@ -75,6 +75,25 @@ namespace KlangHub.Tests.NowPlaying
         }
 
         [Fact]
+        public async Task The_window_fetches_a_found_picture_once_and_survives_a_failed_fetch()
+        {
+            var fetched = 0;
+            using var service = new RadioCoverService(_ => { }, (_, _) => Task.FromResult<string?>(Found), TimeSpan.Zero, Remembered,
+                fetchIn: _ => ++fetched == 1 ? throw new IOException("offline") : new byte[] { 1, 2 });
+            var key = Question().Key;
+
+            Assert.Null(service.Download(key));
+            await Landing(service, () => service.Ask(Question()));
+
+            Assert.Null(service.Download(key));
+            Assert.Null(service.Downloaded(key));
+            Assert.Equal(new byte[] { 1, 2 }, service.Download(key));
+            Assert.Equal(new byte[] { 1, 2 }, service.Download(key));
+            Assert.Equal(new byte[] { 1, 2 }, service.Downloaded(key));
+            Assert.Equal(2, fetched);
+        }
+
+        [Fact]
         public async Task A_track_the_catalogue_does_not_know_leaves_the_rings_alone()
         {
             using var service = Service(_ => Nothing);

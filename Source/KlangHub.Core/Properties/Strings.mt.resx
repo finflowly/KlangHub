@@ -327,16 +327,19 @@
     <value>Developed in the Matrix by Neo &amp; Trinity · 2026</value>
   </data>
   <data name="Label_Section_Sound_Text" xml:space="preserve">
-    <value>PROFIL TAL-ĦOSS &amp; KONNESSJONI</value>
+    <value>Profil tal-ħoss u konnessjoni</value>
   </data>
   <data name="Label_Section_Behavior_Text" xml:space="preserve">
-    <value>IMĠIBA &amp; KOMDITÀ</value>
+    <value>Imġiba u kumdità</value>
   </data>
   <data name="Label_RoomSummarySubtitle_Text" xml:space="preserve">
     <value>{0} · ħoss fid-dar kollha</value>
   </data>
   <data name="Label_RoomSummaryTitle_Text" xml:space="preserve">
     <value>Apparati fin-netwerk tiegħek</value>
+  </data>
+  <data name="Stage_PlayingOn_Text" xml:space="preserve">
+    <value>Qed idoqq fuq {0} minn {1} apparati</value>
   </data>
   <data name="Label_RoomSummaryPlayingOne_Text" xml:space="preserve">
     <value>1 idoqq</value>
@@ -366,7 +369,7 @@
     <value>Qed ifittex apparati…</value>
   </data>
   <data name="Card_Subtitle_Group_Text" xml:space="preserve">
-    <value>Multiroom · {0}</value>
+    <value>Multiroom, {0}</value>
   </data>
   <data name="Card_Subtitle_Device_Text" xml:space="preserve">
     <value>Apparat Cast</value>
@@ -378,7 +381,7 @@
     <value>silenzjat</value>
   </data>
   <data name="Popup_SpeakerOptions_Text" xml:space="preserve">
-    <value>GĦAŻLIET TAL-ISPERKER</value>
+    <value>Għażliet tal-ispiker</value>
   </data>
   <data name="Popup_Room_Text" xml:space="preserve">
     <value>Kamra</value>
@@ -411,7 +414,7 @@
     <value>Skont il-kamra</value>
   </data>
   <data name="Label_Section_Receiver_Text" xml:space="preserve">
-    <value>RIĊEVITUR CAST</value>
+    <value>Riċevitur Cast</value>
   </data>
   <data name="Label_ReceiverAppId_Text" xml:space="preserve">
     <value>ID tal-applikazzjoni</value>
@@ -453,7 +456,7 @@
     <value>Ikkonferma fuq l-apparat</value>
   </data>
   <data name="Label_Section_NowPlaying_Text" xml:space="preserve">
-    <value>DAK LI QED JINDAQQ</value>
+    <value>Dak li qed jindaqq</value>
   </data>
   <data name="Check_ReadFileTags_Text" xml:space="preserve">
     <value>Aqra t-titli mill-fajl tal-mużika</value>

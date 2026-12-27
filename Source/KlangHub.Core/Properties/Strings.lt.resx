@@ -327,16 +327,19 @@
     <value>Developed in the Matrix by Neo &amp; Trinity · 2026</value>
   </data>
   <data name="Label_Section_Sound_Text" xml:space="preserve">
-    <value>GARSO PROFILIS &amp; RYŠYS</value>
+    <value>Garso profilis ir ryšys</value>
   </data>
   <data name="Label_Section_Behavior_Text" xml:space="preserve">
-    <value>VEIKIMAS &amp; PATOGUMAS</value>
+    <value>Veikimas ir patogumas</value>
   </data>
   <data name="Label_RoomSummarySubtitle_Text" xml:space="preserve">
     <value>{0} · transliuoja į visus namus</value>
   </data>
   <data name="Label_RoomSummaryTitle_Text" xml:space="preserve">
     <value>Įrenginiai tavo tinkle</value>
+  </data>
+  <data name="Stage_PlayingOn_Text" xml:space="preserve">
+    <value>Groja {0} iš {1} įrenginių</value>
   </data>
   <data name="Label_RoomSummaryPlayingOne_Text" xml:space="preserve">
     <value>1 groja</value>
@@ -366,7 +369,7 @@
     <value>Ieškoma įrenginių…</value>
   </data>
   <data name="Card_Subtitle_Group_Text" xml:space="preserve">
-    <value>Multiroom · {0}</value>
+    <value>Multiroom, {0}</value>
   </data>
   <data name="Card_Subtitle_Device_Text" xml:space="preserve">
     <value>Cast įrenginys</value>
@@ -378,7 +381,7 @@
     <value>nutildyta</value>
   </data>
   <data name="Popup_SpeakerOptions_Text" xml:space="preserve">
-    <value>ĮRENGINIO PARINKTYS</value>
+    <value>Įrenginio parinktys</value>
   </data>
   <data name="Popup_Room_Text" xml:space="preserve">
     <value>Kambarys</value>
@@ -411,7 +414,7 @@
     <value>Pagal kambarį</value>
   </data>
   <data name="Label_Section_Receiver_Text" xml:space="preserve">
-    <value>CAST IMTUVAS</value>
+    <value>Cast imtuvas</value>
   </data>
   <data name="Label_ReceiverAppId_Text" xml:space="preserve">
     <value>Programos ID</value>
@@ -453,7 +456,7 @@
     <value>Patvirtinkite įrenginyje</value>
   </data>
   <data name="Label_Section_NowPlaying_Text" xml:space="preserve">
-    <value>KAS GROJA</value>
+    <value>Kas groja</value>
   </data>
   <data name="Check_ReadFileTags_Text" xml:space="preserve">
     <value>Skaityti pavadinimus iš muzikos failo</value>

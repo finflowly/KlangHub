@@ -1,20 +1,19 @@
 ﻿using System;
 using System.Collections.Generic;
 using System.Drawing;
-using System.Drawing.Drawing2D;
-using System.Drawing.Text;
 using System.Linq;
 using System.Windows.Forms;
 using KlangHub.Classes;
+using KlangHub.Look;
 
 namespace KlangHub.UserControls
 {
     public sealed class RoomBarControl : Control
     {
-        private const int BarH = 54;
+        private const int BarH = 60;
 
         private readonly Func<IReadOnlyList<DeviceControl>> members;
-        private Rectangle iconRect, muteRect, minusRect, plusRect, trackRect;
+        private Rectangle percentRect, muteRect, minusRect, plusRect, trackRect;
         private bool dragging;
         private int hovered = -1;
 
@@ -29,8 +28,8 @@ namespace KlangHub.UserControls
                      | ControlStyles.Selectable, true);
             RoomName = roomName;
             members = membersIn;
-            Height = BarH;
-            Margin = new Padding(7, 10, 7, 2);
+            Height = Ui.Px(this, BarH);
+            Margin = new Padding(0);
             BackColor = Theme.Ink;
             TabStop = true;
         }
@@ -44,56 +43,60 @@ namespace KlangHub.UserControls
 
         private bool AllMuted => Members.Count > 0 && Members.All(d => d.IsMuted);
 
+        private void Arrange()
+        {
+            int middle = Height / 2 + Ui.Px(this, 4), hit = Ui.Px(this, 28);
+            Rectangle Spot(int right) => new(right - hit, middle - hit / 2, hit, hit);
+
+            percentRect = new Rectangle(Width - Ui.Px(this, 58), middle - hit / 2, Ui.Px(this, 56), hit);
+            plusRect = Spot(percentRect.Left - Ui.Px(this, 2));
+            int track = Math.Clamp(Width - Ui.Px(this, 560), Ui.Px(this, 90), Ui.Px(this, 220));
+            trackRect = new Rectangle(plusRect.Left - Ui.Px(this, 12) - track, middle - Ui.Px(this, 5), track, Ui.Px(this, 10));
+            minusRect = Spot(trackRect.Left - Ui.Px(this, 12));
+            muteRect = Spot(minusRect.Left - Ui.Px(this, 4));
+        }
+
+        protected override void OnSizeChanged(EventArgs e)
+        {
+            base.OnSizeChanged(e);
+            Arrange();
+        }
+
         protected override void OnPaint(PaintEventArgs e)
         {
             var g = e.Graphics;
-            g.SmoothingMode = SmoothingMode.AntiAlias;
-            g.TextRenderingHint = TextRenderingHint.ClearTypeGridFit;
-
-            Theme.PaintBackdrop(g, this, blurDivisor: 5, veilScale: 0.85f);
-
-            var body = new RectangleF(2, 2, Width - 5, Height - 5);
-            Theme.FillGlass(g, body, Theme.RadControl + 2, Theme.Surface,
-                            Color.FromArgb(120, Theme.LineHi), Theme.GlassAlpha - 26);
+            float s = Ui.Scale(this);
+            Ui.Smooth(g);
+            g.Clear(Theme.Ink);
 
             var list = Members;
             bool playing = list.Any(d => d.IsPlaying);
-            var accent = playing ? Theme.Amber : Theme.Slate;
+            int middle = Height / 2 + Ui.Px(this, 4);
 
-            int padL = 16, padR = Width - 16;
+            RoomPresets.DrawIcon(g, new RectangleF(2 * s, middle - 12 * s, 24 * s, 24 * s), RoomName, playing ? Theme.Amber : Theme.Slate);
 
-            iconRect = new Rectangle(padL, (Height - 24) / 2, 24, 24);
-            RoomPresets.DrawIcon(g, iconRect, RoomName, accent);
+            int left = Ui.Px(this, 40), width = muteRect.Left - Ui.Px(this, 12) - left;
+            Ui.Text(g, RoomName, Ui.Font(this, Face.Display, 20f), Theme.Ivory,
+                    new Rectangle(left, middle - Ui.Px(this, 24), width, Ui.Px(this, 28)));
+            Ui.Text(g, Summary(list, playing), Ui.Font(this, Face.Text, 13f), Theme.Slate,
+                    new Rectangle(left, middle + Ui.Px(this, 3), width, Ui.Px(this, 20)));
 
-            int textX = iconRect.Right + 12;
-            using (var b = new SolidBrush(Theme.Ivory))
-                g.DrawString(RoomName, Theme.Name, b, textX, 8);
+            bool silent = AllMuted;
+            DrawMark(g, silent ? Glyph.Muted : Glyph.Volume, muteRect, 20 * s, silent ? Theme.Amber : null, 0);
+            DrawMark(g, Glyph.Minus, minusRect, 14 * s, null, 1);
+            DrawMark(g, Glyph.Plus, plusRect, 14 * s, null, 2);
+            Ui.Slider(g, trackRect, Level / 100f, silent ? Theme.Slate2 : Theme.Amber, s);
+            Ui.Text(g, silent ? Properties.Strings.Card_Muted_Text : Level + " %", Ui.Font(this, Face.Text, 13f),
+                    silent ? Theme.Amber : Theme.Slate, percentRect, Ui.Right);
 
-            string sub = Summary(list, playing);
-            using (var b = new SolidBrush(playing ? Theme.Amber : Theme.Slate))
-                g.DrawString(sub, Theme.Small, b, textX + 1, 30);
+            if (Focused && ShowFocusCues) Theme.DrawFocusRing(g, ClientRectangle, Theme.RadControl * s);
+        }
 
-            int cy = Height / 2;
-            int pctW = 42;
-            var pct = AllMuted ? Properties.Strings.Card_Muted_Text : Level + "%";
-            using (var b = new SolidBrush(AllMuted ? Theme.Amber : Theme.Slate))
-            using (var sf = new StringFormat { Alignment = StringAlignment.Far, LineAlignment = StringAlignment.Center })
-                g.DrawString(pct, Theme.Data, b, new RectangleF(padR - pctW, cy - 10, pctW, 20), sf);
-
-            plusRect = new Rectangle(padR - pctW - 30, cy - 12, 24, 24);
-            minusRect = new Rectangle(plusRect.Left - 28, cy - 12, 24, 24);
-            DrawStep(g, minusRect, false, hovered == 1);
-            DrawStep(g, plusRect, true, hovered == 2);
-
-            int trackRight = minusRect.Left - 12;
-            int trackLeft = Math.Max(textX + 190, trackRight - 200);
-            trackRect = new Rectangle(trackLeft, cy - 5, Math.Max(60, trackRight - trackLeft), 10);
-            Theme.DrawAmberSlider(g, trackRect, Level / 100f, 12f);
-
-            muteRect = new Rectangle(trackLeft - 34, cy - 11, 22, 22);
-            Theme.DrawSpeakerGlyph(g, muteRect, AllMuted ? Theme.Amber : (hovered == 0 ? Theme.Ivory : Theme.Slate), AllMuted);
-
-            if (Focused) Theme.DrawFocusRing(g, body, Theme.RadControl + 2);
+        private void DrawMark(Graphics g, Glyph glyph, Rectangle spot, float size, Color? color, int index)
+        {
+            if (hovered == index) Theme.FillRounded(g, spot, spot.Height / 2f, Theme.Raised);
+            Glyphs.Draw(g, glyph, new RectangleF(spot.X + (spot.Width - size) / 2f, spot.Y + (spot.Height - size) / 2f, size, size),
+                        color ?? (hovered == index ? Theme.Ivory : Theme.Slate), 1.9f);
         }
 
         private static string Summary(IReadOnlyList<DeviceControl> list, bool playing)
@@ -109,18 +112,7 @@ namespace KlangHub.UserControls
             string p = n == 1
                 ? Properties.Strings.Label_RoomSummaryPlayingOne_Text
                 : string.Format(Properties.Strings.Label_RoomSummaryPlayingMany_Text, n);
-            return count + " · " + p;
-        }
-
-        private static void DrawStep(Graphics g, Rectangle r, bool plus, bool hover)
-        {
-            var rf = new RectangleF(r.X, r.Y, r.Width, r.Height);
-            Theme.FillRounded(g, rf, 7f, hover ? Theme.Raised : Theme.Ink2);
-            Theme.DrawRounded(g, rf, 7f, hover ? Theme.LineHi : Theme.Line);
-            using var pen = new Pen(Theme.Ivory, 1.6f) { StartCap = LineCap.Round, EndCap = LineCap.Round };
-            float cx = r.X + r.Width / 2f, cy = r.Y + r.Height / 2f;
-            g.DrawLine(pen, cx - 5, cy, cx + 5, cy);
-            if (plus) g.DrawLine(pen, cx, cy - 5, cx, cy + 5);
+            return count + ", " + p;
         }
 
         protected override void OnMouseMove(MouseEventArgs e)

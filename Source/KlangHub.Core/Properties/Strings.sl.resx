@@ -327,16 +327,19 @@
     <value>Developed in the Matrix by Neo &amp; Trinity · 2026</value>
   </data>
   <data name="Label_Section_Sound_Text" xml:space="preserve">
-    <value>ZVOČNI PROFIL &amp; POVEZAVA</value>
+    <value>Zvočni profil in povezava</value>
   </data>
   <data name="Label_Section_Behavior_Text" xml:space="preserve">
-    <value>VEDENJE &amp; UDOBJE</value>
+    <value>Vedenje in udobje</value>
   </data>
   <data name="Label_RoomSummarySubtitle_Text" xml:space="preserve">
     <value>{0} · pretaka po vsem domu</value>
   </data>
   <data name="Label_RoomSummaryTitle_Text" xml:space="preserve">
     <value>Naprave v tvojem omrežju</value>
+  </data>
+  <data name="Stage_PlayingOn_Text" xml:space="preserve">
+    <value>Predvaja na {0} od {1} naprav</value>
   </data>
   <data name="Label_RoomSummaryPlayingOne_Text" xml:space="preserve">
     <value>1 predvaja</value>
@@ -366,7 +369,7 @@
     <value>Iščem naprave…</value>
   </data>
   <data name="Card_Subtitle_Group_Text" xml:space="preserve">
-    <value>Multiroom · {0}</value>
+    <value>Multiroom, {0}</value>
   </data>
   <data name="Card_Subtitle_Device_Text" xml:space="preserve">
     <value>Naprava Cast</value>
@@ -378,7 +381,7 @@
     <value>utišano</value>
   </data>
   <data name="Popup_SpeakerOptions_Text" xml:space="preserve">
-    <value>MOŽNOSTI ZVOČNIKA</value>
+    <value>Možnosti zvočnika</value>
   </data>
   <data name="Popup_Room_Text" xml:space="preserve">
     <value>Prostor</value>
@@ -411,7 +414,7 @@
     <value>Po sobah</value>
   </data>
   <data name="Label_Section_Receiver_Text" xml:space="preserve">
-    <value>SPREJEMNIK CAST</value>
+    <value>Sprejemnik Cast</value>
   </data>
   <data name="Label_ReceiverAppId_Text" xml:space="preserve">
     <value>ID aplikacije</value>
@@ -453,7 +456,7 @@
     <value>Potrdite na napravi</value>
   </data>
   <data name="Label_Section_NowPlaying_Text" xml:space="preserve">
-    <value>KAJ SE PREDVAJA</value>
+    <value>Kaj se predvaja</value>
   </data>
   <data name="Check_ReadFileTags_Text" xml:space="preserve">
     <value>Beri naslove iz glasbene datoteke</value>

@@ -327,16 +327,19 @@
     <value>Developed in the Matrix by Neo &amp; Trinity · 2026</value>
   </data>
   <data name="Label_Section_Sound_Text" xml:space="preserve">
-    <value>ΠΡΟΦΙΛ ΗΧΟΥ &amp; ΣΥΝΔΕΣΗ</value>
+    <value>Προφίλ ήχου και σύνδεση</value>
   </data>
   <data name="Label_Section_Behavior_Text" xml:space="preserve">
-    <value>ΣΥΜΠΕΡΙΦΟΡΑ &amp; ΑΝΕΣΗ</value>
+    <value>Συμπεριφορά και άνεση</value>
   </data>
   <data name="Label_RoomSummarySubtitle_Text" xml:space="preserve">
     <value>{0} · σε όλο το σπίτι</value>
   </data>
   <data name="Label_RoomSummaryTitle_Text" xml:space="preserve">
     <value>Συσκευές στο δίκτυό σου</value>
+  </data>
+  <data name="Stage_PlayingOn_Text" xml:space="preserve">
+    <value>Παίζει σε {0} από {1} συσκευές</value>
   </data>
   <data name="Label_RoomSummaryPlayingOne_Text" xml:space="preserve">
     <value>1 παίζει</value>
@@ -366,7 +369,7 @@
     <value>Αναζήτηση συσκευών…</value>
   </data>
   <data name="Card_Subtitle_Group_Text" xml:space="preserve">
-    <value>Multiroom · {0}</value>
+    <value>Multiroom, {0}</value>
   </data>
   <data name="Card_Subtitle_Device_Text" xml:space="preserve">
     <value>Συσκευή Cast</value>
@@ -378,7 +381,7 @@
     <value>σε σίγαση</value>
   </data>
   <data name="Popup_SpeakerOptions_Text" xml:space="preserve">
-    <value>ΕΠΙΛΟΓΕΣ ΗΧΕΙΟΥ</value>
+    <value>Επιλογές ηχείου</value>
   </data>
   <data name="Popup_Room_Text" xml:space="preserve">
     <value>Δωμάτιο</value>
@@ -411,7 +414,7 @@
     <value>Ανά δωμάτιο</value>
   </data>
   <data name="Label_Section_Receiver_Text" xml:space="preserve">
-    <value>ΔΕΚΤΗΣ CAST</value>
+    <value>Δέκτης Cast</value>
   </data>
   <data name="Label_ReceiverAppId_Text" xml:space="preserve">
     <value>Αναγνωριστικό εφαρμογής</value>
@@ -453,7 +456,7 @@
     <value>Επιβεβαίωση στη συσκευή</value>
   </data>
   <data name="Label_Section_NowPlaying_Text" xml:space="preserve">
-    <value>ΤΙ ΠΑΙΖΕΙ</value>
+    <value>Τι παίζει</value>
   </data>
   <data name="Check_ReadFileTags_Text" xml:space="preserve">
     <value>Ανάγνωση τίτλων από το αρχείο μουσικής</value>

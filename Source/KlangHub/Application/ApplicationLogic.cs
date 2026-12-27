@@ -38,7 +38,7 @@ namespace KlangHub.Application
         private readonly Orchestration.SettingsService settingsService;
         private string Culture = null!;
         private readonly ILogger logger;
-        private Size defaultSize = new Size(850, 550);
+        private Size defaultSize = new Size(1180, 820);
 
         private readonly Platform.NowPlaying.NowPlayingService nowPlaying;
         private readonly Platform.NowPlaying.RadioCoverService radioCovers;
@@ -431,6 +431,7 @@ namespace KlangHub.Application
         private void StartNowPlaying()
         {
             nowPlaying.Updated += OnNowPlayingUpdated;
+            nowPlaying.CoverChanged += (s, cover) => ShowInWindow(nowPlaying.Cascade.Current);
             radioCovers.Found += OnRadioCoverFound;
             nowPlaying.Start(settingsService.GetNowPlayingOptions());
         }
@@ -442,6 +443,24 @@ namespace KlangHub.Application
 
             AskAboutCover(update.Track);
             PushToStages(update.Track, update.IsNewTrack);
+            ShowInWindow(update.Track);
+        }
+
+        private void ShowInWindow(Core.NowPlaying.NowPlayingTrack track)
+        {
+            var key = wantedCover;
+            var cover = nowPlaying.Cover ?? radioCovers.Downloaded(key);
+            mainForm?.ShowNowPlaying(track.Title, track.Artist, cover);
+
+            if (cover == null && radioCovers.Known(key) != null)
+                orchestrator.StartTask(() => FetchForWindow(key));
+        }
+
+        private void FetchForWindow(string key)
+        {
+            var cover = radioCovers.Download(key);
+            if (cover != null && string.Equals(key, wantedCover, StringComparison.Ordinal))
+                mainForm?.ShowNowPlaying(nowPlaying.Cascade.Current.Title, nowPlaying.Cascade.Current.Artist, cover);
         }
 
         private void AskAboutCover(Core.NowPlaying.NowPlayingTrack track)
@@ -457,6 +476,7 @@ namespace KlangHub.Application
                 return;
 
             PushToStages(nowPlaying.Cascade.Current, isNewTrack: false);
+            ShowInWindow(nowPlaying.Cascade.Current);
         }
 
         private string? StageCoverUrl()
@@ -489,7 +509,7 @@ namespace KlangHub.Application
         {
             try
             {
-                var contextMenuStrip = new ContextMenuStrip();
+                var contextMenuStrip = Look.DarkMenu.Create();
                 var menuItem = new ToolStripMenuItem
                 {
                     Text = Properties.Strings.TrayIcon_Close

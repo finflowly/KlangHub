@@ -327,16 +327,19 @@
     <value>Developed in the Matrix by Neo &amp; Trinity · 2026</value>
   </data>
   <data name="Label_Section_Sound_Text" xml:space="preserve">
-    <value>PROFIL DE SUNET &amp; CONEXIUNE</value>
+    <value>Profil de sunet și conexiune</value>
   </data>
   <data name="Label_Section_Behavior_Text" xml:space="preserve">
-    <value>COMPORTAMENT &amp; CONFORT</value>
+    <value>Comportament și confort</value>
   </data>
   <data name="Label_RoomSummarySubtitle_Text" xml:space="preserve">
     <value>{0} · transmite în toată casa</value>
   </data>
   <data name="Label_RoomSummaryTitle_Text" xml:space="preserve">
     <value>Dispozitive din rețeaua ta</value>
+  </data>
+  <data name="Stage_PlayingOn_Text" xml:space="preserve">
+    <value>Se redă pe {0} din {1} dispozitive</value>
   </data>
   <data name="Label_RoomSummaryPlayingOne_Text" xml:space="preserve">
     <value>1 redă</value>
@@ -366,7 +369,7 @@
     <value>Caut dispozitive…</value>
   </data>
   <data name="Card_Subtitle_Group_Text" xml:space="preserve">
-    <value>Multiroom · {0}</value>
+    <value>Multiroom, {0}</value>
   </data>
   <data name="Card_Subtitle_Device_Text" xml:space="preserve">
     <value>Dispozitiv Cast</value>
@@ -378,7 +381,7 @@
     <value>mut</value>
   </data>
   <data name="Popup_SpeakerOptions_Text" xml:space="preserve">
-    <value>OPȚIUNI BOXĂ</value>
+    <value>Opțiuni boxă</value>
   </data>
   <data name="Popup_Room_Text" xml:space="preserve">
     <value>Cameră</value>
@@ -411,7 +414,7 @@
     <value>Pe camere</value>
   </data>
   <data name="Label_Section_Receiver_Text" xml:space="preserve">
-    <value>RECEPTOR CAST</value>
+    <value>Receptor Cast</value>
   </data>
   <data name="Label_ReceiverAppId_Text" xml:space="preserve">
     <value>ID aplicație</value>
@@ -453,7 +456,7 @@
     <value>Confirmați pe dispozitiv</value>
   </data>
   <data name="Label_Section_NowPlaying_Text" xml:space="preserve">
-    <value>CE SE AUDE</value>
+    <value>Ce se aude</value>
   </data>
   <data name="Check_ReadFileTags_Text" xml:space="preserve">
     <value>Citește titlurile din fișierul muzical</value>

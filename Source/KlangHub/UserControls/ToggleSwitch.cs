@@ -1,15 +1,14 @@
 using System;
 using System.Drawing;
-using System.Drawing.Drawing2D;
-using System.Drawing.Text;
 using System.Windows.Forms;
 using KlangHub.Classes;
+using KlangHub.Look;
 
 namespace KlangHub.UserControls
 {
     public sealed class ToggleSwitch : CheckBox
     {
-        private const int SwW = 42, SwH = 22, RowH = 34;
+        private const int SwW = 52, SwH = 30, RowH = 54;
 
         public ToggleSwitch()
         {
@@ -19,11 +18,11 @@ namespace KlangHub.UserControls
             BackColor = Color.Transparent;
             Cursor = Cursors.Hand;
             Font = Theme.Body;
-            Height = RowH;
+            Height = Ui.Px(this, RowH);
         }
 
         public override Size GetPreferredSize(Size proposedSize)
-            => new Size(proposedSize.Width > 0 ? proposedSize.Width : Width, RowH);
+            => new Size(proposedSize.Width > 0 ? proposedSize.Width : Width, Ui.Px(this, RowH));
 
         protected override void OnCheckedChanged(EventArgs e) { base.OnCheckedChanged(e); Invalidate(); }
         protected override void OnEnter(EventArgs e) { base.OnEnter(e); Invalidate(); }
@@ -34,35 +33,28 @@ namespace KlangHub.UserControls
         protected override void OnPaint(PaintEventArgs e)
         {
             var g = e.Graphics;
-            g.SmoothingMode = SmoothingMode.AntiAlias;
-            g.TextRenderingHint = TextRenderingHint.ClearTypeGridFit;
+            float s = Ui.Scale(this);
+            Ui.Smooth(g);
+            g.Clear(Ui.Behind(this));
 
-            var bg = Theme.Ink;
-            for (var p = Parent; p != null; p = p.Parent)
-                if (p.BackColor.A == 255) { bg = p.BackColor; break; }
-            using (var bb = new SolidBrush(bg)) g.FillRectangle(bb, ClientRectangle);
+            var track = new RectangleF(Width - SwW * s - 1.5f, (Height - SwH * s) / 2f, SwW * s, SwH * s);
+            if (Checked)
+                Theme.FillRounded(g, track, track.Height / 2f, Theme.Amber);
+            else
+            {
+                Theme.FillRounded(g, track, track.Height / 2f, Theme.Ink2);
+                Theme.DrawRounded(g, track, track.Height / 2f, Hovered ? Theme.Slate : Theme.LineHi, 1.5f * s);
+            }
 
-            int sx = Width - SwW - 2;
-            int sy = (Height - SwH) / 2;
-            var track = new RectangleF(sx, sy, SwW, SwH);
-            bool on = Checked;
+            float knob = (Checked ? 22 : 16) * s, inset = (track.Height - knob) / 2f;
+            using (var b = new SolidBrush(Checked ? Theme.OnAmber : Theme.Slate))
+                g.FillEllipse(b, Checked ? track.Right - knob - inset : track.X + inset, track.Y + inset, knob, knob);
 
-            Theme.FillRounded(g, track, SwH / 2f, on ? Color.FromArgb(42, Theme.Amber) : Theme.Ink2);
-            Theme.DrawRounded(g, track, SwH / 2f, on ? Color.FromArgb(160, Theme.Amber) : (Hovered ? Theme.LineHi : Theme.Line));
+            Ui.WrappedText(g, Text, Ui.Font(this, Face.Text, 14f), Enabled ? Theme.Ivory : Theme.Slate2,
+                           new Rectangle(2, 0, (int)track.X - Ui.Px(this, 16), Height));
 
-            int kd = SwH - 6;
-            float kx = on ? sx + SwW - kd - 3 : sx + 3;
-            var knob = new RectangleF(kx, sy + 3, kd, kd);
-            using (var kb = new SolidBrush(on ? Theme.Amber : Theme.Slate)) g.FillEllipse(kb, knob);
-            if (on)
-                using (var glow = new Pen(Color.FromArgb(70, Theme.Amber), 2f)) g.DrawEllipse(glow, knob);
-
-            var textRect = new Rectangle(2, 0, sx - 12, Height);
-            TextRenderer.DrawText(g, Text, Font, textRect, Enabled ? Theme.Ivory : Theme.Slate,
-                TextFormatFlags.Left | TextFormatFlags.VerticalCenter | TextFormatFlags.EndEllipsis | TextFormatFlags.NoPrefix);
-
-            if (Focused)
-                Theme.DrawFocusRing(g, new RectangleF(track.X - 3, track.Y - 3, track.Width + 6, track.Height + 6), SwH / 2f + 3);
+            if (Focused && ShowFocusCues)
+                Theme.DrawFocusRing(g, RectangleF.Inflate(track, 3 * s, 3 * s), track.Height / 2f + 3 * s);
         }
 
         private bool Hovered => ClientRectangle.Contains(PointToClient(MousePosition));

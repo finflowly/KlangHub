@@ -385,16 +385,19 @@
     <value>Developed in the Matrix by Neo &amp; Trinity · 2026</value>
   </data>
   <data name="Label_Section_Sound_Text" xml:space="preserve">
-    <value>SOUND PROFILE &amp; CONNECTION</value>
+    <value>Sound and connection</value>
   </data>
   <data name="Label_Section_Behavior_Text" xml:space="preserve">
-    <value>BEHAVIOR &amp; COMFORT</value>
+    <value>Behavior and comfort</value>
   </data>
   <data name="Label_RoomSummarySubtitle_Text" xml:space="preserve">
     <value>{0} · streaming to your whole home</value>
   </data>
   <data name="Label_RoomSummaryTitle_Text" xml:space="preserve">
     <value>Devices on your network</value>
+  </data>
+  <data name="Stage_PlayingOn_Text" xml:space="preserve">
+    <value>Playing on {0} of {1} devices</value>
   </data>
   <data name="Label_RoomSummaryPlayingOne_Text" xml:space="preserve">
     <value>1 playing</value>
@@ -424,7 +427,7 @@
     <value>Looking for devices…</value>
   </data>
   <data name="Card_Subtitle_Group_Text" xml:space="preserve">
-    <value>Multiroom · {0}</value>
+    <value>Multiroom, {0}</value>
   </data>
   <data name="Card_Subtitle_Device_Text" xml:space="preserve">
     <value>Cast device</value>
@@ -436,7 +439,7 @@
     <value>muted</value>
   </data>
   <data name="Popup_SpeakerOptions_Text" xml:space="preserve">
-    <value>SPEAKER OPTIONS</value>
+    <value>Speaker options</value>
   </data>
   <data name="Popup_Room_Text" xml:space="preserve">
     <value>Room</value>
@@ -469,7 +472,7 @@
     <value>{0} speakers</value>
   </data>
   <data name="Label_Section_Receiver_Text" xml:space="preserve">
-    <value>CAST RECEIVER</value>
+    <value>Cast receiver</value>
   </data>
   <data name="Label_ReceiverAppId_Text" xml:space="preserve">
     <value>Application ID</value>
@@ -511,7 +514,7 @@
     <value>Approve on device</value>
   </data>
   <data name="Label_Section_NowPlaying_Text" xml:space="preserve">
-    <value>WHAT IS PLAYING</value>
+    <value>What is playing</value>
   </data>
   <data name="Check_ReadFileTags_Text" xml:space="preserve">
     <value>Read titles from the music file</value>
