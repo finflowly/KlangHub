@@ -588,4 +588,103 @@
     <value>(Rekomenduojama)</value>
     <comment>Appended to the entry a fresh installation starts with.</comment>
   </data>
+  <data name="Flac_16bit" xml:space="preserve">
+    <value>FLAC · 16 bitų, be nuostolių ir stabilus</value>
+  </data>
+  <data name="Popup_FormatShared_Text" xml:space="preserve">
+    <value>Kaip visuose kambariuose</value>
+  </data>
+  <data name="Popup_Delay_Text" xml:space="preserve">
+    <value>Delsa</value>
+  </data>
+  <data name="Detail_Dropouts_Text" xml:space="preserve">
+    <value>Trūkčiojimai</value>
+  </data>
+  <data name="Detail_DropoutsFormat_Text" xml:space="preserve">
+    <value>{0} per {1} val. ({2} per valandą)</value>
+  </data>
+  <data name="Comfort_Title_Text" xml:space="preserve">
+    <value>Scenos ir patogumas</value>
+  </data>
+  <data name="Comfort_Scenes_Text" xml:space="preserve">
+    <value>Scenos</value>
+  </data>
+  <data name="Comfort_SceneHint_Text" xml:space="preserve">
+    <value>Scena įsimena, kurie kambariai groja ir kaip garsiai. Ją paleidžia Ctrl+Alt+1–9.</value>
+  </data>
+  <data name="Comfort_SceneSave_Text" xml:space="preserve">
+    <value>Išsaugoti dabar grojantį kaip sceną</value>
+  </data>
+  <data name="Comfort_SceneNone_Text" xml:space="preserve">
+    <value>Dar negroja nė vienas kambarys. Pirma paleiskite kambarius.</value>
+  </data>
+  <data name="Comfort_Start_Text" xml:space="preserve">
+    <value>Paleisti</value>
+  </data>
+  <data name="Comfort_Stop_Text" xml:space="preserve">
+    <value>Stabdyti</value>
+  </data>
+  <data name="Comfort_Delete_Text" xml:space="preserve">
+    <value>Ištrinti</value>
+  </data>
+  <data name="Comfort_SceneAt_Text" xml:space="preserve">
+    <value>Paleisti savaime</value>
+  </data>
+  <data name="Comfort_Sleep_Text" xml:space="preserve">
+    <value>Miego laikmatis</value>
+  </data>
+  <data name="Comfort_SleepMinutes_Text" xml:space="preserve">
+    <value>{0} min</value>
+  </data>
+  <data name="Comfort_SleepRunning_Text" xml:space="preserve">
+    <value>Muzika nutils po {0} min.</value>
+  </data>
+  <data name="Comfort_Cancel_Text" xml:space="preserve">
+    <value>Atšaukti</value>
+  </data>
+  <data name="Comfort_Source_Text" xml:space="preserve">
+    <value>Kas perduodama</value>
+  </data>
+  <data name="Comfort_SourceAll_Text" xml:space="preserve">
+    <value>Viskas, ką groja kompiuteris</value>
+  </data>
+  <data name="Comfort_SourceHint_Text" xml:space="preserve">
+    <value>Pasirinkite muzikos programą, ir pranešimai liks kompiuteryje.</value>
+  </data>
+  <data name="Comfort_PcRoom_Text" xml:space="preserve">
+    <value>Šis kompiuteris groja kartu</value>
+  </data>
+  <data name="Comfort_PcRoomOff_Text" xml:space="preserve">
+    <value>Išjungta</value>
+  </data>
+  <data name="Comfort_PcRoomHint_Text" xml:space="preserve">
+    <value>Reikia antro išvesties įrenginio, ne perduodamo.</value>
+  </data>
+  <data name="Comfort_Clicks_Text" xml:space="preserve">
+    <value>Tylūs spragtelėjimai kambariams palyginti</value>
+  </data>
+  <data name="Comfort_Phone_Text" xml:space="preserve">
+    <value>Valdymas telefonu</value>
+  </data>
+  <data name="Comfort_PhoneOn_Text" xml:space="preserve">
+    <value>Leisti namų tinkle</value>
+  </data>
+  <data name="Comfort_PhoneHint_Text" xml:space="preserve">
+    <value>Telefone atverkite {0} ir įveskite kodą {1}.</value>
+  </data>
+  <data name="Comfort_PhoneForget_Text" xml:space="preserve">
+    <value>Atjungti visus telefonus</value>
+  </data>
+  <data name="Phone_Code_Text" xml:space="preserve">
+    <value>Kodas iš kompiuterio</value>
+  </data>
+  <data name="Phone_Connect_Text" xml:space="preserve">
+    <value>Prisijungti</value>
+  </data>
+  <data name="Phone_WrongCode_Text" xml:space="preserve">
+    <value>Šis kodas netinka.</value>
+  </data>
+  <data name="Phone_Offline_Text" xml:space="preserve">
+    <value>KlangHub nepasiekiamas.</value>
+  </data>
 </root>

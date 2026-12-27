@@ -48,6 +48,12 @@ namespace KlangHub.Application.Orchestration
             devices.SetRemoveCallback(RaiseDeviceRemoved);
         }
 
+        private void OnSpeakerFormatChanged(string deviceId)
+        {
+            foreach (var device in devices.GetDeviceList().Where(d => d.GetDeviceId() == deviceId && d.HasStream))
+                device.ReloadMedia("the format for this speaker was changed");
+        }
+
         private void RaiseDeviceAdded(IDevice device) => DeviceAdded?.Invoke(device);
 
         private void RaiseDeviceRemoved(IDevice device) => DeviceRemoved?.Invoke(device);
@@ -123,6 +129,8 @@ namespace KlangHub.Application.Orchestration
 
         public void Start(Action restartRecording)
         {
+            SpeakerPrefs.DelayChanged += chromecastSink.Playout.TrimChanged;
+            SpeakerPrefs.FormatChanged += OnSpeakerFormatChanged;
             ScanForDevices();
             StartStatusPolling();
             var ipAddress = Network.GetIp4Address();
@@ -230,6 +238,8 @@ namespace KlangHub.Application.Orchestration
 
         public void StopAndDisposeStreaming()
         {
+            SpeakerPrefs.DelayChanged -= chromecastSink.Playout.TrimChanged;
+            SpeakerPrefs.FormatChanged -= OnSpeakerFormatChanged;
             syncTimer?.Dispose();
             restApi.Dispose();
             streamingRequestListener?.StopListening();

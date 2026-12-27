@@ -588,4 +588,103 @@
     <value>(Ajánlott)</value>
     <comment>Appended to the entry a fresh installation starts with.</comment>
   </data>
+  <data name="Flac_16bit" xml:space="preserve">
+    <value>FLAC · 16 bites, veszteségmentes és stabil</value>
+  </data>
+  <data name="Popup_FormatShared_Text" xml:space="preserve">
+    <value>Mint minden szoba</value>
+  </data>
+  <data name="Popup_Delay_Text" xml:space="preserve">
+    <value>Késleltetés</value>
+  </data>
+  <data name="Detail_Dropouts_Text" xml:space="preserve">
+    <value>Kimaradások</value>
+  </data>
+  <data name="Detail_DropoutsFormat_Text" xml:space="preserve">
+    <value>{0} / {1} óra ({2} óránként)</value>
+  </data>
+  <data name="Comfort_Title_Text" xml:space="preserve">
+    <value>Jelenetek és kényelem</value>
+  </data>
+  <data name="Comfort_Scenes_Text" xml:space="preserve">
+    <value>Jelenetek</value>
+  </data>
+  <data name="Comfort_SceneHint_Text" xml:space="preserve">
+    <value>A jelenet megjegyzi, mely szobák szólnak és milyen hangosan. Ctrl+Alt+1–9 indítja.</value>
+  </data>
+  <data name="Comfort_SceneSave_Text" xml:space="preserve">
+    <value>A most szóló felállás mentése jelenetként</value>
+  </data>
+  <data name="Comfort_SceneNone_Text" xml:space="preserve">
+    <value>Még egyik szoba sem szól. Először indítsa el a szobákat.</value>
+  </data>
+  <data name="Comfort_Start_Text" xml:space="preserve">
+    <value>Indítás</value>
+  </data>
+  <data name="Comfort_Stop_Text" xml:space="preserve">
+    <value>Leállítás</value>
+  </data>
+  <data name="Comfort_Delete_Text" xml:space="preserve">
+    <value>Törlés</value>
+  </data>
+  <data name="Comfort_SceneAt_Text" xml:space="preserve">
+    <value>Magától induljon ekkor:</value>
+  </data>
+  <data name="Comfort_Sleep_Text" xml:space="preserve">
+    <value>Elalvási időzítő</value>
+  </data>
+  <data name="Comfort_SleepMinutes_Text" xml:space="preserve">
+    <value>{0} perc</value>
+  </data>
+  <data name="Comfort_SleepRunning_Text" xml:space="preserve">
+    <value>A zene {0} perc múlva elhalkul.</value>
+  </data>
+  <data name="Comfort_Cancel_Text" xml:space="preserve">
+    <value>Mégse</value>
+  </data>
+  <data name="Comfort_Source_Text" xml:space="preserve">
+    <value>Mi kerül átvitelre</value>
+  </data>
+  <data name="Comfort_SourceAll_Text" xml:space="preserve">
+    <value>Minden, amit a gép lejátszik</value>
+  </data>
+  <data name="Comfort_SourceHint_Text" xml:space="preserve">
+    <value>Válassza ki a zenelejátszót, így az értesítések a gépen maradnak.</value>
+  </data>
+  <data name="Comfort_PcRoom_Text" xml:space="preserve">
+    <value>Ez a gép is szól</value>
+  </data>
+  <data name="Comfort_PcRoomOff_Text" xml:space="preserve">
+    <value>Ki</value>
+  </data>
+  <data name="Comfort_PcRoomHint_Text" xml:space="preserve">
+    <value>Második kimenet kell hozzá, nem az átvitt.</value>
+  </data>
+  <data name="Comfort_Clicks_Text" xml:space="preserve">
+    <value>Halk kattanások a szobák összehasonlításához</value>
+  </data>
+  <data name="Comfort_Phone_Text" xml:space="preserve">
+    <value>Vezérlés telefonról</value>
+  </data>
+  <data name="Comfort_PhoneOn_Text" xml:space="preserve">
+    <value>Engedélyezés az otthoni hálózaton</value>
+  </data>
+  <data name="Comfort_PhoneHint_Text" xml:space="preserve">
+    <value>Nyissa meg a telefonon: {0}, és írja be a kódot: {1}.</value>
+  </data>
+  <data name="Comfort_PhoneForget_Text" xml:space="preserve">
+    <value>Minden telefon leválasztása</value>
+  </data>
+  <data name="Phone_Code_Text" xml:space="preserve">
+    <value>Kód a számítógépről</value>
+  </data>
+  <data name="Phone_Connect_Text" xml:space="preserve">
+    <value>Csatlakozás</value>
+  </data>
+  <data name="Phone_WrongCode_Text" xml:space="preserve">
+    <value>Ez a kód nem érvényes.</value>
+  </data>
+  <data name="Phone_Offline_Text" xml:space="preserve">
+    <value>A KlangHub nem érhető el.</value>
+  </data>
 </root>

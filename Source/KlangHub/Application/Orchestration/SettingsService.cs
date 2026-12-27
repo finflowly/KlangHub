@@ -5,6 +5,7 @@ using System.Threading;
 using KlangHub.Classes;
 using KlangHub.Application.Interfaces;
 using KlangHub.Discover;
+using KlangHub.Core.Models;
 
 namespace KlangHub.Application.Orchestration
 {
@@ -22,11 +23,32 @@ namespace KlangHub.Application.Orchestration
 
         public void Upgrade()
         {
+            try
+            {
+                var own = System.Configuration.ConfigurationManager.OpenExeConfiguration(
+                    System.Configuration.ConfigurationUserLevel.PerUserRoamingAndLocal).FilePath;
+                var from = SettingsAdoption.Adopt(own);
+                if (from != null)
+                    logger.Log($"Settings taken over from {from}.");
+            }
+            catch (Exception ex)
+            {
+                logger.Log(ex, "SettingsService.Upgrade");
+            }
+
             if (!settings.Upgraded ?? true)
             {
                 settings.Upgrade();
                 settings.Upgraded = true;
             }
+
+            var before = settings.Generation ?? 0;
+            if (before >= SettingsAdoption.Generation)
+                return;
+
+            settings.StreamFormat = SettingsAdoption.FormatAfterUpgrade(settings.StreamFormat, before);
+            settings.Generation = SettingsAdoption.Generation;
+            settings.Save();
         }
 
         public void Save() => settings.Save();

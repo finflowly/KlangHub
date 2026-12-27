@@ -588,4 +588,103 @@
     <value>(Preporučeno)</value>
     <comment>Appended to the entry a fresh installation starts with.</comment>
   </data>
+  <data name="Flac_16bit" xml:space="preserve">
+    <value>FLAC · 16-bitni, bez gubitaka i stabilan</value>
+  </data>
+  <data name="Popup_FormatShared_Text" xml:space="preserve">
+    <value>Kao sve sobe</value>
+  </data>
+  <data name="Popup_Delay_Text" xml:space="preserve">
+    <value>Odgoda</value>
+  </data>
+  <data name="Detail_Dropouts_Text" xml:space="preserve">
+    <value>Prekidi</value>
+  </data>
+  <data name="Detail_DropoutsFormat_Text" xml:space="preserve">
+    <value>{0} u {1} h ({2} na sat)</value>
+  </data>
+  <data name="Comfort_Title_Text" xml:space="preserve">
+    <value>Scene i udobnost</value>
+  </data>
+  <data name="Comfort_Scenes_Text" xml:space="preserve">
+    <value>Scene</value>
+  </data>
+  <data name="Comfort_SceneHint_Text" xml:space="preserve">
+    <value>Scena pamti koje sobe sviraju i koliko glasno. Pokreće je Ctrl+Alt+1 do 9.</value>
+  </data>
+  <data name="Comfort_SceneSave_Text" xml:space="preserve">
+    <value>Spremi ono što sada svira kao scenu</value>
+  </data>
+  <data name="Comfort_SceneNone_Text" xml:space="preserve">
+    <value>Još nijedna soba ne svira. Najprije pokrenite sobe.</value>
+  </data>
+  <data name="Comfort_Start_Text" xml:space="preserve">
+    <value>Pokreni</value>
+  </data>
+  <data name="Comfort_Stop_Text" xml:space="preserve">
+    <value>Zaustavi</value>
+  </data>
+  <data name="Comfort_Delete_Text" xml:space="preserve">
+    <value>Izbriši</value>
+  </data>
+  <data name="Comfort_SceneAt_Text" xml:space="preserve">
+    <value>Pokreni samo u</value>
+  </data>
+  <data name="Comfort_Sleep_Text" xml:space="preserve">
+    <value>Mjerač za spavanje</value>
+  </data>
+  <data name="Comfort_SleepMinutes_Text" xml:space="preserve">
+    <value>{0} min</value>
+  </data>
+  <data name="Comfort_SleepRunning_Text" xml:space="preserve">
+    <value>Glazba se stišava za {0} min.</value>
+  </data>
+  <data name="Comfort_Cancel_Text" xml:space="preserve">
+    <value>Odustani</value>
+  </data>
+  <data name="Comfort_Source_Text" xml:space="preserve">
+    <value>Što se prenosi</value>
+  </data>
+  <data name="Comfort_SourceAll_Text" xml:space="preserve">
+    <value>Sve što računalo reproducira</value>
+  </data>
+  <data name="Comfort_SourceHint_Text" xml:space="preserve">
+    <value>Odaberite glazbenu aplikaciju i obavijesti ostaju na računalu.</value>
+  </data>
+  <data name="Comfort_PcRoom_Text" xml:space="preserve">
+    <value>I ovo računalo svira</value>
+  </data>
+  <data name="Comfort_PcRoomOff_Text" xml:space="preserve">
+    <value>Isključeno</value>
+  </data>
+  <data name="Comfort_PcRoomHint_Text" xml:space="preserve">
+    <value>Treba drugi izlaz, ne onaj koji se prenosi.</value>
+  </data>
+  <data name="Comfort_Clicks_Text" xml:space="preserve">
+    <value>Tihi klikovi za usporedbu soba</value>
+  </data>
+  <data name="Comfort_Phone_Text" xml:space="preserve">
+    <value>Upravljanje telefonom</value>
+  </data>
+  <data name="Comfort_PhoneOn_Text" xml:space="preserve">
+    <value>Dopusti u kućnoj mreži</value>
+  </data>
+  <data name="Comfort_PhoneHint_Text" xml:space="preserve">
+    <value>Na telefonu otvorite {0} i unesite kod {1}.</value>
+  </data>
+  <data name="Comfort_PhoneForget_Text" xml:space="preserve">
+    <value>Odjavi sve telefone</value>
+  </data>
+  <data name="Phone_Code_Text" xml:space="preserve">
+    <value>Kod s računala</value>
+  </data>
+  <data name="Phone_Connect_Text" xml:space="preserve">
+    <value>Poveži</value>
+  </data>
+  <data name="Phone_WrongCode_Text" xml:space="preserve">
+    <value>Ovaj kod ne vrijedi.</value>
+  </data>
+  <data name="Phone_Offline_Text" xml:space="preserve">
+    <value>KlangHub nije dostupan.</value>
+  </data>
 </root>

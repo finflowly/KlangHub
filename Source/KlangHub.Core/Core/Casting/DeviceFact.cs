@@ -21,6 +21,7 @@ namespace KlangHub.Core.Casting
         UpdatePending,
         ReleaseTrack,
         Activity,
+        Dropouts,
     }
 
     public readonly record struct DeviceFact(DeviceFactKind Kind, string Value)

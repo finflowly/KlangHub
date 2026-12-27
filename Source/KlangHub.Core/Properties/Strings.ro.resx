@@ -588,4 +588,103 @@
     <value>(Recomandat)</value>
     <comment>Appended to the entry a fresh installation starts with.</comment>
   </data>
+  <data name="Flac_16bit" xml:space="preserve">
+    <value>FLAC · 16 biți, fără pierderi și stabil</value>
+  </data>
+  <data name="Popup_FormatShared_Text" xml:space="preserve">
+    <value>Ca toate camerele</value>
+  </data>
+  <data name="Popup_Delay_Text" xml:space="preserve">
+    <value>Întârziere</value>
+  </data>
+  <data name="Detail_Dropouts_Text" xml:space="preserve">
+    <value>Întreruperi</value>
+  </data>
+  <data name="Detail_DropoutsFormat_Text" xml:space="preserve">
+    <value>{0} în {1} h ({2} pe oră)</value>
+  </data>
+  <data name="Comfort_Title_Text" xml:space="preserve">
+    <value>Scene și confort</value>
+  </data>
+  <data name="Comfort_Scenes_Text" xml:space="preserve">
+    <value>Scene</value>
+  </data>
+  <data name="Comfort_SceneHint_Text" xml:space="preserve">
+    <value>O scenă reține ce camere cântă și cât de tare. Ctrl+Alt+1 până la 9 o pornește.</value>
+  </data>
+  <data name="Comfort_SceneSave_Text" xml:space="preserve">
+    <value>Salvează ce cântă acum ca scenă</value>
+  </data>
+  <data name="Comfort_SceneNone_Text" xml:space="preserve">
+    <value>Nicio cameră nu cântă încă. Porniți mai întâi camerele.</value>
+  </data>
+  <data name="Comfort_Start_Text" xml:space="preserve">
+    <value>Pornește</value>
+  </data>
+  <data name="Comfort_Stop_Text" xml:space="preserve">
+    <value>Oprește</value>
+  </data>
+  <data name="Comfort_Delete_Text" xml:space="preserve">
+    <value>Șterge</value>
+  </data>
+  <data name="Comfort_SceneAt_Text" xml:space="preserve">
+    <value>Pornește singură la</value>
+  </data>
+  <data name="Comfort_Sleep_Text" xml:space="preserve">
+    <value>Temporizator de somn</value>
+  </data>
+  <data name="Comfort_SleepMinutes_Text" xml:space="preserve">
+    <value>{0} min</value>
+  </data>
+  <data name="Comfort_SleepRunning_Text" xml:space="preserve">
+    <value>Muzica se stinge în {0} min.</value>
+  </data>
+  <data name="Comfort_Cancel_Text" xml:space="preserve">
+    <value>Anulează</value>
+  </data>
+  <data name="Comfort_Source_Text" xml:space="preserve">
+    <value>Ce se transmite</value>
+  </data>
+  <data name="Comfort_SourceAll_Text" xml:space="preserve">
+    <value>Tot ce redă PC-ul</value>
+  </data>
+  <data name="Comfort_SourceHint_Text" xml:space="preserve">
+    <value>Alegeți aplicația de muzică, iar notificările rămân pe PC.</value>
+  </data>
+  <data name="Comfort_PcRoom_Text" xml:space="preserve">
+    <value>Și acest PC cântă</value>
+  </data>
+  <data name="Comfort_PcRoomOff_Text" xml:space="preserve">
+    <value>Oprit</value>
+  </data>
+  <data name="Comfort_PcRoomHint_Text" xml:space="preserve">
+    <value>Necesită o a doua ieșire, nu cea transmisă.</value>
+  </data>
+  <data name="Comfort_Clicks_Text" xml:space="preserve">
+    <value>Clicuri slabe pentru compararea camerelor</value>
+  </data>
+  <data name="Comfort_Phone_Text" xml:space="preserve">
+    <value>Control de pe telefon</value>
+  </data>
+  <data name="Comfort_PhoneOn_Text" xml:space="preserve">
+    <value>Permite în rețeaua de acasă</value>
+  </data>
+  <data name="Comfort_PhoneHint_Text" xml:space="preserve">
+    <value>Deschideți {0} pe telefon și introduceți codul {1}.</value>
+  </data>
+  <data name="Comfort_PhoneForget_Text" xml:space="preserve">
+    <value>Deconectează toate telefoanele</value>
+  </data>
+  <data name="Phone_Code_Text" xml:space="preserve">
+    <value>Codul de pe PC</value>
+  </data>
+  <data name="Phone_Connect_Text" xml:space="preserve">
+    <value>Conectează</value>
+  </data>
+  <data name="Phone_WrongCode_Text" xml:space="preserve">
+    <value>Acest cod nu este valid.</value>
+  </data>
+  <data name="Phone_Offline_Text" xml:space="preserve">
+    <value>KlangHub nu poate fi accesat.</value>
+  </data>
 </root>

@@ -588,4 +588,103 @@
     <value>(Suositus)</value>
     <comment>Appended to the entry a fresh installation starts with.</comment>
   </data>
+  <data name="Flac_16bit" xml:space="preserve">
+    <value>FLAC · 16-bittinen, häviötön ja vakaa</value>
+  </data>
+  <data name="Popup_FormatShared_Text" xml:space="preserve">
+    <value>Kuten kaikki huoneet</value>
+  </data>
+  <data name="Popup_Delay_Text" xml:space="preserve">
+    <value>Viive</value>
+  </data>
+  <data name="Detail_Dropouts_Text" xml:space="preserve">
+    <value>Katkokset</value>
+  </data>
+  <data name="Detail_DropoutsFormat_Text" xml:space="preserve">
+    <value>{0} / {1} h ({2} tunnissa)</value>
+  </data>
+  <data name="Comfort_Title_Text" xml:space="preserve">
+    <value>Tilanteet ja mukavuus</value>
+  </data>
+  <data name="Comfort_Scenes_Text" xml:space="preserve">
+    <value>Tilanteet</value>
+  </data>
+  <data name="Comfort_SceneHint_Text" xml:space="preserve">
+    <value>Tilanne muistaa, mitkä huoneet soivat ja kuinka lujaa. Ctrl+Alt+1–9 käynnistää sen.</value>
+  </data>
+  <data name="Comfort_SceneSave_Text" xml:space="preserve">
+    <value>Tallenna nyt soiva tilanteeksi</value>
+  </data>
+  <data name="Comfort_SceneNone_Text" xml:space="preserve">
+    <value>Mikään huone ei soi vielä. Käynnistä huoneet ensin.</value>
+  </data>
+  <data name="Comfort_Start_Text" xml:space="preserve">
+    <value>Käynnistä</value>
+  </data>
+  <data name="Comfort_Stop_Text" xml:space="preserve">
+    <value>Pysäytä</value>
+  </data>
+  <data name="Comfort_Delete_Text" xml:space="preserve">
+    <value>Poista</value>
+  </data>
+  <data name="Comfort_SceneAt_Text" xml:space="preserve">
+    <value>Käynnistä itsestään klo</value>
+  </data>
+  <data name="Comfort_Sleep_Text" xml:space="preserve">
+    <value>Uniajastin</value>
+  </data>
+  <data name="Comfort_SleepMinutes_Text" xml:space="preserve">
+    <value>{0} min</value>
+  </data>
+  <data name="Comfort_SleepRunning_Text" xml:space="preserve">
+    <value>Musiikki häipyy {0} min kuluttua.</value>
+  </data>
+  <data name="Comfort_Cancel_Text" xml:space="preserve">
+    <value>Peruuta</value>
+  </data>
+  <data name="Comfort_Source_Text" xml:space="preserve">
+    <value>Mitä lähetetään</value>
+  </data>
+  <data name="Comfort_SourceAll_Text" xml:space="preserve">
+    <value>Kaikki, mitä tietokone toistaa</value>
+  </data>
+  <data name="Comfort_SourceHint_Text" xml:space="preserve">
+    <value>Valitse musiikkisovellus, niin ilmoitusäänet jäävät koneelle.</value>
+  </data>
+  <data name="Comfort_PcRoom_Text" xml:space="preserve">
+    <value>Tämä tietokone soittaa mukana</value>
+  </data>
+  <data name="Comfort_PcRoomOff_Text" xml:space="preserve">
+    <value>Pois</value>
+  </data>
+  <data name="Comfort_PcRoomHint_Text" xml:space="preserve">
+    <value>Tarvitsee toisen lähdön, ei lähetettävää.</value>
+  </data>
+  <data name="Comfort_Clicks_Text" xml:space="preserve">
+    <value>Hiljaiset naksahdukset huoneiden vertailuun</value>
+  </data>
+  <data name="Comfort_Phone_Text" xml:space="preserve">
+    <value>Ohjaus puhelimella</value>
+  </data>
+  <data name="Comfort_PhoneOn_Text" xml:space="preserve">
+    <value>Salli kotiverkossa</value>
+  </data>
+  <data name="Comfort_PhoneHint_Text" xml:space="preserve">
+    <value>Avaa {0} puhelimella ja anna koodi {1}.</value>
+  </data>
+  <data name="Comfort_PhoneForget_Text" xml:space="preserve">
+    <value>Kirjaa kaikki puhelimet ulos</value>
+  </data>
+  <data name="Phone_Code_Text" xml:space="preserve">
+    <value>Koodi tietokoneelta</value>
+  </data>
+  <data name="Phone_Connect_Text" xml:space="preserve">
+    <value>Yhdistä</value>
+  </data>
+  <data name="Phone_WrongCode_Text" xml:space="preserve">
+    <value>Koodi ei kelpaa.</value>
+  </data>
+  <data name="Phone_Offline_Text" xml:space="preserve">
+    <value>KlangHubiin ei saada yhteyttä.</value>
+  </data>
 </root>

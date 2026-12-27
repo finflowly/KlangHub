@@ -21,6 +21,34 @@ namespace KlangHub.Classes
         }
 
         [UserScopedSetting()]
+        public int? Generation
+        {
+            get => (int?)this[nameof(Generation)];
+            set => this[nameof(Generation)] = value;
+        }
+
+        [UserScopedSetting()]
+        public string? OnlyThisApp
+        {
+            get => (string?)this[nameof(OnlyThisApp)];
+            set => this[nameof(OnlyThisApp)] = value;
+        }
+
+        [UserScopedSetting()]
+        public string? PcRoomDeviceId
+        {
+            get => (string?)this[nameof(PcRoomDeviceId)];
+            set => this[nameof(PcRoomDeviceId)] = value;
+        }
+
+        [UserScopedSetting()]
+        public bool? PhoneControl
+        {
+            get => (bool?)this[nameof(PhoneControl)];
+            set => this[nameof(PhoneControl)] = value;
+        }
+
+        [UserScopedSetting()]
         public bool? AutoStartDevices
         {
             get

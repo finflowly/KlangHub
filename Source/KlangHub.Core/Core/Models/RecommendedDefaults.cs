@@ -2,7 +2,7 @@ namespace KlangHub.Core.Models
 {
     public static class RecommendedDefaults
     {
-        public const SupportedStreamFormat StreamFormat = SupportedStreamFormat.Flac;
+        public const SupportedStreamFormat StreamFormat = SupportedStreamFormat.Flac_16bit;
 
         public const int ExtraBufferSeconds = 10;
 
