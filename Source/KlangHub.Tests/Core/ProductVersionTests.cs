@@ -22,12 +22,12 @@ namespace KlangHub.Tests.Core
             var versionInfo = Single(@"VersionInfoVersion=([0-9.]+)", installer);
 
             Assert.Equal(props, assemblyInfo);
-            Assert.Equal(props, fileVersion);
+            Assert.Matches("^" + Regex.Escape(props) + @"\.\d+$", fileVersion);
             Assert.Equal(props, appVersion);
 
             Assert.Equal(props, sourceDir);
 
-            Assert.Equal(props + ".0", versionInfo);
+            Assert.Equal(fileVersion, versionInfo);
         }
 
         [Fact]

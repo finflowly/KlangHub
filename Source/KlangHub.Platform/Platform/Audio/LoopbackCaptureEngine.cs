@@ -54,6 +54,7 @@ namespace KlangHub.Platform.Audio
                 return;
 
             settings = settingsIn;
+            wanted = true;
 
             EnsureEventLoop();
 
@@ -111,6 +112,7 @@ namespace KlangHub.Platform.Audio
             lock (startSync)
             {
                 settings = settingsIn;
+                wanted = true;
                 StopRecording();
                 StartSilenceCheckTimer();
                 return StartConfiguredDevice();
@@ -441,7 +443,7 @@ namespace KlangHub.Platform.Audio
                         return;
                     }
 
-                    if (!engine.isRecording || engine.bufferSend == null)
+                    if (!engine.wanted || engine.bufferSend == null)
                     {
                         engine = null;
                         Thread.Sleep(10);
@@ -492,20 +494,54 @@ namespace KlangHub.Platform.Audio
         {
             if (isRecording)
             {
-                logger.Log("Recording Stopped");
+                logger.Log("Capture lost: the audio output went away" + (e.Exception == null ? "" : " (" + e.Exception.Message + ")")
+                           + ". Starting again; the speakers get silence until then.");
 
                 StopRecording();
+                System.Threading.Tasks.Task.Run(StartAgain);
             }
         }
+
+        private volatile bool wanted;
+        private int startingAgain;
+
+        private void StartAgain()
+        {
+            if (Interlocked.Exchange(ref startingAgain, 1) != 0)
+                return;
+
+            try
+            {
+                for (var wait = 250; wanted && !isRecording; wait = Math.Min(wait * 2, 4000))
+                {
+                    Thread.Sleep(wait);
+                    if (wanted && !isRecording)
+                        DoStart(null, null);
+                }
+            }
+            finally
+            {
+                Volatile.Write(ref startingAgain, 0);
+            }
+        }
+
+        internal void PretendToRecord(WaveFormat format)
+        {
+            waveFormat = format;
+            PrepareBuffers(format);
+            isRecording = true;
+        }
+
+        internal void LoseTheOutput() => OnRecordingStopped(this, new StoppedEventArgs());
 
         private void StartSilenceCheckTimer()
         {
             if (dataAvailableTimer == null)
             {
-                latestDataAvailable = DateTime.UtcNow;
+                latestDataAvailable = silentUntil = DateTime.UtcNow;
                 dataAvailableTimer = new System.Timers.Timer
                 {
-                    Interval = 1000,
+                    Interval = 100,
                     Enabled = true
                 };
                 dataAvailableTimer.Elapsed += new ElapsedEventHandler(OnCheckForSilence);
@@ -513,27 +549,39 @@ namespace KlangHub.Platform.Audio
             }
         }
 
-        private static readonly TimeSpan SilenceBeforeKeepAlive = TimeSpan.FromSeconds(5);
-
-        private static readonly TimeSpan SilenceWorthNoting = TimeSpan.FromSeconds(2);
+        private static readonly TimeSpan QuietBeforeSilence = TimeSpan.FromSeconds(0.5);
+        private static readonly TimeSpan MostSilenceAtOnce = TimeSpan.FromSeconds(0.25);
+        private static readonly TimeSpan LongestGapToFill = TimeSpan.FromSeconds(10);
+        private readonly object silenceGate = new();
+        private DateTime silentUntil;
 
         private void OnCheckForSilence(object? sender, ElapsedEventArgs e)
         {
-            if (waveFormat == null)
+            if (!Monitor.TryEnter(silenceGate))
                 return;
 
-            var quietFor = DateTime.UtcNow - latestDataAvailable;
+            try
+            {
+                var now = DateTime.UtcNow;
+                var format = waveFormat;
+                if (format == null || !wanted || now - latestDataAvailable < QuietBeforeSilence)
+                    return;
 
-            if (quietFor > SilenceBeforeKeepAlive)
-            {
-                latestDataAvailable = DateTime.UtcNow;
-                var silence = new WavGenerator().GetSilenceBytes(1);
-                RaiseDataAvailable(silence);
-                logger.Log($"Check For Silence: nothing captured for {quietFor.TotalSeconds:F1}s - sending a second of silence.");
+                var from = silentUntil > latestDataAvailable ? silentUntil : latestDataAvailable;
+                if (now - from > LongestGapToFill)
+                    from = now - MostSilenceAtOnce;
+
+                var length = now - from < MostSilenceAtOnce ? now - from : MostSilenceAtOnce;
+                var silence = new byte[(int)(length.TotalSeconds * format.SampleRate) * format.BlockAlign];
+                lock (bufferSwapSync)
+                {
+                    if (bufferCaptured != null && bufferCaptured.Add(silence))
+                        silentUntil = from + length;
+                }
             }
-            else if (quietFor > SilenceWorthNoting)
+            finally
             {
-                logger.Log($"Check For Silence: nothing captured for {quietFor.TotalSeconds:F1}s.");
+                Monitor.Exit(silenceGate);
             }
         }
 
@@ -558,6 +606,7 @@ namespace KlangHub.Platform.Audio
 
         public void Stop()
         {
+            wanted = false;
             StopRecording();
         }
 
@@ -606,6 +655,7 @@ namespace KlangHub.Platform.Audio
 
         public void Restart()
         {
+            wanted = true;
             lock (startSync)
                 StopRecording();
 
@@ -615,6 +665,7 @@ namespace KlangHub.Platform.Audio
 
         public void Dispose()
         {
+            wanted = false;
             StopRecording();
             StopEventLoop();
             dataAvailableTimer?.Close();

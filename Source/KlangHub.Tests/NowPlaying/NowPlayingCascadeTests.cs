@@ -163,5 +163,17 @@ namespace KlangHub.Tests.NowPlaying
             Assert.Equal(16, cascade.Current.BitDepth);
             Assert.Equal(TimeSpan.FromSeconds(330), cascade.Current.Duration);
         }
+
+        [Theory]
+        [InlineData("http://192.0.2.16:8124", "Radio")]
+        [InlineData("https://stream.example.invalid:8000/live.mp3", "stream.example.invalid")]
+        public void The_address_of_a_station_is_not_a_title(string address, string shown)
+        {
+            var cascade = new NowPlayingCascade();
+
+            cascade.Contribute(MetadataSource.PlayerRemote, new NowPlayingTrack { Title = address });
+
+            Assert.Equal(shown, cascade.Current.Title);
+        }
     }
 }

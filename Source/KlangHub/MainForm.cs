@@ -385,6 +385,14 @@ namespace KlangHub
 
         private Platform.Diagnostics.DeviceLogFile? deviceLogFile;
 
+        private readonly KlangHub.Core.Diagnostics.LogBook logBook = new();
+
+        private static string LogFileHeader() => FormattableString.Invariant(
+            $"KlangHub {FileVersion}, {Environment.OSVersion.VersionString}, .NET {Environment.Version}, {DateTime.Now:yyyy-MM-dd HH:mm}");
+
+        private static string FileVersion => System.Reflection.CustomAttributeExtensions
+            .GetCustomAttribute<System.Reflection.AssemblyFileVersionAttribute>(typeof(MainForm).Assembly)?.Version ?? "?";
+
         private int pendingLogPosts;
 
         private const int MaxPendingLogPosts = 400;
@@ -395,10 +403,15 @@ namespace KlangHub
                 return;
 
             var isKeepAlive = message.Contains("\"type\":\"PONG\"") || message.Contains("\"type\":\"PING\"");
-            if (!isKeepAlive && !logDeviceCommunicationEnabled)
-                return;
+            if (!isKeepAlive)
+            {
+                var line = logBook.Line(message, DateTime.Now, logDeviceCommunicationEnabled);
+                if (line == null)
+                    return;
 
-            WriteToLogFile(message);
+                message = line;
+                WriteToLogFile(line);
+            }
 
             try
             {
@@ -421,13 +434,10 @@ namespace KlangHub
 
         private void WriteToLogFile(string message)
         {
-            if (!logDeviceCommunicationEnabled)
-                return;
-
             try
             {
-                deviceLogFile ??= new Platform.Diagnostics.DeviceLogFile(DeviceLogFolder);
-                deviceLogFile.Write(message);
+                deviceLogFile ??= new Platform.Diagnostics.DeviceLogFile(DeviceLogFolder) { Header = LogFileHeader };
+                deviceLogFile.WriteLine(message);
             }
             catch (Exception)
             {
@@ -465,18 +475,15 @@ namespace KlangHub
                 }
                 else
                 {
-                    if (chkLogDeviceCommunication.Checked || KlangHub.Core.Diagnostics.LogLine.IsFailure(message))
-                    {
-                        message = KlangHub.Core.Diagnostics.LogLine.Format(message, DateTime.Now) + "\r\n";
-                        txtLog.Append(message);
-                        log.Append(message);
+                    message += "\r\n";
+                    txtLog.Append(message);
+                    log.Append(message);
 
-                        if (txtLog.TextLength > 2000000)
-                            txtLog.Clear();
+                    if (txtLog.TextLength > 2000000)
+                        txtLog.Clear();
 
-                        if (log.Length > 100000000)
-                            log.Clear();
-                    }
+                    if (log.Length > 100000000)
+                        log.Clear();
                 }
             }
             catch (Exception)
@@ -819,7 +826,6 @@ namespace KlangHub
         {
             try
             {
-                var version = Assembly.GetExecutingAssembly().GetName().Version;
                 string? address = null;
                 try { address = cmbIP4AddressUsed?.SelectedItem?.ToString(); } catch (InvalidOperationException) { }
                 string? buffer = null;
@@ -827,7 +833,7 @@ namespace KlangHub
 
                 var fields = new List<KeyValuePair<string, string?>>
                 {
-                    new("KlangHub", version?.ToString()),
+                    new("KlangHub", FileVersion),
                     new("Windows", System.Runtime.InteropServices.RuntimeInformation.OSDescription),
                     new("Architecture", System.Runtime.InteropServices.RuntimeInformation.OSArchitecture.ToString()),
                     new(".NET", System.Runtime.InteropServices.RuntimeInformation.FrameworkDescription),

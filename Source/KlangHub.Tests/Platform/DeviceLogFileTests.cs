@@ -116,5 +116,37 @@ namespace KlangHub.Tests.Platform
 
             Assert.Contains(DateTime.Now.ToString("yyyy-MM-dd"), Path.GetFileName(log.Path));
         }
+
+        [Fact]
+        public void Every_file_begins_with_what_wrote_it()
+        {
+            using var log = new DeviceLogFile(folder) { Header = () => "KlangHub 1.2.3" };
+            log.WriteLine("19:00:00.000      first");
+
+            var lines = ReadWhileOpen(log.Path);
+
+            Assert.Contains("KlangHub 1.2.3", lines[0]);
+            Assert.Equal("19:00:00.000      first", lines[1]);
+        }
+
+        [Fact]
+        public void A_new_day_gets_its_own_file_and_old_files_go()
+        {
+            var day = new DateTime(2026, 12, 27, 23, 59, 0);
+            Directory.CreateDirectory(folder);
+            File.WriteAllText(Path.Combine(folder, "klanghub-2026-12-01.log"), "old");
+            File.WriteAllText(Path.Combine(folder, "klanghub-2026-12-20.log"), "recent");
+            File.WriteAllText(Path.Combine(folder, "klanghub-notes.log"), "mine");
+            using var log = new DeviceLogFile(folder) { Now = () => day };
+
+            log.WriteLine("before midnight");
+            day = day.AddMinutes(2);
+            log.WriteLine("after midnight");
+
+            Assert.Equal("klanghub-2026-12-28.log", Path.GetFileName(log.Path));
+            Assert.False(File.Exists(Path.Combine(folder, "klanghub-2026-12-01.log")));
+            Assert.True(File.Exists(Path.Combine(folder, "klanghub-2026-12-20.log")));
+            Assert.True(File.Exists(Path.Combine(folder, "klanghub-notes.log")));
+        }
     }
 }

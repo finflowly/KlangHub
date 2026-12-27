@@ -436,6 +436,8 @@ namespace KlangHub.Communication
                 case "PONG":
                     break;
                 case "CLOSE":
+                    if (IsFarewellOfAnOldPlayer(castMessage.SourceId))
+                        break;
                     OnReceiveCloseMessage();
                     break;
                 case "LOAD_FAILED":
@@ -550,6 +552,11 @@ namespace KlangHub.Communication
             awaitingApprovalSince = approval == LaunchApprovalStatus.Pending ? DateTime.Now : null;
             device.SetDeviceState(nextState.Value, null);
         }
+
+        private bool IsFarewellOfAnOldPlayer(string? from)
+            => device.GetDeviceState() is DeviceState.LaunchingApplication or DeviceState.LaunchedApplication
+                || !string.IsNullOrEmpty(from) && from != "receiver-0"
+                && !string.IsNullOrEmpty(chromeCastDestination) && from != chromeCastDestination;
 
         private void OnReceiveCloseMessage()
         {
@@ -767,6 +774,9 @@ namespace KlangHub.Communication
                 Connected = true;
             }
             device.SetDeviceState(device.GetDeviceState(), $" {statusText}");
+
+            if (receiverStatusMessage?.status != null && receiverStatusMessage.status.applications == null)
+                stageIsOnTheOtherEnd = false;
 
             if (receiverStatusMessage != null && receiverStatusMessage.status != null && receiverStatusMessage.status.applications != null)
             {

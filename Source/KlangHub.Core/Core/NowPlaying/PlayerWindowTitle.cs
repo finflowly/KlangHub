@@ -13,12 +13,14 @@ namespace KlangHub.Core.NowPlaying
             "windows media player", "groove music", "itunes", "spotify"
         };
 
+        private static readonly string[] ErrorWords = { "error", "errors", "fehler" };
+
         private static readonly string[] StateMarkers = { "[paused]", "[playing]", "[stopped]", "(paused)" };
 
         public static NowPlayingTrack Parse(string? processName, string? windowTitle)
         {
             var title = (windowTitle ?? string.Empty).Trim();
-            if (title.Length == 0)
+            if (title.Length == 0 || IsErrorWindow(title))
                 return new NowPlayingTrack();
 
             title = StripStateMarker(title);
@@ -28,6 +30,21 @@ namespace KlangHub.Core.NowPlaying
                 return new NowPlayingTrack();
 
             return NowPlayingText.Parse(title);
+        }
+
+        private static bool IsErrorWindow(string title)
+        {
+            foreach (var name in ProgrammeNames)
+            {
+                if (!title.StartsWith(name, StringComparison.OrdinalIgnoreCase))
+                    continue;
+
+                var rest = title[name.Length..];
+                if (rest.Length > 1 && rest[0] == '-' && rest[1] != ' ' || ErrorWords.Contains(rest.Trim(' ', '-').ToLowerInvariant()))
+                    return true;
+            }
+
+            return false;
         }
 
         private static string StripStateMarker(string title)

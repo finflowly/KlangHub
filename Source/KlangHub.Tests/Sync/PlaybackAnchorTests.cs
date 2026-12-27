@@ -50,5 +50,29 @@ namespace KlangHub.Tests.Sync
             Assert.True(anchor.Ready);
             Assert.Equal(-103, anchor.Offset, 3);
         }
+
+        [Fact]
+        public void A_speaker_that_is_still_finding_its_pace_is_not_believed_yet()
+        {
+            var anchor = new PlaybackAnchor();
+            var offsets = new[] { -100.0, -100.3, -100.6, -101.0, -101.4 };
+            for (var i = 0; i < offsets.Length; i++)
+                anchor.Report(offsets[i] + 100 + i * 2, 100 + i * 2);
+            Assert.False(anchor.Ready);
+
+            for (var i = 5; i < 9; i++)
+                anchor.Report(-101.5 + 100 + i * 2, 100 + i * 2);
+            Assert.True(anchor.Ready);
+        }
+
+        [Fact]
+        public void A_speaker_that_never_answers_evenly_is_believed_after_a_while()
+        {
+            var anchor = new PlaybackAnchor();
+            for (var i = 0; i < 12; i++)
+                anchor.Report(i * 2 + (i % 2) * 0.4, 100 + i * 2);
+
+            Assert.True(anchor.Ready);
+        }
     }
 }
