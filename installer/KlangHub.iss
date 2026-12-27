@@ -1,9 +1,9 @@
 ﻿
 #define AppName        "KlangHub"
-#define AppVersion     "0.0.4"
+#define AppVersion     "0.0.2"
 #define AppPublisher   "Neo & Trinity"
 #define AppExe         "KlangHub.exe"
-#define SourceDir      "..\publish\KlangHub-0.0.4-win-x64"
+#define SourceDir      "..\publish\KlangHub-0.0.2-win-x64"
 
 [Setup]
 AppId={{7C2F4E11-9A63-4D8B-B0F2-3E5A1C6D8B44}
@@ -11,7 +11,7 @@ AppName={#AppName}
 AppVersion={#AppVersion}
 AppVerName={#AppName} {#AppVersion}
 AppPublisher={#AppPublisher}
-VersionInfoVersion=0.0.4.0
+VersionInfoVersion=0.0.2.0
 DefaultDirName={autopf}\{#AppName}
 DefaultGroupName={#AppName}
 UninstallDisplayIcon={app}\{#AppExe}

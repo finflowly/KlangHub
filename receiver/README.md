@@ -142,7 +142,8 @@ Neu in 0.0.2 und bisher nur im Lab geprüft, nicht am Fernseher.
   Zahl kommt aus der Windows-Sitzung des Players, vermindert um den Vorlauf: Der Fernseher spielt, was der
   PC vor Sekunden gespielt hat. Radio hat keine Dauer und deshalb keinen Balken.
 - **Fernbedienung.** Pause, Weiter und Zurück fängt die Seite ab und schickt sie als `STAGE_COMMAND` mit
-  Token an den PC, der sie dem Player gibt. Würde der Fernseher selbst pausieren, liefe er den anderen Räumen
+  Token an den PC, der sie dem Player gibt. Die Nachricht geht nur an den Absender der letzten gültigen
+  Bühnen-Nachricht, nie an alle: Sonst läse jeder verbundene Sender das Token mit. Würde der Fernseher selbst pausieren, liefe er den anderen Räumen
   hinterher. Abgefangen wird erst, wenn der PC eine Position geschickt hat; ohne steuerbaren Player bleibt die
   Pause beim Fernseher. Die Pause von KlangHub selbst trägt das Token in `customData` und geht durch.
 - **Großes Cover.** Läuft ein Stück 25 Sekunden ohne Wechsel, füllt das Cover die rechte Seite. Ein neues

@@ -184,7 +184,7 @@ so laut wie beim letzten Mal.
 Warnseite, und die Krypto-Funktionen des Browsers gibt es ohne HTTPS nicht. Wer das Heimnetz mitliest,
 kann das Zugangs-Token also abgreifen und Räume starten, stoppen und bis zur Obergrenze lauter stellen, mehr nicht.
 Dafür ist die Seite ab Werk aus, der Code gilt nur, solange der PC ihn zeigt, fünf falsche Versuche
-sperren mit wachsender Pause, und Anfragen von außerhalb oder unter fremdem Namen (DNS-Rebinding) werden
+sperren dieses eine Gerät mit wachsender Pause, und Anfragen von außerhalb oder unter fremdem Namen (DNS-Rebinding) werden
 abgewiesen. Code und Token stehen in Kopfzeilen, weil `HttpRequestIntake` keinen Rumpf liest.
 
 ## Cast-Drahtformat (Protobuf)

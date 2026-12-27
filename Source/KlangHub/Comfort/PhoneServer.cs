@@ -67,7 +67,7 @@ namespace KlangHub.Comfort
 
             if (method == "POST" && path == "/pair")
             {
-                var token = pairing.Pair(headers.GetValueOrDefault("X-Code") ?? string.Empty);
+                var token = pairing.Pair(headers.GetValueOrDefault("X-Code") ?? string.Empty, from.ToString());
                 logger.Log(token == null ? $"Phone at {from}: wrong code." : $"Phone at {from}: connected.");
                 return token == null ? Reply("403 Forbidden", "{}") : Reply("200 OK", JsonSerializer.Serialize(new { token }, Json));
             }

@@ -327,16 +327,19 @@
     <value>Developed in the Matrix by Neo &amp; Trinity · 2026</value>
   </data>
   <data name="Label_Section_Sound_Text" xml:space="preserve">
-    <value>LYDPROFIL &amp; FORBINDELSE</value>
+    <value>Lydprofil og forbindelse</value>
   </data>
   <data name="Label_Section_Behavior_Text" xml:space="preserve">
-    <value>ADFÆRD &amp; KOMFORT</value>
+    <value>Adfærd og komfort</value>
   </data>
   <data name="Label_RoomSummarySubtitle_Text" xml:space="preserve">
     <value>{0} · streamer til hele hjemmet</value>
   </data>
   <data name="Label_RoomSummaryTitle_Text" xml:space="preserve">
     <value>Enheder på dit netværk</value>
+  </data>
+  <data name="Stage_PlayingOn_Text" xml:space="preserve">
+    <value>Spiller på {0} af {1} enheder</value>
   </data>
   <data name="Label_RoomSummaryPlayingOne_Text" xml:space="preserve">
     <value>1 spiller</value>
@@ -366,7 +369,7 @@
     <value>Søger efter enheder…</value>
   </data>
   <data name="Card_Subtitle_Group_Text" xml:space="preserve">
-    <value>Multiroom · {0}</value>
+    <value>Multiroom, {0}</value>
   </data>
   <data name="Card_Subtitle_Device_Text" xml:space="preserve">
     <value>Cast-enhed</value>
@@ -378,7 +381,7 @@
     <value>lyd fra</value>
   </data>
   <data name="Popup_SpeakerOptions_Text" xml:space="preserve">
-    <value>HØJTTALERVALG</value>
+    <value>Højttalervalg</value>
   </data>
   <data name="Popup_Room_Text" xml:space="preserve">
     <value>Rum</value>
@@ -411,7 +414,7 @@
     <value>Efter rum</value>
   </data>
   <data name="Label_Section_Receiver_Text" xml:space="preserve">
-    <value>CAST-MODTAGER</value>
+    <value>Cast-modtager</value>
   </data>
   <data name="Label_ReceiverAppId_Text" xml:space="preserve">
     <value>App-id</value>
@@ -453,7 +456,7 @@
     <value>Bekræft på enheden</value>
   </data>
   <data name="Label_Section_NowPlaying_Text" xml:space="preserve">
-    <value>HVAD DER SPILLER</value>
+    <value>Hvad der spiller</value>
   </data>
   <data name="Check_ReadFileTags_Text" xml:space="preserve">
     <value>Læs titler fra musikfilen</value>

@@ -327,16 +327,19 @@
     <value>Developed in the Matrix by Neo &amp; Trinity · 2026</value>
   </data>
   <data name="Label_Section_Sound_Text" xml:space="preserve">
-    <value>PERFIL DE SOM &amp; LIGAÇÃO</value>
+    <value>Perfil de som e ligação</value>
   </data>
   <data name="Label_Section_Behavior_Text" xml:space="preserve">
-    <value>USO &amp; CONFORTO</value>
+    <value>Uso e conforto</value>
   </data>
   <data name="Label_RoomSummarySubtitle_Text" xml:space="preserve">
     <value>{0} · para toda a casa</value>
   </data>
   <data name="Label_RoomSummaryTitle_Text" xml:space="preserve">
     <value>Dispositivos na tua rede</value>
+  </data>
+  <data name="Stage_PlayingOn_Text" xml:space="preserve">
+    <value>A tocar em {0} de {1} dispositivos</value>
   </data>
   <data name="Label_RoomSummaryPlayingOne_Text" xml:space="preserve">
     <value>1 a tocar</value>
@@ -366,7 +369,7 @@
     <value>À procura de dispositivos…</value>
   </data>
   <data name="Card_Subtitle_Group_Text" xml:space="preserve">
-    <value>Multiroom · {0}</value>
+    <value>Multiroom, {0}</value>
   </data>
   <data name="Card_Subtitle_Device_Text" xml:space="preserve">
     <value>Dispositivo Cast</value>
@@ -378,7 +381,7 @@
     <value>silenciado</value>
   </data>
   <data name="Popup_SpeakerOptions_Text" xml:space="preserve">
-    <value>OPÇÕES DA COLUNA</value>
+    <value>Opções da coluna</value>
   </data>
   <data name="Popup_Room_Text" xml:space="preserve">
     <value>Sala</value>
@@ -411,7 +414,7 @@
     <value>Por divisão</value>
   </data>
   <data name="Label_Section_Receiver_Text" xml:space="preserve">
-    <value>RECETOR CAST</value>
+    <value>Recetor Cast</value>
   </data>
   <data name="Label_ReceiverAppId_Text" xml:space="preserve">
     <value>ID da aplicação</value>
@@ -453,7 +456,7 @@
     <value>Confirmar no dispositivo</value>
   </data>
   <data name="Label_Section_NowPlaying_Text" xml:space="preserve">
-    <value>O QUE ESTÁ A TOCAR</value>
+    <value>O que está a tocar</value>
   </data>
   <data name="Check_ReadFileTags_Text" xml:space="preserve">
     <value>Ler os títulos do ficheiro de música</value>

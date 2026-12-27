@@ -1,8 +1,8 @@
 using System;
 using System.Drawing;
-using System.Drawing.Drawing2D;
 using System.Windows.Forms;
 using KlangHub.Classes;
+using KlangHub.Look;
 
 namespace KlangHub.UserControls
 {
@@ -19,61 +19,35 @@ namespace KlangHub.UserControls
         {
             SetStyle(ControlStyles.UserPaint | ControlStyles.AllPaintingInWmPaint
                      | ControlStyles.OptimizedDoubleBuffer | ControlStyles.ResizeRedraw, true);
-            Size = new Size(176, 36);
-            BackColor = Theme.Ink;
+            AccessibleRole = AccessibleRole.Slider;
+            Size = new Size(370, 48);
+            BackColor = Theme.Ink2;
+        }
+
+        public void ShowLevel(float current)
+        {
+            if (dragging || Math.Abs(current - level) < 0.004f) return;
+            level = Math.Clamp(current, 0f, 1f);
+            Invalidate();
         }
 
         protected override void OnPaint(PaintEventArgs e)
         {
             var g = e.Graphics;
-            g.SmoothingMode = SmoothingMode.AntiAlias;
-            g.Clear(Theme.Ink);
+            float s = Ui.Scale(this);
+            Ui.Smooth(g);
+            g.Clear(Ui.Behind(this));
+            Theme.FillRounded(g, new RectangleF(0, 0, Width, Height), Height / 2f, Theme.Ink2);
 
-            var pill = new RectangleF(0, 1, Width - 1, Height - 2);
-            Theme.FillRounded(g, pill, Height / 2f, Theme.Surface);
-            Theme.DrawRounded(g, pill, Height / 2f, Theme.Line);
+            int mark = Ui.Px(this, 22), percent = Ui.Px(this, 48), pad = Ui.Px(this, 18);
+            muteRect = new Rectangle(pad, (Height - mark) / 2, mark, mark);
+            Glyphs.Draw(g, Glyph.Volume, muteRect, Theme.Slate);
 
-            muteRect = new Rectangle(10, (Height - 20) / 2, 20, 20);
-            DrawSpeaker(g, muteRect);
-
-            int trackX = muteRect.Right + 10;
-            int pctW = 34;
-            trackRect = new Rectangle(trackX, Height / 2 - 3, Width - trackX - pctW - 12, 6);
-            DrawTrack(g, trackRect);
-
-            string pct = (int)Math.Round(level * 100) + "%";
-            using var b = new SolidBrush(Theme.Ivory);
-            using var sf = new StringFormat { LineAlignment = StringAlignment.Center };
-            g.DrawString(pct, Theme.Small, b, new RectangleF(Width - pctW - 8, 0, pctW, Height), sf);
-        }
-
-        private void DrawSpeaker(Graphics g, Rectangle r)
-        {
-            using var pen = new Pen(Theme.Slate, 1.5f) { LineJoin = LineJoin.Round };
-            int x = r.X, cy = r.Y + r.Height / 2;
-            var body = new[] { new PointF(x, cy - 3), new PointF(x + 4, cy - 3), new PointF(x + 8, cy - 7), new PointF(x + 8, cy + 7), new PointF(x + 4, cy + 3), new PointF(x, cy + 3) };
-            g.DrawPolygon(pen, body);
-            g.DrawArc(pen, x + 7, cy - 5, 7, 10, -55, 110);
-        }
-
-        private void DrawTrack(Graphics g, Rectangle r)
-        {
-            var track = new RectangleF(r.X, r.Y, r.Width, r.Height);
-            Theme.FillRounded(g, track, r.Height / 2f, Theme.Ink2);
-            Theme.DrawRounded(g, track, r.Height / 2f, Theme.Line);
-            float fillW = r.Width * level;
-            if (fillW > 3)
-            {
-                var fr = new RectangleF(r.X, r.Y, fillW, r.Height);
-                using var lg = new LinearGradientBrush(fr, Theme.AmberDim, Theme.Amber, LinearGradientMode.Horizontal);
-                using var fp = Theme.RoundedRect(fr, r.Height / 2f);
-                g.FillPath(lg, fp);
-            }
-            float tx = r.X + fillW, ty = r.Y + r.Height / 2f;
-            using var tb = new SolidBrush(Theme.Ivory);
-            g.FillEllipse(tb, tx - 6, ty - 6, 12, 12);
-            using var tp = new Pen(Color.FromArgb(80, Theme.Amber), 3f);
-            g.DrawEllipse(tp, tx - 6, ty - 6, 12, 12);
+            int left = muteRect.Right + Ui.Px(this, 16);
+            trackRect = new Rectangle(left, Height / 2 - Ui.Px(this, 5), Width - left - percent - pad - Ui.Px(this, 8), Ui.Px(this, 10));
+            Ui.Slider(g, trackRect, level, Theme.Amber, s);
+            Ui.Text(g, (int)Math.Round(level * 100) + " %", Ui.Font(this, Face.Text, 14f), Theme.Ivory,
+                    new Rectangle(Width - pad - percent, 0, percent, Height), Ui.Right);
         }
 
         protected override void OnMouseDown(MouseEventArgs e)

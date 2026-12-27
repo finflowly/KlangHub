@@ -327,16 +327,19 @@
     <value>Developed in the Matrix by Neo &amp; Trinity · 2026</value>
   </data>
   <data name="Label_Section_Sound_Text" xml:space="preserve">
-    <value>KLANGPROFIL &amp; VERBINDUNG</value>
+    <value>Klang und Verbindung</value>
   </data>
   <data name="Label_Section_Behavior_Text" xml:space="preserve">
-    <value>VERHALTEN &amp; KOMFORT</value>
+    <value>Verhalten und Komfort</value>
   </data>
   <data name="Label_RoomSummarySubtitle_Text" xml:space="preserve">
     <value>{0} · streamt ins ganze Haus</value>
   </data>
   <data name="Label_RoomSummaryTitle_Text" xml:space="preserve">
     <value>Geräte im Heimnetz</value>
+  </data>
+  <data name="Stage_PlayingOn_Text" xml:space="preserve">
+    <value>Spielt auf {0} von {1} Geräten</value>
   </data>
   <data name="Label_RoomSummaryPlayingOne_Text" xml:space="preserve">
     <value>1 spielt</value>
@@ -366,7 +369,7 @@
     <value>Suche nach Geräten…</value>
   </data>
   <data name="Card_Subtitle_Group_Text" xml:space="preserve">
-    <value>Multiroom · {0}</value>
+    <value>Multiroom, {0}</value>
   </data>
   <data name="Card_Subtitle_Device_Text" xml:space="preserve">
     <value>Cast-Gerät</value>
@@ -378,7 +381,7 @@
     <value>stumm</value>
   </data>
   <data name="Popup_SpeakerOptions_Text" xml:space="preserve">
-    <value>LAUTSPRECHER-OPTIONEN</value>
+    <value>Lautsprecher-Optionen</value>
   </data>
   <data name="Popup_Room_Text" xml:space="preserve">
     <value>Raum</value>
@@ -411,7 +414,7 @@
     <value>{0} Lautsprecher</value>
   </data>
   <data name="Label_Section_Receiver_Text" xml:space="preserve">
-    <value>CAST-EMPFÄNGER</value>
+    <value>Cast-Empfänger</value>
   </data>
   <data name="Label_ReceiverAppId_Text" xml:space="preserve">
     <value>Anwendungs-ID</value>
@@ -453,7 +456,7 @@
     <value>Am Gerät bestätigen</value>
   </data>
   <data name="Label_Section_NowPlaying_Text" xml:space="preserve">
-    <value>WAS GERADE LÄUFT</value>
+    <value>Was gerade läuft</value>
   </data>
   <data name="Check_ReadFileTags_Text" xml:space="preserve">
     <value>Titel aus der Musikdatei lesen</value>

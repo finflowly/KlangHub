@@ -327,16 +327,19 @@
     <value>Developed in the Matrix by Neo &amp; Trinity · 2026</value>
   </data>
   <data name="Label_Section_Sound_Text" xml:space="preserve">
-    <value>HELIPROFIIL &amp; ÜHENDUS</value>
+    <value>Heliprofiil ja ühendus</value>
   </data>
   <data name="Label_Section_Behavior_Text" xml:space="preserve">
-    <value>KÄITUMINE &amp; MUGAVUS</value>
+    <value>Käitumine ja mugavus</value>
   </data>
   <data name="Label_RoomSummarySubtitle_Text" xml:space="preserve">
     <value>{0} · voogedastus kogu koju</value>
   </data>
   <data name="Label_RoomSummaryTitle_Text" xml:space="preserve">
     <value>Seadmed sinu võrgus</value>
+  </data>
+  <data name="Stage_PlayingOn_Text" xml:space="preserve">
+    <value>Mängib {0} seadmes {1}-st</value>
   </data>
   <data name="Label_RoomSummaryPlayingOne_Text" xml:space="preserve">
     <value>1 esitab</value>
@@ -366,7 +369,7 @@
     <value>Otsin seadmeid…</value>
   </data>
   <data name="Card_Subtitle_Group_Text" xml:space="preserve">
-    <value>Multiroom · {0}</value>
+    <value>Multiroom, {0}</value>
   </data>
   <data name="Card_Subtitle_Device_Text" xml:space="preserve">
     <value>Cast-seade</value>
@@ -378,7 +381,7 @@
     <value>vaigistatud</value>
   </data>
   <data name="Popup_SpeakerOptions_Text" xml:space="preserve">
-    <value>KÕLARI SEADED</value>
+    <value>Kõlari seaded</value>
   </data>
   <data name="Popup_Room_Text" xml:space="preserve">
     <value>Ruum</value>
@@ -411,7 +414,7 @@
     <value>Toa järgi</value>
   </data>
   <data name="Label_Section_Receiver_Text" xml:space="preserve">
-    <value>CAST-VASTUVÕTJA</value>
+    <value>Cast-vastuvõtja</value>
   </data>
   <data name="Label_ReceiverAppId_Text" xml:space="preserve">
     <value>Rakenduse ID</value>
@@ -453,7 +456,7 @@
     <value>Kinnitage seadmes</value>
   </data>
   <data name="Label_Section_NowPlaying_Text" xml:space="preserve">
-    <value>MIS PRAEGU MÄNGIB</value>
+    <value>Mis praegu mängib</value>
   </data>
   <data name="Check_ReadFileTags_Text" xml:space="preserve">
     <value>Loe pealkirjad muusikafailist</value>

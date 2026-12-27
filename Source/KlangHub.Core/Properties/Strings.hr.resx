@@ -327,16 +327,19 @@
     <value>Developed in the Matrix by Neo &amp; Trinity · 2026</value>
   </data>
   <data name="Label_Section_Sound_Text" xml:space="preserve">
-    <value>ZVUČNI PROFIL &amp; VEZA</value>
+    <value>Zvučni profil i veza</value>
   </data>
   <data name="Label_Section_Behavior_Text" xml:space="preserve">
-    <value>PONAŠANJE &amp; UDOBNOST</value>
+    <value>Ponašanje i udobnost</value>
   </data>
   <data name="Label_RoomSummarySubtitle_Text" xml:space="preserve">
     <value>{0} · streama po cijelom domu</value>
   </data>
   <data name="Label_RoomSummaryTitle_Text" xml:space="preserve">
     <value>Uređaji u tvojoj mreži</value>
+  </data>
+  <data name="Stage_PlayingOn_Text" xml:space="preserve">
+    <value>Svira na {0} od {1} uređaja</value>
   </data>
   <data name="Label_RoomSummaryPlayingOne_Text" xml:space="preserve">
     <value>1 svira</value>
@@ -366,7 +369,7 @@
     <value>Tražim uređaje…</value>
   </data>
   <data name="Card_Subtitle_Group_Text" xml:space="preserve">
-    <value>Multiroom · {0}</value>
+    <value>Multiroom, {0}</value>
   </data>
   <data name="Card_Subtitle_Device_Text" xml:space="preserve">
     <value>Cast uređaj</value>
@@ -378,7 +381,7 @@
     <value>utišano</value>
   </data>
   <data name="Popup_SpeakerOptions_Text" xml:space="preserve">
-    <value>OPCIJE ZVUČNIKA</value>
+    <value>Opcije zvučnika</value>
   </data>
   <data name="Popup_Room_Text" xml:space="preserve">
     <value>Soba</value>
@@ -411,7 +414,7 @@
     <value>Po sobama</value>
   </data>
   <data name="Label_Section_Receiver_Text" xml:space="preserve">
-    <value>CAST PRIJAMNIK</value>
+    <value>Cast prijamnik</value>
   </data>
   <data name="Label_ReceiverAppId_Text" xml:space="preserve">
     <value>ID aplikacije</value>
@@ -453,7 +456,7 @@
     <value>Potvrdite na uređaju</value>
   </data>
   <data name="Label_Section_NowPlaying_Text" xml:space="preserve">
-    <value>ŠTO SVIRA</value>
+    <value>Što svira</value>
   </data>
   <data name="Check_ReadFileTags_Text" xml:space="preserve">
     <value>Čitaj naslove iz glazbene datoteke</value>

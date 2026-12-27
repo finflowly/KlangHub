@@ -71,7 +71,7 @@ If nothing was found at all, *Find rooms again* on the Rooms tab restarts discov
 ## Rooms that echo
 
 Open the *Speaker options* of the room that is **ahead** and raise its delay until the echo is gone.
-*Scenes and comfort* in the menu of the notification-area icon has quiet clicks that make the
+The *Scenes and comfort* page has quiet clicks that make the
 difference easier to hear. A television usually needs its neighbours delayed, because it is late itself.
 
 ## Control by phone

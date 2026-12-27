@@ -538,6 +538,14 @@ namespace KlangHub.Properties {
             }
         }
 
+        public static string Stage_PlayingOn_Text
+        {
+            get
+            {
+                return ResourceManager.GetString("Stage_PlayingOn_Text", resourceCulture);
+            }
+        }
+
         public static string Label_Section_Sound_Text
         {
             get

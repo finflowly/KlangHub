@@ -16,7 +16,8 @@ Teil des Produkteinstiegs. Wer sie liest, weiß bereits, wonach er sucht.
 | [CASTING.md](CASTING.md) | EN | Wie der Weg zum Chromecast in diesem Repository tatsächlich läuft: Discovery, Session, Stream, Metadaten, Bühne. |
 | [BEKANNTE-FALLEN.md](BEKANNTE-FALLEN.md) | DE | Fehler, die schon einmal Stunden gekostet haben — mit dem Merkmal, an dem man sie wiedererkennt. Der erste Blick, wenn etwas unerklärlich ist. |
 | [GERAETE-INFORMATIONEN.md](GERAETE-INFORMATIONEN.md) | DE | Was ein Cast-Gerät tatsächlich über sich preisgibt — gemessen, nicht vermutet. Bevor man nach Raum, Modell oder Codec-Liste sucht. |
-| [UI-KONZEPT-2026-07-05.md](UI-KONZEPT-2026-07-05.md) | DE | Das verbindliche Design-System der Oberfläche (Farbtokens, Metriken, Zustandsmodell, Sprache) und die Chronik ihres Umbaus. |
+| [UI-2027.md](UI-2027.md) | DE | Die heutige Oberfläche: Aufbau, Regeln, Fallen und wie man alle Ansichten prüft, ohne einen Lautsprecher zu wecken. |
+| [UI-KONZEPT-2026-07-05.md](UI-KONZEPT-2026-07-05.md) | DE | Leitidee, Zustandsmodell und Sprache der Oberfläche und die Chronik ihres Umbaus 2026. Tokens und Metriken stehen in UI-2027. |
 | [PLAN-MULTIROOM-SYNC.md](PLAN-MULTIROOM-SYNC.md) | DE | Warum mehrere Empfänger auseinanderlaufen, wie KlangHub sie im Sender nachregelt und was noch zu messen ist. |
 | [M1-multi-protocol-design.md](M1-multi-protocol-design.md) | EN | Die Analyse, wie AirPlay und Snapcast später dazukommen könnten — mit ehrlicher Aufwandsschätzung. |
 | [THIRD-PARTY-LICENSES.md](THIRD-PARTY-LICENSES.md) | DE | Alle mitgelieferten Fremdkomponenten und ihre Lizenzen. Pflichtlektüre vor jeder neuen Abhängigkeit. |

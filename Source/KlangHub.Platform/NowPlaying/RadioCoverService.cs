@@ -28,6 +28,7 @@ namespace KlangHub.Platform.NowPlaying
 
         private readonly Func<string, CancellationToken, Task<string?>> ask;
         private readonly Func<string, CancellationToken, Task<bool?>>? hasPicture;
+        private readonly Func<string, byte[]>? fetch;
         private readonly Action<string> log;
         private readonly TimeSpan politeness;
         private readonly string? remembered;
@@ -40,6 +41,7 @@ namespace KlangHub.Platform.NowPlaying
         private DateTime silentUntil = DateTime.MinValue;
         private string wanted = string.Empty;
         private bool disposed;
+        private (string Key, byte[] Bytes)? downloaded;
 
         public RadioCoverService(Action<string> logIn)
             : this(logIn, Talking())
@@ -47,7 +49,7 @@ namespace KlangHub.Platform.NowPlaying
         }
 
         private RadioCoverService(Action<string> logIn, HttpClient client)
-            : this(logIn, Over(client), Politeness, RememberedAt(), Reachable(client))
+            : this(logIn, Over(client), Politeness, RememberedAt(), Reachable(client), url => client.GetByteArrayAsync(url).GetAwaiter().GetResult())
         {
         }
 
@@ -55,13 +57,15 @@ namespace KlangHub.Platform.NowPlaying
                                  Func<string, CancellationToken, Task<string?>> askIn,
                                  TimeSpan politenessIn,
                                  string? rememberedIn,
-                                 Func<string, CancellationToken, Task<bool?>>? hasPictureIn = null)
+                                 Func<string, CancellationToken, Task<bool?>>? hasPictureIn = null,
+                                 Func<string, byte[]>? fetchIn = null)
         {
             log = logIn;
             ask = askIn;
             politeness = politenessIn;
             remembered = rememberedIn;
             hasPicture = hasPictureIn;
+            fetch = fetchIn;
             Recall();
         }
 
@@ -74,6 +78,34 @@ namespace KlangHub.Platform.NowPlaying
 
             lock (gate)
                 return known.TryGetValue(key, out var url) && url.Length > 0 ? url : null;
+        }
+
+        public byte[]? Downloaded(string? key)
+        {
+            lock (gate)
+                return downloaded is { } last && string.Equals(last.Key, key, StringComparison.Ordinal) ? last.Bytes : null;
+        }
+
+        public byte[]? Download(string key)
+        {
+            if (disposed || fetch == null || Known(key) is not { } url)
+                return null;
+
+            if (Downloaded(key) is { } already)
+                return already;
+
+            try
+            {
+                var bytes = fetch(url);
+                lock (gate)
+                    downloaded = (key, bytes);
+                return bytes;
+            }
+            catch (Exception ex)
+            {
+                log($"radio cover: could not fetch the picture for the window ({ex.Message})");
+                return null;
+            }
         }
 
         public void Forget() => Ask(CoverQuestion.None);
@@ -219,7 +251,7 @@ namespace KlangHub.Platform.NowPlaying
 
         private static HttpClient Talking()
         {
-            var client = new HttpClient { Timeout = TimeSpan.FromSeconds(12) };
+            var client = new HttpClient { Timeout = TimeSpan.FromSeconds(12), MaxResponseContentBufferSize = 8 * 1024 * 1024 };
             client.DefaultRequestHeaders.UserAgent.ParseAdd(UserAgent);
             return client;
         }

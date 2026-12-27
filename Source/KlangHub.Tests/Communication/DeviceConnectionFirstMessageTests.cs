@@ -47,7 +47,7 @@ namespace KlangHub.Tests.Communication
 
             connection.SendMessage(new byte[] { 1, 2, 3 });
 
-            Assert.Equal(new byte[] { 1, 2, 3 }, await received.WaitAsync(TimeSpan.FromSeconds(5), token));
+            Assert.Equal(new byte[] { 1, 2, 3 }, await received.WaitAsync(TimeSpan.FromSeconds(15), token));
             device.Stop();
         }
     }

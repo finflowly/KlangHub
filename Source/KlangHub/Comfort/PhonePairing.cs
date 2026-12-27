@@ -9,16 +9,21 @@ namespace KlangHub.Comfort
 {
     public sealed class PhonePairing
     {
-        private const int TriesPerCode = 5;
+        private const int TriesPerPause = 5;
         private static readonly TimeSpan StaysOpen = TimeSpan.FromMinutes(1);
 
         private readonly string file;
         private readonly Func<DateTime> now;
         private readonly object gate = new();
         private readonly HashSet<string> known;
-        private int wrong;
-        private int lockouts;
-        private DateTime closedUntil = DateTime.MinValue;
+        private sealed class Guesses
+        {
+            public int Wrong;
+            public int Pauses;
+            public DateTime ClosedUntil = DateTime.MinValue;
+        }
+
+        private readonly Dictionary<string, Guesses> guesses = new();
         private DateTime openUntil = DateTime.MinValue;
 
         public PhonePairing(string fileIn, Func<DateTime>? nowIn = null)
@@ -42,34 +47,36 @@ namespace KlangHub.Comfort
                 openUntil = now() + StaysOpen;
         }
 
-        public string? Pair(string code)
+        public string? Pair(string code, string from = "")
         {
             string? token = null;
             var changed = false;
             lock (gate)
             {
-                if (now() < closedUntil || now() >= openUntil)
+                if (now() >= openUntil)
+                    return null;
+
+                if (!guesses.TryGetValue(from, out var caller))
+                    guesses[from] = caller = new Guesses();
+                if (now() < caller.ClosedUntil)
                     return null;
 
                 if (CryptographicOperations.FixedTimeEquals(Encoding.UTF8.GetBytes(code), Encoding.UTF8.GetBytes(Code)))
                 {
                     token = Convert.ToHexString(RandomNumberGenerator.GetBytes(32));
                     known.Add(Fingerprint(token));
-                    lockouts = 0;
+                    guesses.Remove(from);
                     Save();
                     changed = true;
                 }
-                else if (++wrong >= TriesPerCode)
+                else if (++caller.Wrong >= TriesPerPause)
                 {
-                    closedUntil = now() + TimeSpan.FromMinutes(Math.Min(60, 1 << Math.Min(lockouts++, 6)));
-                    changed = true;
+                    caller.Wrong = 0;
+                    caller.ClosedUntil = now() + TimeSpan.FromMinutes(Math.Min(60, 1 << Math.Min(caller.Pauses++, 6)));
                 }
 
                 if (changed)
-                {
-                    wrong = 0;
                     Code = NewCode();
-                }
             }
 
             if (changed)

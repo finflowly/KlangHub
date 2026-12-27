@@ -327,16 +327,19 @@
     <value>Developed in the Matrix by Neo &amp; Trinity · 2026</value>
   </data>
   <data name="Label_Section_Sound_Text" xml:space="preserve">
-    <value>ЗВУКОВ ПРОФИЛ &amp; ВРЪЗКА</value>
+    <value>Звуков профил и връзка</value>
   </data>
   <data name="Label_Section_Behavior_Text" xml:space="preserve">
-    <value>ПОВЕДЕНИЕ &amp; УДОБСТВО</value>
+    <value>Поведение и удобство</value>
   </data>
   <data name="Label_RoomSummarySubtitle_Text" xml:space="preserve">
     <value>{0} · звук в целия дом</value>
   </data>
   <data name="Label_RoomSummaryTitle_Text" xml:space="preserve">
     <value>Устройства в мрежата</value>
+  </data>
+  <data name="Stage_PlayingOn_Text" xml:space="preserve">
+    <value>Свири на {0} от {1} устройства</value>
   </data>
   <data name="Label_RoomSummaryPlayingOne_Text" xml:space="preserve">
     <value>1 свири</value>
@@ -366,7 +369,7 @@
     <value>Търси устройства…</value>
   </data>
   <data name="Card_Subtitle_Group_Text" xml:space="preserve">
-    <value>Multiroom · {0}</value>
+    <value>Multiroom, {0}</value>
   </data>
   <data name="Card_Subtitle_Device_Text" xml:space="preserve">
     <value>Cast устройство</value>
@@ -378,7 +381,7 @@
     <value>заглушено</value>
   </data>
   <data name="Popup_SpeakerOptions_Text" xml:space="preserve">
-    <value>ОПЦИИ ЗА КОЛОНАТА</value>
+    <value>Опции за колоната</value>
   </data>
   <data name="Popup_Room_Text" xml:space="preserve">
     <value>Стая</value>
@@ -411,7 +414,7 @@
     <value>По стаи</value>
   </data>
   <data name="Label_Section_Receiver_Text" xml:space="preserve">
-    <value>CAST ПРИЕМНИК</value>
+    <value>Cast приемник</value>
   </data>
   <data name="Label_ReceiverAppId_Text" xml:space="preserve">
     <value>ID на приложението</value>
@@ -453,7 +456,7 @@
     <value>Потвърдете на устройството</value>
   </data>
   <data name="Label_Section_NowPlaying_Text" xml:space="preserve">
-    <value>КАКВО СВИРИ</value>
+    <value>Какво свири</value>
   </data>
   <data name="Check_ReadFileTags_Text" xml:space="preserve">
     <value>Четене на заглавия от музикалния файл</value>

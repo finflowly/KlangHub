@@ -327,16 +327,19 @@
     <value>Developed in the Matrix by Neo &amp; Trinity · 2026</value>
   </data>
   <data name="Label_Section_Sound_Text" xml:space="preserve">
-    <value>ZVUKOVÝ PROFIL &amp; PŘIPOJENÍ</value>
+    <value>Zvukový profil a připojení</value>
   </data>
   <data name="Label_Section_Behavior_Text" xml:space="preserve">
-    <value>CHOVÁNÍ &amp; POHODLÍ</value>
+    <value>Chování a pohodlí</value>
   </data>
   <data name="Label_RoomSummarySubtitle_Text" xml:space="preserve">
     <value>{0} · streamuje do celého domu</value>
   </data>
   <data name="Label_RoomSummaryTitle_Text" xml:space="preserve">
     <value>Zařízení v tvé síti</value>
+  </data>
+  <data name="Stage_PlayingOn_Text" xml:space="preserve">
+    <value>Hraje na {0} z {1} zařízení</value>
   </data>
   <data name="Label_RoomSummaryPlayingOne_Text" xml:space="preserve">
     <value>1 hraje</value>
@@ -366,7 +369,7 @@
     <value>Hledám zařízení…</value>
   </data>
   <data name="Card_Subtitle_Group_Text" xml:space="preserve">
-    <value>Multiroom · {0}</value>
+    <value>Multiroom, {0}</value>
   </data>
   <data name="Card_Subtitle_Device_Text" xml:space="preserve">
     <value>Zařízení Cast</value>
@@ -378,7 +381,7 @@
     <value>ztlumeno</value>
   </data>
   <data name="Popup_SpeakerOptions_Text" xml:space="preserve">
-    <value>MOŽNOSTI REPRODUKTORU</value>
+    <value>Možnosti reproduktoru</value>
   </data>
   <data name="Popup_Room_Text" xml:space="preserve">
     <value>Místnost</value>
@@ -411,7 +414,7 @@
     <value>Podle pokoje</value>
   </data>
   <data name="Label_Section_Receiver_Text" xml:space="preserve">
-    <value>PŘIJÍMAČ CAST</value>
+    <value>Přijímač Cast</value>
   </data>
   <data name="Label_ReceiverAppId_Text" xml:space="preserve">
     <value>ID aplikace</value>
@@ -453,7 +456,7 @@
     <value>Potvrďte na zařízení</value>
   </data>
   <data name="Label_Section_NowPlaying_Text" xml:space="preserve">
-    <value>CO PRÁVĚ HRAJE</value>
+    <value>Co právě hraje</value>
   </data>
   <data name="Check_ReadFileTags_Text" xml:space="preserve">
     <value>Číst názvy z hudebního souboru</value>

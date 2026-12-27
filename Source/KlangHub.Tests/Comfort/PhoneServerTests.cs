@@ -91,6 +91,16 @@ namespace KlangHub.Tests.Comfort
         }
 
         [Fact]
+        public void One_guest_who_guesses_does_not_lock_out_the_phone_of_the_owner()
+        {
+            for (var i = 0; i < 5; i++)
+                Assert.Null(pairing.Pair("wrong", "192.168.1.66"));
+
+            Assert.Null(pairing.Pair(pairing.Code, "192.168.1.66"));
+            Assert.NotNull(pairing.Pair(pairing.Code, "192.168.1.50"));
+        }
+
+        [Fact]
         public void The_code_only_works_while_it_is_on_the_screen_of_the_pc()
         {
             now = now.AddMinutes(5);

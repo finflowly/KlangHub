@@ -91,7 +91,7 @@ namespace KlangHub
                 CheckForNewVersion(appVersion);
             });
             captureEngine.DataAvailable += (s, frame) => applicationLogic.OnRecordingDataAvailable(frame);
-            captureEngine.LevelSampled += (s, bytes) => ShowWavMeterValue(bytes);
+            captureEngine.DataAvailable += (s, frame) => Look.AudioWave.Shared.Feed(AudioLevel.Peak(frame.Data, frame.BitsPerSample));
             captureEngine.DevicesChanged += (s, args) => AddRecordingDevices(new List<AudioCaptureDevice>(args.Devices), args.DefaultDevice);
             captureEngine.Start(BuildCaptureSettings());
         }
@@ -328,15 +328,6 @@ namespace KlangHub
             }
             if (IsDisposed) return;
 
-            if (!showLag)
-            {
-                grpDevices.Height = tabPageMain.Height - grpVolume.Height - 30;
-            }
-            else
-            {
-                grpDevices.Height = tabPageMain.Height - grpVolume.Height - grpLag.Height - 30;
-            }
-            pnlDevices.Height = grpDevices.Height - 30;
             grpLag.Visible = showLag;
             chkShowLagControl.Checked = showLag;
         }
@@ -477,10 +468,10 @@ namespace KlangHub
                     if (chkLogDeviceCommunication.Checked || KlangHub.Core.Diagnostics.LogLine.IsFailure(message))
                     {
                         message = KlangHub.Core.Diagnostics.LogLine.Format(message, DateTime.Now) + "\r\n";
-                        txtLog.AppendText(message);
+                        txtLog.Append(message);
                         log.Append(message);
 
-                        if (txtLog.Text.Length > 2000000)
+                        if (txtLog.TextLength > 2000000)
                             txtLog.Clear();
 
                         if (log.Length > 100000000)
@@ -1121,7 +1112,7 @@ namespace KlangHub
 
             chkLogDeviceCommunication.Checked = logDeviceCommunication;
             logDeviceCommunicationEnabled = logDeviceCommunication;
-            tabStrip?.SetTabShown(tabPageLog, logDeviceCommunication);
+            navRail?.SetShown(tabPageLog, logDeviceCommunication);
             ApplyTheme(null, GetDarkMode());
         }
 
@@ -1395,26 +1386,6 @@ namespace KlangHub
                 windowSize = Size;
         }
 
-        public void ShowWavMeterValue(byte[] data)
-        {
-            try
-            {
-                var maximum = 0f;
-                for (int index = 0; index < data.Length; index += 2)
-                {
-                    var sample = (short)((data[index + 1] << 8) | data[index + 0]);
-                    var sample32 = sample / 32768f;
-                    if (sample32 > maximum)
-                        maximum = sample32;
-                }
-                volumeMeter.Amplitude = maximum;
-            }
-            catch (Exception ex)
-            {
-                logger.Log(ex, "MainFrom.ViewWav");
-            }
-        }
-
         public void SetExtraBufferInSeconds(int extraBufferInSecondsIn)
         {
             if (cmbBufferInSeconds == null)
@@ -1624,7 +1595,12 @@ namespace KlangHub
                 case UserControls.HairLine:
                 case UserControls.FieldFrame:
                 case UserControls.PillButton:
-                case UserControls.ConsoleTabStrip:
+                case UserControls.NavRail:
+                case UserControls.SectionList:
+                case UserControls.NowPlayingStage:
+                case UserControls.MasterVolumeControl:
+                case UserControls.RoomBarControl:
+                case UserControls.LogConsole:
                     return;
                 case GroupBox gb:
                     gb.BackColor = ink; gb.ForeColor = subtle;
@@ -1650,7 +1626,7 @@ namespace KlangHub
                 case ComboBox cb:
                     cb.BackColor = surface; cb.ForeColor = text; cb.FlatStyle = FlatStyle.Flat;
                     break;
-                case FlowLayoutPanel flp when flp.Parent is not DeviceControl:
+                case FlowLayoutPanel flp when flp.Parent is not DeviceControl && flp.Tag as string != "backdrop":
                     flp.BackColor = ink; flp.ForeColor = text;
                     break;
                 case Panel pnl when pnl.Tag as string == "backdrop":
@@ -1681,24 +1657,14 @@ namespace KlangHub
                 return;
             premiumChromeApplied = true;
 
-            Resize += (s, e) => RepaintBackdrop();
-            ResizeEnd += (s, e) => RepaintBackdrop();
-            grpVolume.Height = 64;
-            ThemeGroupBoxBorder(grpVolume);
-            ThemeGroupBoxBorder(grpDevices);
             ThemeGroupBoxBorder(grpLag);
-            ThemeGroupBoxBorder(grpOptions);
             pnlDevices.BackColor = Classes.Theme.Ink;
             Classes.DwmChrome.UseDarkScrollbars(pnlDevices);
-            pnlDevices.Resize += (s, e) => ResizeRoomBars();
+            SetDoubleBuffered(pnlDevices);
+            pnlDevices.Resize += (s, e) => FitDeviceGrid();
+            pnlDevices.ControlAdded += (s, e) => FitDeviceGrid();
             pnlDevices.ControlAdded += (s, e) => { if (groupByRoom && e.Control is DeviceControl) BeginInvoke(new Action(RebuildDeviceLayout)); };
             pnlDevices.ControlRemoved += (s, e) => { if (groupByRoom && e.Control is DeviceControl) BeginInvoke(new Action(RebuildDeviceLayout)); };
-            EnableBackdrop(tabPageMain);
-            EnableBackdrop(tabPageOptions);
-            EnableBackdrop(tabPageLog);
-            EnableBackdrop(pnlDevices);
-            pnlVolumeAllButtons.BackColor = Color.Transparent;
-            pnlVolumeAllButtons.Tag = "backdrop";
             SetupComboBoxDarkDraw(this);
 
             var icon = Classes.Theme.LoadAppIcon();
@@ -1708,84 +1674,26 @@ namespace KlangHub
             if (pnlVolumeMeter != null) pnlVolumeMeter.Visible = false;
 
             SetupMasterVolumeFader();
-            SetupRoomSummary();
-            SetupTabStrip();
+            SetupStage();
+            SetupNavRail();
             SetupSettingsPage();
+            SetupLogPage();
         }
 
         private System.Windows.Forms.Timer? roomSummaryTimer;
-        private Label? lblRoomSummaryTitle, lblRoomSummarySubtitle;
-
-        private void SetupRoomSummary()
-        {
-            if (grpVolume == null || grpVolume.Controls.ContainsKey("pnlRoomSummary"))
-                return;
-
-            grpVolume.Text = string.Empty;
-
-            lblRoomSummaryTitle = new Label
-            {
-                AutoSize = false,
-                AutoEllipsis = true,
-                Height = 22,
-                Font = new Font(Classes.Theme.Name.FontFamily, 11.5f, Classes.Theme.Name.Style),
-                ForeColor = Classes.Theme.Ivory,
-                BackColor = Color.Transparent,
-                Margin = new Padding(0),
-                Tag = "keep-fg",
-            };
-            lblRoomSummarySubtitle = new Label
-            {
-                AutoSize = false,
-                AutoEllipsis = true,
-                Height = 18,
-                Font = Classes.Theme.Small,
-                ForeColor = Classes.Theme.Slate,
-                BackColor = Color.Transparent,
-                Margin = new Padding(0),
-                Tag = "keep-fg",
-            };
-            var stack = new FlowLayoutPanel
-            {
-                Name = "pnlRoomSummary",
-                FlowDirection = FlowDirection.TopDown,
-                AutoSize = true,
-                AutoSizeMode = AutoSizeMode.GrowAndShrink,
-                WrapContents = false,
-                Margin = new Padding(6, 6, 24, 4),
-                BackColor = Color.Transparent,
-            };
-            stack.Controls.Add(lblRoomSummaryTitle);
-            stack.Controls.Add(lblRoomSummarySubtitle);
-            stack.Margin = new Padding(2, 8, 24, 4);
-            stack.Anchor = AnchorStyles.Left | AnchorStyles.Top;
-            grpVolume.Controls.Add(stack);
-            stack.Location = new Point(4, 10);
-            stack.BringToFront();
-
-            RefreshRoomSummary();
-            roomSummaryTimer = new System.Windows.Forms.Timer { Interval = 1000 };
-            roomSummaryTimer.Tick += (s, e) => RefreshRoomSummary();
-            roomSummaryTimer.Start();
-        }
 
         private void RefreshRoomSummary()
         {
-            if (lblRoomSummaryTitle == null || lblRoomSummarySubtitle == null) return;
+            if (stage == null) return;
             var (total, playing, groups, roomCount) = CountDevices();
 
-            string scope = Properties.Strings.Label_RoomSummaryTitle_Text;
-            string? nowPlaying = playing == 0 ? null
-                : playing == 1 ? Properties.Strings.Label_RoomSummaryPlayingOne_Text
-                : string.Format(Properties.Strings.Label_RoomSummaryPlayingMany_Text, playing);
-
-            lblRoomSummaryTitle.Text = nowPlaying == null
-                ? scope
-                : FirstThatFits(lblRoomSummaryTitle, new[] { $"{scope} · {nowPlaying}", nowPlaying });
+            string headline = playing == 0
+                ? Properties.Strings.Label_RoomSummaryTitle_Text
+                : string.Format(Properties.Strings.Stage_PlayingOn_Text, playing, total);
 
             if (total == 0)
             {
-                lblRoomSummarySubtitle.Text = Properties.Strings.Label_RoomSummaryEmpty_Text;
+                stage.SetSummary(headline, Properties.Strings.Label_RoomSummaryEmpty_Text, string.Empty, string.Empty, false);
                 return;
             }
 
@@ -1802,34 +1710,9 @@ namespace KlangHub
                 ? Properties.Strings.Label_RoomSummaryLossless_Text
                 : Properties.Strings.Label_RoomSummaryCompressed_Text;
 
-            static string Join(params string?[] parts)
-                => string.Join(" · ", parts.Where(p => !string.IsNullOrEmpty(p)));
-
-            lblRoomSummarySubtitle.Text = FirstThatFits(lblRoomSummarySubtitle, new[]
-            {
-                Join(devices, rooms, groupsText, Classes.Theme.CurrentFormatLabel, quality),
-                Join(devices, rooms, groupsText, Classes.Theme.CurrentFormatLabel),
-                Join(devices, rooms, Classes.Theme.CurrentFormatLabel),
-                Join(devices, rooms),
-                devices,
-            });
-        }
-
-        private static string FirstThatFits(Label label, string[] candidates)
-        {
-            int available = label.Width - 4;
-            if (available <= 0)
-                return candidates[^1];
-
-            using var g = label.CreateGraphics();
-            foreach (var candidate in candidates)
-            {
-                var size = TextRenderer.MeasureText(g, candidate, label.Font, new Size(int.MaxValue, int.MaxValue),
-                                                    TextFormatFlags.NoPadding);
-                if (size.Width <= available)
-                    return candidate;
-            }
-            return candidates[^1];
+            stage.SetSummary(headline,
+                             string.Join(", ", new[] { devices, rooms, groupsText }.Where(p => !string.IsNullOrEmpty(p))),
+                             Classes.Theme.CurrentFormatLabel, quality, playing > 0);
         }
 
         private static bool IsLosslessFormat() =>
@@ -1844,7 +1727,7 @@ namespace KlangHub
         {
             if (groupByRoom == value) return;
             groupByRoom = value;
-            if (btnGroupRooms != null) btnGroupRooms.Primary = value;
+            if (btnGroupRooms != null) { btnGroupRooms.Chosen = value; btnGroupRooms.Invalidate(); }
             RebuildDeviceLayout();
         }
 
@@ -1894,7 +1777,6 @@ namespace KlangHub
                     pnlDevices.Controls.Add(bar);
                     pnlDevices.Controls.SetChildIndex(bar, index++);
                     pnlDevices.SetFlowBreak(bar, true);
-                    SizeRoomBar(bar);
 
                     var inRoom = cards.Where(c => c.Visible && string.Equals(RoomOf(c), captured, StringComparison.CurrentCultureIgnoreCase)).ToList();
                     foreach (var card in inRoom)
@@ -1905,20 +1787,10 @@ namespace KlangHub
             }
             finally
             {
+                FitDeviceGrid();
                 pnlDevices.ResumeLayout(true);
                 pnlDevices.Invalidate(true);
             }
-        }
-
-        private void SizeRoomBar(UserControls.RoomBarControl bar)
-        {
-            int available = pnlDevices.ClientSize.Width - bar.Margin.Horizontal - 4;
-            bar.Width = Math.Max(280, available);
-        }
-
-        private void ResizeRoomBars()
-        {
-            foreach (var bar in roomBars) SizeRoomBar(bar);
         }
 
         private UserControls.CardPanel? cardSound, cardBehavior, cardReceiver, cardNowPlaying;
@@ -1944,7 +1816,6 @@ namespace KlangHub
             };
             tabPageOptions.Controls.Add(settingsScroll);
             Classes.DwmChrome.UseDarkScrollbars(settingsScroll);
-            EnableBackdrop(settingsScroll);
 
             cardSound = BuildSoundCard();
             cardBehavior = BuildBehaviorCard();
@@ -1963,6 +1834,7 @@ namespace KlangHub
             settingsScroll.Controls.Add(cardSound);
             settingsScroll.Controls.Add(Spacer(4));
 
+            tabPageOptions.Controls.Add(BuildSettingsHeader());
             settingsScroll.Resize += (s, e) => ClampSettingsWidth();
             ClampSettingsWidth();
         }
@@ -1970,8 +1842,8 @@ namespace KlangHub
         private void ClampSettingsWidth()
         {
             if (settingsScroll == null) return;
-            int slack = Math.Max(0, settingsScroll.ClientSize.Width - 920);
-            var want = new Padding(0, 0, slack, 8);
+            int slack = Math.Max(Look.Ui.Px(this, 24), settingsScroll.ClientSize.Width - Look.Ui.Px(this, 860));
+            var want = new Padding(0, 0, slack, Look.Ui.Px(this, 24));
             if (settingsScroll.Padding != want) settingsScroll.Padding = want;
         }
 
@@ -1986,21 +1858,12 @@ namespace KlangHub
                 Dock = DockStyle.Top,
                 AutoSize = true,
                 AutoSizeMode = AutoSizeMode.GrowAndShrink,
-                Padding = new Padding(22, 46, 22, 20),
+                Padding = SectionPadding,
                 Caption = Properties.Strings.Label_Section_Sound_Text,
+                Glyph = Look.Glyph.Note,
             };
 
-            var grid = new TableLayoutPanel
-            {
-                Dock = DockStyle.Top,
-                AutoSize = true,
-                AutoSizeMode = AutoSizeMode.GrowAndShrink,
-                ColumnCount = 2,
-                BackColor = Color.Transparent,
-                Margin = new Padding(0),
-            };
-            grid.ColumnStyles.Add(new ColumnStyle(SizeType.Absolute, 226));
-            grid.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 100f));
+            var grid = SettingsGrid();
 
             AddField(grid, lblIpAddressUsed, WrapField(cmbIP4AddressUsed));
             AddField(grid, lblDevice, WrapField(cmbRecordingDevice));
@@ -2052,7 +1915,7 @@ namespace KlangHub
         private void AddField(TableLayoutPanel grid, Label label, Control field)
         {
             int row = grid.RowCount++;
-            grid.RowStyles.Add(new RowStyle(SizeType.Absolute, 48));
+            grid.RowStyles.Add(new RowStyle(SizeType.Absolute, Look.Ui.Px(this, 60)));
 
             label.Parent?.Controls.Remove(label);
             label.AutoSize = false;
@@ -2060,13 +1923,13 @@ namespace KlangHub
             label.Margin = new Padding(0, 5, 16, 5);
             label.TextAlign = ContentAlignment.MiddleLeft;
             label.Font = Classes.Theme.Body;
-            label.ForeColor = Classes.Theme.Slate;
+            label.ForeColor = Classes.Theme.Ivory;
             label.BackColor = Color.Transparent;
             label.Tag = "keep-fg";
 
             field.Parent?.Controls.Remove(field);
             field.Dock = DockStyle.Fill;
-            field.Margin = new Padding(0, 5, 0, 5);
+            field.Margin = new Padding(0, Look.Ui.Px(this, 9), 0, Look.Ui.Px(this, 9));
 
             grid.Controls.Add(label, 0, row);
             grid.Controls.Add(field, 1, row);
@@ -2080,8 +1943,9 @@ namespace KlangHub
                 Dock = DockStyle.Top,
                 AutoSize = true,
                 AutoSizeMode = AutoSizeMode.GrowAndShrink,
-                Padding = new Padding(22, 46, 22, 20),
+                Padding = SectionPadding,
                 Caption = Properties.Strings.Label_Section_NowPlaying_Text,
+                Glyph = Look.Glyph.Play,
             };
 
             chkReadFileTags = NowPlayingToggle("chkReadFileTags", Properties.Strings.Check_ReadFileTags_Text);
@@ -2099,17 +1963,7 @@ namespace KlangHub
             stack.Controls.Add(new UserControls.HairLine());
             stack.Controls.Add(chkReadFileTags);
 
-            var grid = new TableLayoutPanel
-            {
-                Dock = DockStyle.Top,
-                AutoSize = true,
-                AutoSizeMode = AutoSizeMode.GrowAndShrink,
-                ColumnCount = 2,
-                BackColor = Color.Transparent,
-                Margin = new Padding(0, 6, 0, 0),
-            };
-            grid.ColumnStyles.Add(new ColumnStyle(SizeType.Absolute, 226));
-            grid.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 100f));
+            var grid = SettingsGrid();
 
             txtNowPlayingFile = new UserControls.DarkTextBox { MaxLength = 260 };
             txtNowPlayingFile.TextChanged += (s, e) => applicationLogic?.ApplyNowPlayingOptions();
@@ -2118,34 +1972,21 @@ namespace KlangHub
             {
                 Text = Properties.Strings.Button_BrowseNowPlaying_Text,
                 Dock = DockStyle.Right,
-                Width = 132,
-                Margin = new Padding(8, 5, 0, 5),
+                Width = Look.Ui.Px(this, 126),
             };
             browse.Click += (s, e) => BrowseForNowPlayingFile();
 
-            var row = new Panel { BackColor = Color.Transparent, Margin = new Padding(0) };
+            var row = new Panel { BackColor = Color.Transparent, Margin = new Padding(0), Tag = "backdrop" };
             var well = WrapField(txtNowPlayingFile);
             well.Dock = DockStyle.Fill;
             well.Margin = new Padding(0);
             row.Controls.Add(well);
+            row.Controls.Add(new Panel { Dock = DockStyle.Right, Width = Look.Ui.Px(this, 10), BackColor = Color.Transparent, Tag = "backdrop" });
             row.Controls.Add(browse);
 
             AddField(grid, new Label { Text = Properties.Strings.Label_NowPlayingFile_Text, UseMnemonic = false }, row);
 
-            var hint = new Label
-            {
-                Name = "lblNowPlayingHint",
-                Text = Properties.Strings.Label_NowPlayingHint_Text,
-                UseMnemonic = false,
-                Dock = DockStyle.Top,
-                AutoSize = false,
-                Height = 52,
-                Padding = new Padding(0, 8, 0, 0),
-                Font = Classes.Theme.Small,
-                ForeColor = Classes.Theme.Slate2,
-                BackColor = Color.Transparent,
-                Tag = "keep-fg",
-            };
+            var hint = HintBelow(Properties.Strings.Label_NowPlayingHint_Text, "lblNowPlayingHint");
 
             card.Controls.Add(hint);
             card.Controls.Add(grid);
@@ -2161,7 +2002,7 @@ namespace KlangHub
                 Text = text,
                 Dock = DockStyle.Top,
                 AutoSize = false,
-                Height = 38,
+                Height = Look.Ui.Px(this, 54),
                 Margin = new Padding(0),
                 Checked = true,
                 UseMnemonic = false,
@@ -2209,21 +2050,12 @@ namespace KlangHub
                 Dock = DockStyle.Top,
                 AutoSize = true,
                 AutoSizeMode = AutoSizeMode.GrowAndShrink,
-                Padding = new Padding(22, 46, 22, 20),
+                Padding = SectionPadding,
                 Caption = Properties.Strings.Label_Section_Receiver_Text,
+                Glyph = Look.Glyph.Cast,
             };
 
-            var grid = new TableLayoutPanel
-            {
-                Dock = DockStyle.Top,
-                AutoSize = true,
-                AutoSizeMode = AutoSizeMode.GrowAndShrink,
-                ColumnCount = 2,
-                BackColor = Color.Transparent,
-                Margin = new Padding(0),
-            };
-            grid.ColumnStyles.Add(new ColumnStyle(SizeType.Absolute, 226));
-            grid.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 100f));
+            var grid = SettingsGrid();
 
             txtReceiverAppId = new UserControls.DarkTextBox { MaxLength = 32 };
             txtReceiverAppId.TextChanged += (s, e) =>
@@ -2231,19 +2063,7 @@ namespace KlangHub
             var label = new Label { Text = Properties.Strings.Label_ReceiverAppId_Text, UseMnemonic = false };
             AddField(grid, label, WrapField(txtReceiverAppId));
 
-            var hint = new Label
-            {
-                Text = Properties.Strings.Label_ReceiverAppIdHint_Text,
-                UseMnemonic = false,
-                Dock = DockStyle.Top,
-                AutoSize = false,
-                Height = 62,
-                Padding = new Padding(0, 8, 0, 0),
-                Font = Classes.Theme.Small,
-                ForeColor = Classes.Theme.Slate2,
-                BackColor = Color.Transparent,
-                Tag = "keep-fg",
-            };
+            var hint = HintBelow(Properties.Strings.Label_ReceiverAppIdHint_Text, "lblReceiverHint");
 
             card.Controls.Add(hint);
             card.Controls.Add(grid);
@@ -2269,8 +2089,9 @@ namespace KlangHub
                 Dock = DockStyle.Top,
                 AutoSize = true,
                 AutoSizeMode = AutoSizeMode.GrowAndShrink,
-                Padding = new Padding(22, 46, 22, 14),
+                Padding = SectionPadding,
                 Caption = Properties.Strings.Label_Section_Behavior_Text,
+                Glyph = Look.Glyph.Settings,
             };
 
             var stack = new Panel
@@ -2295,7 +2116,7 @@ namespace KlangHub
                 t.Parent?.Controls.Remove(t);
                 t.Dock = DockStyle.Top;
                 t.AutoSize = false;
-                t.Height = 38;
+                t.Height = Look.Ui.Px(this, 54);
                 t.Margin = new Padding(0);
                 if (t.Visible && seenVisible) stack.Controls.Add(new UserControls.HairLine());
                 stack.Controls.Add(t);
@@ -2308,24 +2129,25 @@ namespace KlangHub
 
         private Panel BuildSettingsFooter()
         {
+            int Px(float v) => Look.Ui.Px(this, v);
             var footer = new Panel
             {
                 Name = "pnlSettingsFooter",
                 Dock = DockStyle.Top,
-                Height = 112,
+                Height = Px(150),
                 BackColor = Color.Transparent,
                 Tag = "backdrop",
             };
 
             btnResetSettings.Parent?.Controls.Remove(btnResetSettings);
             btnResetSettings.AutoSize = false;
-            btnResetSettings.Size = new Size(214, 36);
-            btnResetSettings.Location = new Point(0, 8);
+            btnResetSettings.Size = new Size(Px(236), Px(44));
+            btnResetSettings.Location = new Point(0, Px(8));
             footer.Controls.Add(btnResetSettings);
 
             linkHelp.Parent?.Controls.Remove(linkHelp);
             linkHelp.AutoSize = true;
-            linkHelp.Location = new Point(230, 17);
+            linkHelp.Location = new Point(Px(254), Px(20));
             linkHelp.Font = Classes.Theme.Body;
             linkHelp.LinkBehavior = LinkBehavior.HoverUnderline;
             linkHelp.TextAlign = ContentAlignment.MiddleLeft;
@@ -2334,7 +2156,7 @@ namespace KlangHub
             lblNewReleaseAvailable.Parent?.Controls.Remove(lblNewReleaseAvailable);
             lblNewReleaseAvailable.AutoSize = true;
             lblNewReleaseAvailable.Dock = DockStyle.None;
-            lblNewReleaseAvailable.Location = new Point(0, 58);
+            lblNewReleaseAvailable.Location = new Point(0, Px(70));
             lblNewReleaseAvailable.Padding = new Padding(0);
             lblNewReleaseAvailable.Font = Classes.Theme.Small;
             footer.Controls.Add(lblNewReleaseAvailable);
@@ -2342,7 +2164,7 @@ namespace KlangHub
             lblVersion.Parent?.Controls.Remove(lblVersion);
             lblVersion.AutoSize = true;
             lblVersion.Dock = DockStyle.None;
-            lblVersion.Location = new Point(0, 78);
+            lblVersion.Location = new Point(0, Px(94));
             lblVersion.Padding = new Padding(0);
             lblVersion.Font = Classes.Theme.Small;
             lblVersion.ForeColor = Classes.Theme.Slate2;
@@ -2355,7 +2177,7 @@ namespace KlangHub
                 Text = Properties.Strings.Label_Credit_Text,
                 UseMnemonic = false,
                 AutoSize = true,
-                Location = new Point(0, 96),
+                Location = new Point(0, Px(116)),
                 Font = new Font(Classes.Theme.Small.FontFamily, 8f, FontStyle.Italic),
                 ForeColor = Classes.Theme.Slate2,
                 BackColor = Color.Transparent,
@@ -2365,29 +2187,12 @@ namespace KlangHub
             return footer;
         }
 
-        private UserControls.ConsoleTabStrip? tabStrip;
         private UserControls.PillButton? btnGroupRooms;
-
-        private void SetupTabStrip()
-        {
-            if (tabControl == null || tabStrip != null)
-                return;
-
-            tabControl.BackColor = Classes.Theme.Ink;
-            tabStrip = new UserControls.ConsoleTabStrip();
-            tabStrip.AddTab(tabPageMain, Properties.Strings.Tab_Main_Text);
-            tabStrip.AddTab(tabPageOptions, Properties.Strings.Tab_Options_Text);
-            tabStrip.AddTab(tabPageLog, Properties.Strings.Tab_Log_Text);
-            Controls.Add(tabStrip);
-            tabStrip.SetTabShown(tabPageLog, chkLogDeviceCommunication?.Checked ?? false);
-
-            if (txtLog != null) Classes.DwmChrome.UseDarkScrollbars(txtLog);
-        }
 
         protected override bool ProcessCmdKey(ref Message msg, Keys keyData)
         {
-            if (tabStrip != null && (keyData & Keys.Control) == Keys.Control && (keyData & Keys.KeyCode) == Keys.Tab)
-                if (tabStrip.StepSelection((keyData & Keys.Shift) == Keys.Shift ? -1 : 1))
+            if (navRail != null && (keyData & Keys.Control) == Keys.Control && (keyData & Keys.KeyCode) == Keys.Tab)
+                if (navRail.Step((keyData & Keys.Shift) == Keys.Shift ? -1 : 1))
                     return true;
             return base.ProcessCmdKey(ref msg, keyData);
         }
@@ -2401,10 +2206,16 @@ namespace KlangHub
             if (chkReadFileTags != null) chkReadFileTags.Text = Properties.Strings.Check_ReadFileTags_Text;
             if (chkReadWindowsNowPlaying != null) chkReadWindowsNowPlaying.Text = Properties.Strings.Check_ReadWindowsNowPlaying_Text;
             RefreshRoomSummary();
-            if (tabStrip == null) return;
-            tabStrip.SetTabText(tabPageMain, Properties.Strings.Tab_Main_Text);
-            tabStrip.SetTabText(tabPageOptions, Properties.Strings.Tab_Options_Text);
-            tabStrip.SetTabText(tabPageLog, Properties.Strings.Tab_Log_Text);
+            sectionList?.Invalidate();
+            if (lblSettingsTitle != null) lblSettingsTitle.Text = Properties.Strings.Tab_Options_Text;
+            if (lblLogTitle != null) lblLogTitle.Text = Properties.Strings.Tab_Log_Text;
+            if (lblComfortTitle != null) lblComfortTitle.Text = Properties.Strings.Comfort_Title_Text;
+            if (btnGroupRooms != null) btnGroupRooms.Text = Properties.Strings.Button_GroupRooms_Text;
+            if (navRail == null) return;
+            navRail.SetText(tabPageMain, Properties.Strings.Tab_Main_Text);
+            navRail.SetText(tabPageComfort!, Properties.Strings.Comfort_Scenes_Text);
+            navRail.SetText(tabPageOptions, Properties.Strings.Tab_Options_Text);
+            navRail.SetText(tabPageLog, Properties.Strings.Tab_Log_Text);
         }
 
         private void SetupMasterVolumeFader()
@@ -2416,80 +2227,36 @@ namespace KlangHub
             btnVolumeDown.Visible = false;
             btnVolumeMute.Visible = false;
 
-            pnlVolumeAllButtons.Dock = DockStyle.Right;
-            pnlVolumeAllButtons.FlowDirection = FlowDirection.RightToLeft;
-            pnlVolumeAllButtons.WrapContents = false;
-            btnScan.Margin = new Padding(10, 9, 4, 4);
+            int Px(float v) => Look.Ui.Px(this, v);
+            btnScan.Margin = new Padding(Px(10), 0, 0, 0);
             btnScan.AutoSize = false;
-            btnScan.Size = new Size(168, 36);
+            btnScan.Size = new Size(Px(190), Px(44));
             btnGroupRooms = new UserControls.PillButton
             {
                 Name = "btnGroupRooms",
                 Text = Properties.Strings.Button_GroupRooms_Text,
+                Glyph = Look.Glyph.Rooms,
                 AutoSize = false,
-                Size = new Size(126, 36),
-                Margin = new Padding(8, 9, 2, 4),
-                Primary = groupByRoom,
+                Size = new Size(Px(170), Px(44)),
+                Margin = new Padding(0),
+                Chosen = groupByRoom,
             };
+            btnScan.Glyph = Look.Glyph.Rescan;
             btnGroupRooms.Click += (s, e) => SetGroupByRoom(!groupByRoom);
-            pnlVolumeAllButtons.Controls.Add(btnGroupRooms);
 
-            var master = new UserControls.MasterVolumeControl { Name = "masterVolume", Margin = new Padding(3, 9, 2, 4) };
-            master.Size = new Size(152, 36);
+            var master = new UserControls.MasterVolumeControl
+            {
+                Name = "masterVolume",
+                Margin = new Padding(0, 0, 0, Px(12)),
+                Size = new Size(Px(370), Px(48)),
+            };
             master.VolumeDragged += t => { foreach (Control c in pnlDevices.Controls) if (c is UserControls.DeviceControl dc) dc.ApplyVolumeAbsolute(t); };
             master.MuteClicked += () => devices?.VolumeMute();
             pnlVolumeAllButtons.Controls.Add(master);
-            pnlVolumeAllButtons.Controls.SetChildIndex(btnScan, 0);
-            pnlVolumeAllButtons.Controls.SetChildIndex(btnGroupRooms, 1);
-            pnlVolumeAllButtons.Controls.SetChildIndex(master, 2);
-
-            void FitToolbar()
-            {
-                bool room = grpVolume.ClientSize.Width > 560;
-                if (btnGroupRooms != null && btnGroupRooms.Visible != room) btnGroupRooms.Visible = room;
-
-                int taken = pnlVolumeAllButtons.PreferredSize.Width;
-                int free = Math.Max(140, grpVolume.ClientSize.Width - taken - 30);
-                if (lblRoomSummaryTitle != null) lblRoomSummaryTitle.Width = free;
-                if (lblRoomSummarySubtitle != null) lblRoomSummarySubtitle.Width = free;
-                RefreshRoomSummary();
-            }
-            grpVolume.Resize += (s, e) => FitToolbar();
-            FitToolbar();
-        }
-
-        private readonly List<Control> backdropSurfaces = new();
-
-        private void EnableBackdrop(Control c)
-        {
-            if (c == null || backdropSurfaces.Contains(c)) return;
-            SetDoubleBuffered(c);
-            c.Paint += (s, e) => Classes.Theme.PaintBackdrop(e.Graphics, c);
-            if (c is ScrollableControl sc && sc.AutoScroll)
-                sc.Scroll += (s, e) => sc.Invalidate();
-            backdropSurfaces.Add(c);
-            c.Invalidate();
-        }
-
-        private void RepaintBackdrop()
-        {
-            foreach (var c in backdropSurfaces)
-                if (!c.IsDisposed) c.Invalidate();
-
-            InvalidateBackdropSurfaces(this);
-        }
-
-        private static void InvalidateBackdropSurfaces(Control parent)
-        {
-            foreach (Control c in parent.Controls)
-            {
-                if (c is DeviceControl or UserControls.CardPanel or UserControls.RoomBarControl
-                    or UserControls.FieldFrame or UserControls.ConsoleTabStrip)
-                    c.Invalidate();
-
-                if (c.HasChildren)
-                    InvalidateBackdropSurfaces(c);
-            }
+            pnlVolumeAllButtons.Controls.Add(btnGroupRooms);
+            pnlVolumeAllButtons.Controls.SetChildIndex(master, 0);
+            pnlVolumeAllButtons.Controls.SetChildIndex(btnScan, 1);
+            pnlVolumeAllButtons.Controls.SetChildIndex(btnGroupRooms, 2);
         }
 
         private static void SetDoubleBuffered(Control c)
@@ -2578,12 +2345,12 @@ namespace KlangHub
             {
                 if (!GetDarkMode()) return;
                 var g = e.Graphics;
-                Classes.Theme.PaintBackdrop(g, gb);
+                g.Clear(Classes.Theme.Ink);
                 if (!string.IsNullOrEmpty(gb.Text))
                 {
                     g.TextRenderingHint = System.Drawing.Text.TextRenderingHint.ClearTypeGridFit;
                     using var tb = new SolidBrush(Classes.Theme.Slate);
-                    g.DrawString(gb.Text.ToUpperInvariant(), Classes.Theme.Label, tb, 6, 1);
+                    g.DrawString(gb.Text, Classes.Theme.Label, tb, 6, 1);
                 }
             };
             gb.Invalidate();
@@ -2610,11 +2377,11 @@ namespace KlangHub
             }
             if (count == 0 || sample == null) return;
 
-            int cols = count <= 1 ? 1 : count > 6 ? 3 : 2;
+            int cols = count > 4 ? 3 : 2;
             int rows = (count + cols - 1) / cols;
-            int cellW = sample.Width + sample.Margin.Horizontal;
+            int cellW = Look.Ui.Px(this, CardWide + CardGap);
             int cellH = sample.Height + sample.Margin.Vertical;
-            int needPnlW = cols * cellW + 20;
+            int needPnlW = cols * cellW + SystemInformation.VerticalScrollBarWidth;
             int needPnlH = rows * cellH + roomBarHeight + 10;
 
             int chromeW = ClientSize.Width - pnlDevices.Width;
@@ -2623,8 +2390,8 @@ namespace KlangHub
             var wa = Screen.FromControl(this).WorkingArea;
             int wantW = Math.Min(chromeW + needPnlW, wa.Width - 40);
             int wantH = Math.Min(chromeH + needPnlH, wa.Height - 40);
-            wantW = Math.Max(wantW, 520);
-            wantH = Math.Max(wantH, 420);
+            wantW = Math.Max(wantW, Math.Min(Look.Ui.Px(this, 1060), wa.Width - 40));
+            wantH = Math.Max(wantH, Math.Min(Look.Ui.Px(this, 680), wa.Height - 40));
 
             if (Math.Abs(wantW - ClientSize.Width) < 8 && Math.Abs(wantH - ClientSize.Height) < 8)
                 return;

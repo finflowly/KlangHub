@@ -69,7 +69,7 @@
             lblVersion = new System.Windows.Forms.Label();
             tabPageLog = new System.Windows.Forms.Panel();
             pnlLog = new System.Windows.Forms.Panel();
-            txtLog = new System.Windows.Forms.TextBox();
+            txtLog = new KlangHub.UserControls.LogConsole();
             pnlPingPong = new System.Windows.Forms.Panel();
             lblPingPong = new System.Windows.Forms.Label();
             pnlLogCopyToClipboard = new System.Windows.Forms.FlowLayoutPanel();
@@ -645,13 +645,9 @@
             pnlLog.Size = new System.Drawing.Size(1071, 628);
             pnlLog.TabIndex = 6;
             txtLog.Dock = System.Windows.Forms.DockStyle.Fill;
-            txtLog.Font = new System.Drawing.Font("Courier New", 10.2F);
             txtLog.Location = new System.Drawing.Point(0, 0);
             txtLog.Margin = new System.Windows.Forms.Padding(3, 4, 3, 4);
-            txtLog.Multiline = true;
             txtLog.Name = "txtLog";
-            txtLog.ReadOnly = true;
-            txtLog.ScrollBars = System.Windows.Forms.ScrollBars.Vertical;
             txtLog.Size = new System.Drawing.Size(1071, 628);
             txtLog.TabIndex = 2;
             pnlPingPong.AutoSize = true;
@@ -773,7 +769,7 @@
         private System.Windows.Forms.FlowLayoutPanel pnlDevices;
         private System.Windows.Forms.Label lblLagExperimental;
         private System.Windows.Forms.Panel pnlLog;
-        private System.Windows.Forms.TextBox txtLog;
+        private KlangHub.UserControls.LogConsole txtLog;
         private System.Windows.Forms.Panel pnlPingPong;
         private System.Windows.Forms.Label lblPingPong;
         private System.Windows.Forms.Label lblVersion;

@@ -23,9 +23,9 @@
             this.AllowDrop = true;
             this.AutoScaleMode = System.Windows.Forms.AutoScaleMode.None;
             this.BackColor = KlangHub.Classes.Theme.Ink;
-            this.Margin = new System.Windows.Forms.Padding(7);
+            this.Margin = new System.Windows.Forms.Padding(0);
             this.Name = "DeviceControl";
-            this.Size = new System.Drawing.Size(322, 172);
+            this.Size = new System.Drawing.Size(332, 216);
             this.DragDrop += new System.Windows.Forms.DragEventHandler(this.DeviceControl_DragDrop);
             this.DragOver += new System.Windows.Forms.DragEventHandler(this.DeviceControl_DragOver);
             this.ResumeLayout(false);

@@ -327,16 +327,19 @@
     <value>Developed in the Matrix by Neo &amp; Trinity · 2026</value>
   </data>
   <data name="Label_Section_Sound_Text" xml:space="preserve">
-    <value>ÄÄNIPROFIILI &amp; YHTEYS</value>
+    <value>Ääniprofiili ja yhteys</value>
   </data>
   <data name="Label_Section_Behavior_Text" xml:space="preserve">
-    <value>TOIMINTA &amp; MUKAVUUS</value>
+    <value>Toiminta ja mukavuus</value>
   </data>
   <data name="Label_RoomSummarySubtitle_Text" xml:space="preserve">
     <value>{0} · suoratoistona koko kotiin</value>
   </data>
   <data name="Label_RoomSummaryTitle_Text" xml:space="preserve">
     <value>Laitteet verkossasi</value>
+  </data>
+  <data name="Stage_PlayingOn_Text" xml:space="preserve">
+    <value>Soi {0}/{1} laitteessa</value>
   </data>
   <data name="Label_RoomSummaryPlayingOne_Text" xml:space="preserve">
     <value>1 toistaa</value>
@@ -366,7 +369,7 @@
     <value>Etsitään laitteita…</value>
   </data>
   <data name="Card_Subtitle_Group_Text" xml:space="preserve">
-    <value>Multiroom · {0}</value>
+    <value>Multiroom, {0}</value>
   </data>
   <data name="Card_Subtitle_Device_Text" xml:space="preserve">
     <value>Cast-laite</value>
@@ -378,7 +381,7 @@
     <value>mykistetty</value>
   </data>
   <data name="Popup_SpeakerOptions_Text" xml:space="preserve">
-    <value>KAIUTINASETUKSET</value>
+    <value>Kaiutinasetukset</value>
   </data>
   <data name="Popup_Room_Text" xml:space="preserve">
     <value>Huone</value>
@@ -411,7 +414,7 @@
     <value>Huoneittain</value>
   </data>
   <data name="Label_Section_Receiver_Text" xml:space="preserve">
-    <value>CAST-VASTAANOTIN</value>
+    <value>Cast-vastaanotin</value>
   </data>
   <data name="Label_ReceiverAppId_Text" xml:space="preserve">
     <value>Sovellustunnus</value>
@@ -453,7 +456,7 @@
     <value>Vahvista laitteella</value>
   </data>
   <data name="Label_Section_NowPlaying_Text" xml:space="preserve">
-    <value>MITÄ NYT SOI</value>
+    <value>Mitä nyt soi</value>
   </data>
   <data name="Check_ReadFileTags_Text" xml:space="preserve">
     <value>Lue tiedot musiikkitiedostosta</value>

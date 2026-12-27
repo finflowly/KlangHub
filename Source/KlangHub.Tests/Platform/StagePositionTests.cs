@@ -77,9 +77,11 @@ namespace KlangHub.Tests.Platform
         {
             var html = File.ReadAllText(Path.Combine(Root(), "receiver", "index.html"));
 
-            Assert.Contains("if (!remoteReady || !sessionToken || isOurs(request)) return request;", html);
+            Assert.Contains("if (!remoteReady || !sessionToken || !thePc || isOurs(request)) return request;", html);
             Assert.Contains("MessageType.QUEUE_UPDATE", html);
             Assert.Contains("type: 'STAGE_COMMAND'", html);
+            Assert.Contains("sendCustomMessage(NAMESPACE, thePc,", html);
+            Assert.DoesNotContain("sendCustomMessage(NAMESPACE, undefined", html);
         }
 
         private static string Root()

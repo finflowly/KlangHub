@@ -36,7 +36,7 @@ Zur Einordnung, was überhaupt angreifbar ist:
   Seite die Lautsprecher lauter stellen.
 - Die **Handy-Bedienung** ist ab Werk aus. Eingeschaltet öffnet sie Port 27273 im Heimnetz, nur für private
   Adressen. Ein Handy braucht einmal den sechsstelligen Code, der nur gilt, solange der PC ihn zeigt; fünf
-  falsche Versuche sperren mit wachsender Pause. Danach weist es sich mit einem zufälligen Token aus, das am
+  falsche Versuche sperren das jeweilige Gerät mit wachsender Pause. Danach weist es sich mit einem zufälligen Token aus, das am
   PC nur als Hash liegt. Die Seite ist unverschlüsselt: Wer das Heimnetz mitliest, kann das Token abgreifen
   und Räume, Szenen und Sleeptimer bedienen, die Lautstärke aber nur bis zur eingestellten Obergrenze.
   „Alle Handys abmelden" macht alle Token ungültig.

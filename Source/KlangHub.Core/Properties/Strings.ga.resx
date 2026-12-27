@@ -327,16 +327,19 @@
     <value>Developed in the Matrix by Neo &amp; Trinity · 2026</value>
   </data>
   <data name="Label_Section_Sound_Text" xml:space="preserve">
-    <value>PRÓIFÍL FUAIME &amp; NASC</value>
+    <value>Próifíl fuaime agus nasc</value>
   </data>
   <data name="Label_Section_Behavior_Text" xml:space="preserve">
-    <value>IOMPAR &amp; COMPORD</value>
+    <value>Iompar agus compord</value>
   </data>
   <data name="Label_RoomSummarySubtitle_Text" xml:space="preserve">
     <value>{0} · sruthú ar fud an tí</value>
   </data>
   <data name="Label_RoomSummaryTitle_Text" xml:space="preserve">
     <value>Gléasanna ar do líonra</value>
+  </data>
+  <data name="Stage_PlayingOn_Text" xml:space="preserve">
+    <value>Ag seinm ar {0} as {1} gléas</value>
   </data>
   <data name="Label_RoomSummaryPlayingOne_Text" xml:space="preserve">
     <value>1 ag seinm</value>
@@ -366,7 +369,7 @@
     <value>Ag lorg gléasanna…</value>
   </data>
   <data name="Card_Subtitle_Group_Text" xml:space="preserve">
-    <value>Multiroom · {0}</value>
+    <value>Multiroom, {0}</value>
   </data>
   <data name="Card_Subtitle_Device_Text" xml:space="preserve">
     <value>Gléas Cast</value>
@@ -378,7 +381,7 @@
     <value>balbh</value>
   </data>
   <data name="Popup_SpeakerOptions_Text" xml:space="preserve">
-    <value>ROGHANNA CALLAIRE</value>
+    <value>Roghanna callaire</value>
   </data>
   <data name="Popup_Room_Text" xml:space="preserve">
     <value>Seomra</value>
@@ -411,7 +414,7 @@
     <value>De réir seomra</value>
   </data>
   <data name="Label_Section_Receiver_Text" xml:space="preserve">
-    <value>GLACADÓIR CAST</value>
+    <value>Glacadóir Cast</value>
   </data>
   <data name="Label_ReceiverAppId_Text" xml:space="preserve">
     <value>Aitheantas feidhmchláir</value>
@@ -453,7 +456,7 @@
     <value>Deimhnigh ar an ngléas</value>
   </data>
   <data name="Label_Section_NowPlaying_Text" xml:space="preserve">
-    <value>CAD ATÁ Á SEINM</value>
+    <value>Cad atá á seinm</value>
   </data>
   <data name="Check_ReadFileTags_Text" xml:space="preserve">
     <value>Léigh teidil ón gcomhad ceoil</value>

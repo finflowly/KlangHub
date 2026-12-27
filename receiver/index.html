@@ -746,6 +746,7 @@
     }
 
     var stageSeen = 0;
+    var thePc = null;
 
     function wireStage(framework, context, playerManager) {
       var loadedMedia = null;
@@ -785,9 +786,9 @@
       function askThePc(command) {
         return function (request) {
           var wanted = typeof command === 'function' ? command(request) : command;
-          if (!remoteReady || !sessionToken || isOurs(request)) return request;
+          if (!remoteReady || !sessionToken || !thePc || isOurs(request)) return request;
           try {
-            context.sendCustomMessage(NAMESPACE, undefined, { type: 'STAGE_COMMAND', token: sessionToken, command: wanted });
+            context.sendCustomMessage(NAMESPACE, thePc, { type: 'STAGE_COMMAND', token: sessionToken, command: wanted });
           } catch (e) { return request; }
           return null;
         };
@@ -837,6 +838,7 @@
         var d = readStage(event.data);
         if (!d) return;
         if (!fromUs(d)) return;
+        if (sessionToken && event.senderId) thePc = event.senderId;
 
         console.log('stage: ' + (++stageSeen) + ' ' + (d.type || '?'));
 
@@ -952,7 +954,7 @@
 
       var context = {
         addCustomMessageListener: function (name, handler) { custom[name] = handler; },
-        sendCustomMessage: function (name, to, message) { console.log('lab: the pc is asked for ' + message.command); }
+        sendCustomMessage: function (name, to, message) { console.log('lab: ' + (to || 'everybody') + ' is asked for ' + message.command); }
       };
 
       function raise(type, event) {
@@ -982,7 +984,7 @@
 
         stage: function (message) {
           if (!custom[NAMESPACE]) return;
-          custom[NAMESPACE]({ data: streamer ? JSON.stringify(message) : message });
+          custom[NAMESPACE]({ senderId: 'client-lab', data: streamer ? JSON.stringify(message) : message });
         }
       };
     }

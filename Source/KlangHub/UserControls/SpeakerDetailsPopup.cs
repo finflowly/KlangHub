@@ -6,15 +6,16 @@ using System.Drawing.Text;
 using System.Globalization;
 using System.Windows.Forms;
 using KlangHub.Classes;
+using KlangHub.Look;
 using KlangHub.Core.Casting;
 
 namespace KlangHub.UserControls
 {
     public sealed class SpeakerDetailsPopup : Form
     {
-        private const int Width_ = 460;
-        private const int PadX = 22;
-        private const int RowHeight = 27;
+        private const int Width_ = 520;
+        private const int PadX = 24;
+        private const int RowHeight = 36;
 
         private readonly string speakerName;
         private readonly IReadOnlyList<DeviceFact> facts;
@@ -33,14 +34,12 @@ namespace KlangHub.UserControls
             FormBorderStyle = FormBorderStyle.None;
             StartPosition = FormStartPosition.Manual;
             ShowInTaskbar = false;
-            BackColor = Theme.Surface;
+            BackColor = Theme.Raised;
             KeyPreview = true;
 
             int rows = Math.Max(facts.Count, 1);
-            ClientSize = new Size(Width_, 78 + rows * RowHeight + NoteHeight() + 54);
+            ClientSize = new Size(Ui.Px(this, Width_), Ui.Px(this, 88 + rows * RowHeight + 84) + NoteHeight());
 
-            using var rp = Theme.RoundedRect(new RectangleF(0, 0, ClientSize.Width, ClientSize.Height), Theme.RadCard);
-            Region = new Region(rp);
         }
 
         private bool HasKind(DeviceFactKind kind)
@@ -55,10 +54,7 @@ namespace KlangHub.UserControls
         {
             if (note == null) return 0;
             if (noteHeight < 0)
-            {
-                using var g = CreateGraphics();
-                noteHeight = (int)Math.Ceiling(g.MeasureString(note, Theme.Small, Width_ - 2 * PadX).Height) + 14;
-            }
+                noteHeight = Ui.WrappedHeight(note, Ui.Font(this, Face.Text, 13f), Ui.Px(this, Width_ - 2 * PadX)) + Ui.Px(this, 14);
             return noteHeight;
         }
 
@@ -71,63 +67,50 @@ namespace KlangHub.UserControls
             ShowDialog();
         }
 
+        protected override void OnHandleCreated(EventArgs e)
+        {
+            base.OnHandleCreated(e);
+            DwmChrome.RoundCorners(Handle, Theme.LineHi);
+        }
+
         protected override void OnPaint(PaintEventArgs e)
         {
             var g = e.Graphics;
-            g.SmoothingMode = SmoothingMode.AntiAlias;
-            g.TextRenderingHint = TextRenderingHint.ClearTypeGridFit;
-            g.Clear(Theme.Ink);
+            int Px(float v) => Ui.Px(this, v);
+            Ui.Smooth(g);
+            g.Clear(Theme.Raised);
 
-            var card = new RectangleF(0.5f, 0.5f, Width - 1.5f, Height - 1.5f);
-            Theme.FillRounded(g, card, Theme.RadCard, Theme.Surface);
-            Theme.DrawRounded(g, card, Theme.RadCard, Theme.LineHi, 1.2f);
+            int left = Px(PadX), width = Width - 2 * left, row = Px(RowHeight), y = Px(88);
+            Font small = Ui.Font(this, Face.Text, 13f), body = Ui.Font(this, Face.Text, 14f), strong = Ui.Font(this, Face.TextStrong, 14f);
 
-            using (var slate = new SolidBrush(Theme.Slate))
-            using (var ivory = new SolidBrush(Theme.Ivory))
-            using (var noWrap = new StringFormat { Trimming = StringTrimming.EllipsisCharacter, FormatFlags = StringFormatFlags.NoWrap })
+            Ui.Text(g, speakerName, Ui.Font(this, Face.Display, 20f), Theme.Ivory, new Rectangle(left, Px(20), width, Px(30)));
+            Ui.Text(g, KlangHub.Properties.Strings.Details_Title_Text, small, Theme.Slate, new Rectangle(left, Px(50), width, Px(20)));
+
+            if (facts.Count == 0)
             {
-                g.DrawString(KlangHub.Properties.Strings.Details_Title_Text, Theme.Label, slate, PadX, 16);
-                g.DrawString(speakerName, Theme.Name, ivory, new RectangleF(PadX, 32, Width - 2 * PadX, 24), noWrap);
-
-                int y = 78;
-                if (facts.Count == 0)
-                {
-                    g.DrawString(KlangHub.Properties.Strings.Detail_Empty_Text, Theme.Body, slate,
-                                 new RectangleF(PadX, y, Width - 2 * PadX, RowHeight));
-                }
-
-                const int labelWidth = 150;
-                int valueLeft = PadX + labelWidth + 12;
-                int valueWidth = Width - valueLeft - PadX;
-
-                for (int i = 0; i < facts.Count; i++)
-                {
-                    var fact = facts[i];
-                    g.DrawString(LabelOf(fact.Kind), Theme.Small, slate,
-                                 new RectangleF(PadX, y + 4, labelWidth, RowHeight), noWrap);
-
-                    var text = ValueOf(fact);
-                    var font = g.MeasureString(text, Theme.Body).Width > valueWidth ? Theme.Small : Theme.Body;
-                    g.DrawString(text, font, ivory,
-                                 new RectangleF(valueLeft, y + (font == Theme.Body ? 3 : 4), valueWidth, RowHeight), noWrap);
-
-                    y += RowHeight;
-                    if (i < facts.Count - 1)
-                        using (var p = new Pen(Theme.Line)) g.DrawLine(p, PadX, y - 4, Width - PadX, y - 4);
-                }
-
-                if (note != null)
-                {
-                    y += 8;
-                    g.DrawString(note, Theme.Small, slate, new RectangleF(PadX, y, Width - 2 * PadX, NoteHeight()));
-                }
+                Ui.Text(g, KlangHub.Properties.Strings.Detail_Empty_Text, body, Theme.Slate, new Rectangle(left, y, width, row));
+                y += row;
             }
 
-            doneRect = new Rectangle(Width - PadX - 74, Height - 40, 74, 24);
-            Theme.FillRounded(g, doneRect, Theme.RadControl, Theme.Amber);
-            using (var b = new SolidBrush(Theme.OnAmber))
-            using (var sf = new StringFormat { Alignment = StringAlignment.Center, LineAlignment = StringAlignment.Center })
-                g.DrawString(KlangHub.Properties.Strings.Popup_Done_Text, Theme.Label, b, doneRect, sf);
+            int label = Px(170);
+            using var line = new Pen(Theme.LineHi);
+            for (int i = 0; i < facts.Count; i++, y += row)
+            {
+                if (i > 0) g.DrawLine(line, left, y, left + width, y);
+                Ui.Text(g, LabelOf(facts[i].Kind), small, Theme.Slate, new Rectangle(left, y, label, row));
+                var value = ValueOf(facts[i]);
+                var space = new Rectangle(left + label, y, width - label, row);
+                Ui.Text(g, value, Ui.Width(value, body) > space.Width ? small : body, Theme.Ivory, space);
+            }
+
+            if (note != null)
+                Ui.WrappedText(g, note, small, Theme.Slate, new Rectangle(left, y + Px(4), width, NoteHeight()));
+
+            var done = KlangHub.Properties.Strings.Popup_Done_Text;
+            int doneWidth = Ui.Width(done, strong) + Px(52);
+            doneRect = new Rectangle(Width - left - doneWidth, Height - Px(68), doneWidth, Px(44));
+            Theme.FillRounded(g, doneRect, doneRect.Height / 2f, Theme.Amber);
+            Ui.Text(g, done, strong, Theme.OnAmber, doneRect, Ui.Centre);
         }
 
         private static string LabelOf(DeviceFactKind kind) => kind switch
